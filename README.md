@@ -24,6 +24,16 @@ Light, dark and fast — a whole new look, zero slowdown.
 
 </div>
 
+<!-- 2.0.0 announcement: remove at the official release -->
+> [!NOTE]
+> **Azure Theme 2.0.0 is on its way.** A complete redesign, now in final testing. Version 1.1.5 remains the current stable release.
+>
+> - **Three frames to choose from**: *Deep* (the new default), *Banner*, and *Paper*, which keeps the 1.x look.
+> - **One design system in every app**: buttons, fields, checkboxes, menus, dialogs and notifications now share the same components and the same spacing.
+> - **Clearer states**: disabled controls stay readable but never look clickable, and keyboard focus is always visible.
+> - **Lighter**: the main stylesheet is less than half the size it was in 1.1.5. Full benchmarks will come with the release.
+> - **Checked on Nextcloud 34 and 35**, on phone, tablet and desktop, in light and dark.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/hero-preview-dark.webp">
   <img src="src/assets/images/showcase/hero-preview-light.webp" alt="Azure Theme across Nextcloud apps: Files, Photos, Calendar, Tasks, Dashboard and settings">

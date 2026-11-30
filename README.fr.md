@@ -24,6 +24,16 @@ Clair, sombre et rapide : tout change, rien ne ralentit.
 
 </div>
 
+<!-- 2.0.0 announcement: remove at the official release -->
+> [!NOTE]
+> **Le Thème Azure 2.0.0 arrive bientôt.** C'est une refonte complète, en cours de tests finaux. La version 1.1.5 reste la version stable actuelle.
+>
+> - **Trois cadres au choix** : *Profond* (nouveau par défaut), *Bandeau*, et *Papier*, qui garde l'apparence de la 1.x.
+> - **Un même système de design dans toutes les applications** : boutons, champs, cases, menus, fenêtres et notifications partagent les mêmes composants et les mêmes espacements.
+> - **Des états plus clairs** : un contrôle désactivé reste lisible sans jamais avoir l'air cliquable, et le focus clavier est toujours visible.
+> - **Plus léger** : la feuille de style principale fait moins de la moitié de celle de la 1.1.5. Les mesures complètes accompagneront la sortie.
+> - **Vérifié sur Nextcloud 34 et 35**, au téléphone, sur tablette et sur ordinateur, en clair et en sombre.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/hero-preview-dark.webp">
   <img src="src/assets/images/showcase/hero-preview-light.webp" alt="Le Thème Azure dans les applications Nextcloud : Fichiers, Photos, Agenda, Tâches, tableau de bord et paramètres">
