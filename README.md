@@ -28,7 +28,7 @@ Light, dark and fast — a whole new look, zero slowdown.
 > [!NOTE]
 > **Azure Theme 2.0.0 is on its way.** A complete redesign, now in final testing. Version 1.1.5 remains the current stable release.
 >
-> - **Three frames to choose from**: *Deep* (the new default), *Banner*, and *Paper*, which keeps the 1.x look.
+> - **One look, polished down to the last detail**: header and app navigation in Azure's deep blue, flat content, in light and dark. Simpler settings, a lighter and sturdier theme.
 > - **One design system in every app**: buttons, fields, checkboxes, menus, dialogs and notifications now share the same components and the same spacing.
 > - **Clearer states**: disabled controls stay readable but never look clickable, and keyboard focus is always visible.
 > - **Lighter**: the main stylesheet is less than half the size it was in 1.1.5. Full benchmarks will come with the release.
