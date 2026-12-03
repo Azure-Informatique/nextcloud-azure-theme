@@ -5,7 +5,7 @@ import fs from 'node:fs'
  *
  * Test navigateur de la réserve du titre des pages invité montées par Vue (lib/Service/TitreMontage.php,
  * scss/login/_login.scss) : sur la connexion, le lien protégé par mot de passe et le flux de connexion v2, avant le
- * montage de Vue, la page réserve la place du titre avec son texte même (--az-titre-montage, route titre.css).
+ * montage de Vue, la page réserve la place du titre avec son texte même (--az-titre-montage, route titre).
  *
  * Pour chaque page, le test vérifie que :
  *   - la feuille du titre est chargée et donne un texte ;

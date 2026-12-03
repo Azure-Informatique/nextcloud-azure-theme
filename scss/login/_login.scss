@@ -123,7 +123,7 @@ $montage-titre: '#login:empty, #core-public-share-auth:empty, #core-loginflow:em
 		--az-logo-h: clamp(48px, 8vh, 72px);
 		--az-logo-marge: clamp(20px, 4vh, 40px);
 		// Place réservée avant le montage de Vue (voir $montage-titre) : le titre lui-même quand le serveur le connaît
-		// (--az-titre-montage, feuille de la route « titre.css »), sinon deux lignes d'affiche.
+		// (--az-titre-montage, feuille de la route « titre »), sinon deux lignes d'affiche.
 		--az-montage-lignes: 2;
 		--az-montage-remonte: 0px;
 		justify-content: flex-start;

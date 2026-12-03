@@ -30,7 +30,7 @@ final class TitreMontageTest extends TestCase {
 		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturnMap([['hide_login_form', false, $formulaireMasque]]);
 		$url = $this->createStub(IURLGenerator::class);
-		$url->method('linkToRoute')->willReturnCallback(static fn (string $route, array $p): string => '/apps/azure_theme/titre.css?' . http_build_query($p));
+		$url->method('linkToRoute')->willReturnCallback(static fn (string $route, array $p): string => '/apps/azure_theme/titre?' . http_build_query($p));
 		return new TitreMontage($factory, $defaults, $config, $url);
 	}
 

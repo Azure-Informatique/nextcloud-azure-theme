@@ -15,7 +15,7 @@ return [
 		// Ancienne page de présentation (1.x) : redirection vers Paramètres personnels > Apparence et accessibilité.
 		['name' => 'redirect#appearance', 'url' => '/', 'verb' => 'GET'],
 		// Pages invité montées par Vue : le titre à venir (réservation de sa place avant le montage).
-		['name' => 'titre#css', 'url' => '/titre.css', 'verb' => 'GET'],
+		['name' => 'titre#css', 'url' => '/titre', 'verb' => 'GET'],
 		['name' => 'theme_settings#setVariant', 'url' => '/variant', 'verb' => 'PUT'],
 		// Admin only: the Azure look on the login page, for the whole instance.
 		['name' => 'theme_settings#setLoginStyle', 'url' => '/login-style', 'verb' => 'PUT'],

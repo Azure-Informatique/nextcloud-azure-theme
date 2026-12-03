@@ -24,7 +24,7 @@ final class RoutesTest extends TestCase {
 		$found = array_map(static fn (array $route): string => $route['verb'] . ' ' . $route['url'] . ' → ' . $route['name'], $routes['routes']);
 		self::assertSame([
 			'GET / → redirect#appearance',
-			'GET /titre.css → titre#css',
+			'GET /titre → titre#css',
 			'PUT /variant → theme_settings#setVariant',
 			'PUT /login-style → theme_settings#setLoginStyle',
 		], $found);

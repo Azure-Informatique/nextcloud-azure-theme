@@ -75,9 +75,9 @@ final class BeforeLoginTemplateRenderedListenerTest extends TestCase {
 	}
 
 	public function testTitleSheetAfterTheLoginSheets(): void {
-		$this->adresseTitre = '/apps/azure_theme/titre.css?page=connexion&v=abc';
+		$this->adresseTitre = '/apps/azure_theme/titre?page=connexion&v=abc';
 		$this->listener(true, '', LoginStyle::LOGO_STYLESHEET_DARK)->handle($this->event());
-		self::assertSame(['azure-login', 'azure-login-logo-sombre', '/apps/azure_theme/titre.css?page=connexion&v=abc'], $this->styles);
+		self::assertSame(['azure-login', 'azure-login-logo-sombre', '/apps/azure_theme/titre?page=connexion&v=abc'], $this->styles);
 	}
 
 	public static function highContrastThemes(): array {

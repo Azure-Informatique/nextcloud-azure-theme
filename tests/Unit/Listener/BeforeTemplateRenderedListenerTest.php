@@ -97,7 +97,7 @@ final class BeforeTemplateRenderedListenerTest extends TestCase {
 
 		$titre = $this->createStub(TitreMontage::class);
 		$titre->method('page')->willReturnCallback(fn (string $gabarit): ?string => $gabarit === 'publicshareauth' ? TitreMontage::PARTAGE : null);
-		$titre->method('adresse')->willReturn('/apps/azure_theme/titre.css?page=partage&v=abc');
+		$titre->method('adresse')->willReturn('/apps/azure_theme/titre?page=partage&v=abc');
 		return new BeforeTemplateRenderedListener($session, $userConfig, $state, new CoreTheming($config), $login, $assets, $appManager, $request, $titre);
 	}
 
@@ -211,7 +211,7 @@ final class BeforeTemplateRenderedListenerTest extends TestCase {
 
 	public function testPasswordProtectedShareGetsItsTitleSheet(): void {
 		$this->listener(null)->handle(new BeforeTemplateRenderedEvent(false, new TemplateResponse('core', 'publicshareauth', [], TemplateResponse::RENDER_AS_GUEST)));
-		self::assertSame(['azure-login', '/apps/azure_theme/titre.css?page=partage&v=abc'], $this->styles);
+		self::assertSame(['azure-login', '/apps/azure_theme/titre?page=partage&v=abc'], $this->styles);
 	}
 
 	public function testCustomLogoVariantOnErrorPageWithSession(): void {

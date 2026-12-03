@@ -21,7 +21,7 @@ use OCP\L10N\IFactory;
  * page réserve la place du titre à venir (scss/login/_login.scss, $montage-titre). Pour que cette place ait EXACTEMENT
  * la hauteur du titre monté, quel que soit son nombre de lignes, le serveur donne son texte : la même chaîne de core,
  * traduite dans la même langue (IFactory, comme les traductions envoyées au navigateur), avec le même nom d'instance
- * (Defaults::getName(), qui est OC.theme.name côté navigateur). La feuille de la route « titre.css » la pose dans
+ * (Defaults::getName(), qui est OC.theme.name côté navigateur). La feuille de la route « titre » la pose dans
  * --az-titre-montage ; une réserve invisible l'affiche avec l'affiche du titre. Si le texte manquait ou différait, la
  * page retomberait sur la réservation de deux lignes (pas de casse).
  */

@@ -106,8 +106,8 @@ Updates then appear in Nextcloud's *Apps* page like any other app.
 
 ```bash
 cd /path/to/nextcloud/apps        # or custom_apps
-curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v2.0.0/azure_theme-2.0.0.tar.gz
-tar xzf azure_theme-2.0.0.tar.gz && rm azure_theme-2.0.0.tar.gz
+curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v2.0.1/azure_theme-2.0.1.tar.gz
+tar xzf azure_theme-2.0.1.tar.gz && rm azure_theme-2.0.1.tar.gz
 chown -R www-data:www-data azure_theme
 sudo -u www-data php ../occ app:enable azure_theme
 ```

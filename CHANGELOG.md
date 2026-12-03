@@ -7,6 +7,19 @@
 
 Les changements notables de ce projet sont consignés dans ce fichier.
 
+## 2.0.1 — HotFix
+
+Version corrective de la 2.0.0, sans aucun changement visuel : les feuilles de style et les scripts livrés sont identiques à ceux de la 2.0.0.
+
+### Corrections
+- **Le titre des pages invité retrouve sa place dès le chargement** (connexion, double authentification, liens protégés par mot de passe, pages d'erreur). Sur un serveur Apache aux adresses réécrites (sans `index.php`), la petite feuille qui réserve la place du titre répondait 404 : son adresse se terminait par `.css`, et Apache la servait comme un fichier statique sans passer par Nextcloud. La route devient `/titre`. La feuille est servie, le titre s'affiche à sa place exacte, et le serveur n'enregistre plus un 404 à chaque page invité.
+
+### Sécurité
+- `SECURITY.md` en anglais et en français. Seule la branche 2.0.x est prise en charge ; le périmètre de l'application est précisé (feuilles de style, police locale, deux réglages, aucun appel externe, CSP de Nextcloud inchangée).
+
+### Mise à jour
+- Aucune action particulière : mettre à jour depuis l'App Store, ou remplacer le dossier de l'application puis lancer `occ upgrade`.
+
 ## 2.0.0
 
 ### Ajouts
