@@ -8,7 +8,9 @@
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
 @use 'ui/sidebar' as side;
+@use 'apps/apps' as apps;
 
 :root {
+	@include apps.apps-magasin;
 	@include side.sidebar-appstore;
 }

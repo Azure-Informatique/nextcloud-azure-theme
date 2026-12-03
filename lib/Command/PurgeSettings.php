@@ -18,8 +18,9 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Erases everything the Azure theme stored: each account's variant and the two site-wide switches
- * (login page, app menu). Run it before removing the app for good.
+ * Erases everything the Azure theme stored: each account's variant, and the site-wide login page
+ * setting (with the settings of earlier versions, if any are left: app menu entry, frame). Run it
+ * before removing the app for good.
  *
  * This is deliberately a command and not an uninstall repair step: Nextcloud runs uninstall steps on
  * every `app:disable`, so a repair step would wipe every account's choice during a simple disable
@@ -27,10 +28,10 @@ use Symfony\Component\Console\Output\OutputInterface;
  * app (enabled, installed version) are left alone.
  */
 class PurgeSettings extends Command {
-	/** Site-wide values the app writes itself. */
+	/** Site-wide values the app writes itself, and those earlier versions wrote. */
 	public const APP_KEYS = [
 		ThemeConfig::APP_CONFIG_KEY_LOGIN_STYLE,
-		ThemeConfig::APP_CONFIG_KEY_APP_MENU,
+		...ThemeConfig::OBSOLETE_APP_CONFIG_KEYS,
 	];
 
 	public function __construct(
@@ -42,13 +43,13 @@ class PurgeSettings extends Command {
 
 	protected function configure(): void {
 		$this->setName('azure_theme:purge-settings')
-			->setDescription('Erase every Azure theme setting (all accounts\' variants and the site-wide switches)')
+			->setDescription('Erase every Azure theme setting (all accounts\' variants, and the site-wide settings)')
 			->addOption('force', 'f', InputOption::VALUE_NONE, 'Confirm the erase');
 	}
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($input->getOption('force') !== true) {
-			$output->writeln('<comment>This erases every account\'s Azure theme variant and the site-wide switches. Run again with --force to confirm.</comment>');
+			$output->writeln('<comment>This erases every account\'s Azure theme variant, and the site-wide settings. Run again with --force to confirm.</comment>');
 			return self::FAILURE;
 		}
 

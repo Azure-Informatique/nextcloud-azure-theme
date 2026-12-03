@@ -5,7 +5,25 @@
  */
 @use '../variables' as *;
 @use '../themes' as *;
+@use '../composants/fenetre';
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
+@use '../composants/desactive' as *;
+
+// Bouton secondaire (pilule à filet) posé sur un bouton que Contacts fait tertiaire : forme et couleurs du
+// composant, variables de l'aspect secondaire (sans son filtre d'icônes en image : Contacts n'en a pas).
+%ct-aspect-secondaire {
+	@include bouton.variables-aspect(secondaire);
+}
+@mixin bouton-secondaire {
+	@extend %az-bouton-couleurs, %az-bouton-forme, %ct-aspect-secondaire;
+	// Désactivé : la règle commune des tertiaires (fond, texte) ne touche pas au filet que cet aspect leur donne.
+	&:disabled {
+		--az-btn-filet: #{$az-desactive-contour-bouton};
+	}
+}
 
 @mixin contacts-settings {
 	.modal-container#{$fenetre}:has([id="settings-section_address-books"]) {
@@ -31,15 +49,20 @@
 		.sort-contacts {
 			display: flex;
 			flex-direction: column;
-			gap: 6px;
+			gap: 8px;
 			&__label {
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				color: $colour-forground;
 			}
 			.v-select.select {
-				@include single-select($dropdown: false);
+				@extend %az-liste-colle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				&:not(.nc-select.vs--single) {
+					@extend %az-liste-libelle;
+				}
 				width: 100%;
 				.vs__dropdown-toggle {
 					.vs__selected-options {
@@ -48,7 +71,7 @@
 							align-items: center;
 							height: auto;
 							.name-parts {
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 							}
 						}
@@ -56,13 +79,9 @@
 				}
 			}
 		}
-		.import-contact__button-main {
-			@include outline-button;
-		}
-		.settings-new-addressbook {
-			.button-vue {
-				@include outline-button;
-			}
+		// Boutons de la fenêtre dessinés en secondaires (Contacts les fait tertiaires) : une seule règle.
+		.button-vue:where(.import-contact__button-main, .settings-new-addressbook .button-vue, .addressbook__share) {
+			@include bouton-secondaire;
 		}
 		.addressbook-list {
 			margin: 0;
@@ -97,9 +116,9 @@
 			gap: 8px;
 			padding: 0;
 			&__name {
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $az-g-liste;
 				color: $colour-forground;
 			}
 			&__description,
@@ -112,13 +131,12 @@
 				gap: 4px;
 			}
 			&__share {
-				@include outline-button;
-				--button-size: 32px;
+				--button-size: var(--default-clickable-area);
 				padding: 0;
 			}
 			&__menu {
 				.button-vue {
-					--button-size: 32px;
+					--button-size: var(--default-clickable-area);
 				}
 			}
 		}
@@ -129,7 +147,7 @@
 			font-size: $text-12;
 			line-height: $leading-16;
 			color: $colour-forground-1;
-			font-weight: $font-medium;
+			font-weight: $font-normal;
 		}
 	}
 }
@@ -138,6 +156,35 @@
 	.app-contacts {
 		main.app-content {
 			background-color: $main-page-bg;
+			// Boutons de Contacts dessinés en secondaires (pilule à filet ; Contacts les fait tertiaires) : une seule
+			// règle (une règle par contexte multipliait le composant bouton par 24) ; sujet .button-vue (règle rangée par
+			// classe dans le moteur de style), contextes en condition :where() sur ce même élément. En tête de fiche,
+			// « … » reste un bouton d'icône sans anneau, comme l'œil (indicateur) posé à côté (revue de design F9).
+			.button-vue:where(
+				.contacts-list__multiselect-header .button-vue,
+				.app-content-details > .property__row .action-item__menutoggle,
+				.contact-header-avatar__menu .action-item__menutoggle,
+				.quick-actions .quick-action,
+				.contact-header__actions .button-vue--tertiary:not(.action-item__menutoggle),
+				.property__value .property__ext,
+				.property__actions .button-vue:has(.plus-icon),
+				.property__actions .action-item__menutoggle,
+				.usergroup-details-container :is(.button-vue--secondary, .button-vue--tertiary),
+				.circle-details-container :is(.button-vue--secondary, .button-vue--tertiary)
+			) {
+				@include bouton-secondaire;
+			}
+			// Supprimer une propriété : danger discret (filet et icône d'erreur, plein au survol).
+			.button-vue:where(.property__actions .button-vue:has(.trash-can-outline-icon)) {
+				@extend %az-bouton-couleurs, %az-bouton-forme;
+				@include bouton.variables-aspect(danger-contour);
+			}
+			// Téléphone : bouton « retour à la liste » de NcAppContent (posé en position relative, décalé de 8 px vers le
+			// bas) : il mordait de 8 px sur la fiche, dont les champs défilaient sous lui (invariant « chevauchement » ;
+			// sans le thème, les champs commencent à 44 px du bord et ne le croisent pas). Il reste dans sa bande.
+			.app-details-toggle {
+				top: 0;
+			}
 			.splitpanes__splitter {
 				border-inline-start: 1px solid $theme-divider;
 				background-color: $main-page-bg;
@@ -150,29 +197,37 @@
 					min-height: 53px;
 					padding: 8px 12px 8px 48px;
 					border-bottom: 1px solid $theme-divider;
+					// Au doigt (téléphone, tablette) : le bouton de navigation devient un disque de 36 px sur la gouttière de
+					// 16 px, centré dans la bande de 56 px (azure-theme.scss) ; le champ (44 px) le touchait (0 px d'écart,
+					// 2 px plus bas, signalé en production le 03-12). Écart de 12 px (11 à la souris et sans le thème ; grille de
+					// 4), champ centré sur le disque : (bande − cible) / 2 dessus et dessous, bande de 56 px. Le champ part
+					// 4 px après le retrait du bloc (sa boîte), d'où le − 4 px.
+					@media (pointer: coarse) {
+						min-height: $az-bande-rangee;
+						padding-block: calc((#{$az-bande-rangee} - var(--default-clickable-area)) / 2);
+						padding-inline-start: calc(16px + 36px + 12px - 4px);
+					}
 					.search-contacts-field {
 						flex: 1;
 						padding: 0;
 						.input-field {
-							@include input;
-							.input-field__main-wrapper {
-								height: 34px;
-								input {
-									padding: 0 10px;
-								}
-							}
+							@extend %az-champ-colle;
 						}
 					}
 				}
+				// Sélection multiple : bandeau azur (étude 2.0.0, I4 ; même retour d'état que Fichiers). Le bloc de
+				// variables du champ suffit : les boutons secondaires (filet, icône, survol) et l'anneau de focus suivent.
 				.contacts-list__multiselect-header {
+					@include champ(azur);
 					display: flex;
+					flex-wrap: wrap;
 					align-items: center;
 					gap: 8px;
 					padding: 8px 12px;
-					border-bottom: 1px solid $theme-divider;
+					border-bottom: 1px solid var(--az-fond-champ-couleur);
+					background-color: var(--az-fond-champ-couleur);
 					.button-vue {
-						@include outline-button;
-						--button-size: 32px;
+						--button-size: var(--default-clickable-area);
 						padding: 0;
 					}
 				}
@@ -180,6 +235,8 @@
 					@include scrollbar($thumb-colour: $colour-scrollbar-main);
 					padding: 8px;
 				}
+				// Rangées de 56 px (étude, § 5.7) : avatar de 44 px à 4 px des bords, 4 px entre deux rangées ; rayon 12
+				// sans filet.
 				.list-item__wrapper {
 					padding: 2px 0;
 					.contacts-list__item-avatar-selected,
@@ -189,22 +246,36 @@
 							height: 20px;
 						}
 					}
+					// Survol canvas ; focus clavier : anneau intérieur (NcListItem le montre par un fond, que le survol et
+					// la sélection recouvraient ; il se distingue désormais des deux). Le liseré de NcListItem (::before)
+					// laisse la place à celui de la rangée active, ci-dessous.
 					.list-item {
-						padding: 8px;
-						border-radius: $rounded-6;
-						background-color: transparent;
-						transition: background-color $duree-douce ease-in-out;
+						padding: 4px 8px;
+						border-radius: $az-r-md;
+						transition: transition-douce();
 						&::before {
 							display: none;
 						}
 						&:hover {
 							background-color: $colour-gray-100;
 						}
+						// Anneau de la rangée quand le lien du contact a le focus ; l'avatar (case de sélection multiple,
+						// role="checkbox") et les boutons d'action ont le leur (deux anneaux à la fois sinon).
+						&:has(.list-item__anchor:focus-visible) {
+							box-shadow: inset 0 0 0 2px var(--az-focus);
+						}
+					}
+					// Avatar focalisable (sélection multiple) : anneau rond de la charte autour du disque ; le navigateur
+					// dessinait son contour carré par défaut, en plus de l'anneau de la rangée.
+					.contacts-list__item-icon:focus-visible {
+						border-radius: 50%;
+						outline: 2px solid var(--az-focus);
+						outline-offset: 2px;
 					}
 					.list-item-content__name {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $az-g-liste;
 						color: $colour-forground;
 					}
 					.list-item-content__subname {
@@ -219,8 +290,8 @@
 					}
 					.list-item-content__actions {
 						.button-vue {
-							--button-size: 28px;
-							border-radius: $rounded-6;
+							--button-size: var(--default-clickable-area);
+							border-radius: $az-r-pill;
 							background-color: transparent;
 							.material-design-icon {
 								width: 16px;
@@ -240,9 +311,14 @@
 							}
 						}
 					}
+					// Contact affiché : teinte + liseré intérieur de 3 px (charte, « Liste » ; comme la navigation).
 					&.list-item__wrapper--active {
 						.list-item {
-							background-color: $colour-gray-100;
+							background-color: var(--az-teinte);
+							box-shadow: inset 3px 0 0 var(--az-azure);
+							&:has(.list-item__anchor:focus-visible) {
+								box-shadow: inset 3px 0 0 var(--az-azure), inset 0 0 0 2px var(--az-focus);
+							}
 						}
 					}
 				}
@@ -270,9 +346,6 @@
 					.property__value {
 						justify-content: flex-start;
 					}
-					.action-item__menutoggle {
-						@include outline-button;
-					}
 				}
 			}
 			.contact-header {
@@ -282,20 +355,37 @@
 				gap: 16px;
 				margin: 0;
 				padding: 0;
+				// Avatar et nom prennent la place libre, les actions restent à droite (un nom long sur deux lignes les
+				// renvoyait sous l'en-tête).
 				.contact-header__no-wrap {
+					flex: 1 1 320px;
 					align-items: center;
 					gap: 16px;
 					min-width: 0;
+					// Au doigt (tablette comprise) : place du bouton « photo » de 44 px, reculé ci-dessous.
+					@media (pointer: coarse) {
+						gap: 32px;
+					}
 				}
 				.contact-header__avatar {
 					justify-content: flex-start;
 					width: auto;
 				}
+				// Nom, fonction et société : la colonne prend la place libre (300 px fixés par Contacts : nom coupé à
+				// 24 caractères, « Université de Str… » en édition), 640 px au plus.
 				.contact-header__infos {
+					flex: 1 1 auto;
 					gap: 4px;
+					width: auto;
+					max-width: 640px;
 					min-width: 0;
 					&:has(.input-field) {
 						gap: 12px;
+					}
+					// Champs Nom / Fonction / Société en édition : hauteur du composant (34 px, 44 au doigt) ; l'enveloppe
+					// figée à 34 px laissait déborder le champ de 44 px au téléphone, collé au suivant (C2-03).
+					.input-field {
+						@extend %az-champ-colle;
 					}
 				}
 				.contact-header__quick-actions {
@@ -307,47 +397,63 @@
 						display: none;
 					}
 				}
-				.contact-header-avatar__menu {
-					.action-item__menutoggle {
-						@include outline-button;
-						--button-size: 28px;
-						padding: 0;
-						background-color: $colour-background;
+				// Bouton « photo » (édition) : posé sur le bord bas de l'avatar, détaché par un anneau à la couleur du fond,
+				// au lieu de couvrir les initiales en son milieu (C2-03).
+				.contact-header-avatar__photo + .contact-header-avatar__menu {
+					top: auto;
+					bottom: -8px;
+					inset-inline-start: auto;
+					inset-inline-end: -12px;
+					width: auto;
+					height: auto;
+					margin: 0;
+					overflow: visible; // anneau de focus (4 px hors du bouton) et anneau de fond non rognés
+					// Au doigt (tablette comprise), bouton de 44 px : un cran plus loin des initiales, l'en-tête garde
+					// 32 px d'écart.
+					@media (pointer: coarse) {
+						inset-inline-end: -24px;
 					}
 				}
+				.contact-header-avatar__menu {
+					// Opaque (Contacts l'estompe à 70 % sur un voile sombre) : il se lit sur la photo comme sur les initiales.
+					.action-item__menutoggle {
+						--button-size: var(--default-clickable-area);
+						padding: 0;
+						background-color: $colour-background;
+						box-shadow: 0 0 0 2px var(--color-main-background);
+						opacity: 1;
+					}
+				}
+				// Nom : titre de page (24 px / 800, charte) ; un nom long passe sur deux lignes au plus, avec « … »
+				// (C2-15 : coupé sur une ligne à 24 caractères au téléphone).
 				.contact-header__infos-title {
-					font-size: $text-heading-2;
-					line-height: $leading-28;
-					font-weight: $font-semibold;
+					font-size: $az-t-page;
+					line-height: $az-l-page;
+					font-weight: $az-g-affiche;
 					color: $colour-forground;
+					.contact-title {
+						display: -webkit-box;
+						-webkit-box-orient: vertical;
+						-webkit-line-clamp: 2;
+						white-space: normal;
+						overflow-wrap: anywhere;
+					}
 				}
 				.contact-header__infos-subtitle {
 					gap: 8px;
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
-				}
-				.contact-header__infos {
-					.input-field {
-						@include input;
-						.input-field__main-wrapper {
-							height: 34px;
-							input {
-								padding: 0 10px;
-							}
-						}
-					}
 				}
 				.quick-actions {
 					display: flex;
 					gap: 8px;
 					.quick-action {
-						@include outline-button;
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						width: 34px;
-						height: 34px;
+						width: var(--default-clickable-area);
+						height: var(--default-clickable-area);
 						margin: 0;
 						padding: 0;
 						.button-vue__wrapper {
@@ -356,21 +462,16 @@
 					}
 				}
 				.contact-header__actions {
+					flex: 0 0 auto;
 					align-items: center;
 					justify-content: flex-end;
 					gap: 8px;
 					margin-inline-start: auto;
-					.button-vue--tertiary {
-						&:not(.action-item__menutoggle) {
-							@include outline-button;
-						}
-					}
 					.button-vue--secondary {
-						@include primary-button;
+						@extend %az-aspect-primaire;
 					}
 					.action-item__menutoggle {
-						@include outline-button;
-						--button-size: 34px;
+						--button-size: var(--default-clickable-area);
 						padding: 0;
 					}
 				}
@@ -380,10 +481,13 @@
 				flex-direction: column;
 				gap: 20px;
 				width: auto;
-				padding: 16px 20px;
+				padding: 24px;
 				border: 1px solid $theme-divider;
-				border-radius: $rounded-12;
+				border-radius: $az-r-lg;
 				background-color: $colour-background;
+				@media (max-width: $bp-640) {
+					padding: 16px;
+				}
 				.contact-details {
 					gap: 20px;
 					width: 100%;
@@ -395,8 +499,29 @@
 					.property__row {
 						margin-top: 12px;
 					}
+					// Édition, sur une ligne : liste de type de 220 px (160 px coupaient « Professionnel » au milieu :
+					// « Pr… ionnel », C2-10) ; les lignes sans type (champs d'une adresse, d'un nom détaillé) gardent la
+					// colonne vide, leurs champs s'alignent sur ceux des autres propriétés.
+					@media (min-width: $bp-1199 + 1) {
+						.property__row > .property__label {
+							flex-basis: 220px;
+							width: 220px;
+							&:empty {
+								display: flex;
+							}
+						}
+					}
 				}
 				&.contact-details-wrapper-read-only {
+					// Lecture : toutes les lignes à la hauteur d'un bouton (copier, ouvrir) ; sans cela, les lignes avec et
+					// sans bouton alternaient (32, 38, 42 px) et le type d'une 2e adresse se collait à la ligne du dessus.
+					// Sur une ligne seulement (au-dessous, le libellé passe au-dessus de la valeur).
+					// Les lignes vides (parties d'adresse non remplies : Contacts garde leur conteneur) restent à 0.
+					@media (min-width: $bp-1199 + 1) {
+						.property__row:not(:empty) {
+							min-height: var(--default-clickable-area);
+						}
+					}
 					.property__value {
 						.input-field {
 							.input-field__main-wrapper {
@@ -424,7 +549,7 @@
 					gap: 16px;
 					@media (max-width: $bp-1199) {
 						flex-wrap: wrap;
-						gap: 6px;
+						gap: 8px;
 						.property__label {
 							flex: 0 0 100%;
 							width: 100%;
@@ -434,6 +559,7 @@
 						}
 					}
 				}
+				// Grille libellé / valeur (étude, § 6) : libellé 13 px muted, valeur 15 px ink.
 				.property__label {
 					flex: 0 0 160px;
 					justify-content: flex-start;
@@ -441,8 +567,8 @@
 					&:empty {
 						display: none;
 					}
-					font-size: $text-heading-5;
-					line-height: $leading-20;
+					font-size: $az-t-meta;
+					line-height: $az-l-meta;
 					color: $colour-forground-1;
 					.material-design-icon {
 						svg {
@@ -460,7 +586,7 @@
 							height: 24px;
 							min-width: unset;
 							min-height: unset;
-							margin: -3px;
+							margin: -4px;
 							padding: 0;
 						}
 					}
@@ -468,65 +594,56 @@
 					> span {
 						opacity: 1;
 					}
+					.v-select {
+						@extend %az-liste-colle;
+						@extend %az-liste-boite;
+						@extend %az-liste-valeur;
+						&:not(.nc-select.vs--single) {
+							@extend %az-liste-libelle;
+						}
+						.vs__search {
+							caret-color: transparent;
+						}
+						&.vs--open {
+							.vs__search {
+								caret-color: auto;
+							}
+						}
+					}
 				}
 				.property__value {
 					flex: 1;
 					justify-content: flex-start;
 					min-width: 0;
 					max-width: none;
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground;
 					.input-field {
-						@include input;
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
 						width: 100%;
 						.input-field__main-wrapper {
 							input {
-								padding: 0 10px;
+								padding: 0 8px;
 							}
 						}
 					}
 					.textarea {
-						@include textarea-field;
+						@extend %az-zone-quatre-lignes;
 						margin-top: 0;
 					}
 					.v-select {
-						@include single-select(false);
-						&.vs--multiple {
-							&.nc-select {
-								.vs__dropdown-toggle {
-									.vs__selected-options {
-										padding-inline-start: 10px !important;
-										.vs__selected {
-											position: static;
-											height: 24px;
-										}
-									}
-								}
-							}
-							.vs__selected-options {
-								gap: 6px;
-								padding-inline-start: 10px !important;
-								.vs__selected {
-									position: static;
-									inset: auto;
-									gap: 4px;
-									height: 24px;
-									margin: 0 !important;
-									padding: 0 6px 0 8px !important;
-									border: 1px solid $theme-divider !important;
-									border-radius: $rounded-full;
-									background-color: transparent !important;
-									font-size: $text-12;
-									line-height: $leading-16;
-									pointer-events: auto;
-								}
-							}
+						@extend %az-liste-colle;
+						@extend %az-liste-boite;
+						@extend %az-liste-valeur;
+						&:not(.nc-select.vs--single) {
+							@extend %az-liste-libelle;
 						}
 					}
 					.native-datetime-picker {
 						input {
-							@include datepicker;
+							@extend %az-champ-date;
 						}
 					}
 					.dp__input_icon {
@@ -547,13 +664,12 @@
 						margin: 0;
 					}
 					.property__ext {
-						@include outline-button;
-						--button-size: 28px;
+						--button-size: var(--default-clickable-area);
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						width: 28px;
-						height: 28px;
+						width: var(--default-clickable-area);
+						height: var(--default-clickable-area);
 						margin-inline-start: 8px;
 						padding: 0;
 						.button-vue__wrapper {
@@ -563,24 +679,12 @@
 						}
 					}
 				}
-				.property__label {
-					.v-select {
-						@include single-select(false);
-						.vs__search {
-							caret-color: transparent;
-						}
-						&.vs--open {
-							.vs__search {
-								caret-color: auto;
-							}
-						}
-					}
-				}
+				// Boutons des propriétés (+, …, supprimer) : fond et survol du composant (pilule secondaire ou danger
+				// discret) ; ici la taille et la couleur des icônes seulement.
 				.property__actions {
 					.button-vue {
-						--button-size: 32px;
-						border-radius: $rounded-6;
-						background-color: transparent;
+						--button-size: var(--default-clickable-area);
+						border-radius: $az-r-pill;
 						.material-design-icon {
 							width: 16px;
 							height: 16px;
@@ -591,7 +695,6 @@
 							}
 						}
 						&:hover {
-							background-color: $colour-gray-100;
 							.material-design-icon {
 								svg {
 									fill: $colour-blue-600;
@@ -599,11 +702,9 @@
 							}
 						}
 						&:has(.plus-icon) {
-							@include outline-button;
 							padding: 0;
 						}
 						&:has(.trash-can-outline-icon) {
-							@include error-outline-button;
 							padding: 0;
 							.material-design-icon {
 								svg {
@@ -622,7 +723,7 @@
 					}
 				}
 				.property__ext {
-					--button-size: 28px;
+					--button-size: var(--default-clickable-area);
 					.material-design-icon {
 						svg {
 							width: 16px;
@@ -631,6 +732,7 @@
 						}
 					}
 				}
+				// Titre de section (Téléphone, E-mail…) : titre de carte, 17 px / 700.
 				&.property--title {
 					gap: 8px;
 					margin: 0 0 8px;
@@ -639,9 +741,9 @@
 						width: auto;
 					}
 					.property__value {
-						font-size: $text-heading-4;
-						line-height: $leading-24;
-						font-weight: $font-semibold;
+						font-size: $az-t-carte;
+						line-height: $az-l-carte;
+						font-weight: $az-g-gras;
 						color: $colour-forground;
 					}
 				}
@@ -659,10 +761,7 @@
 						color: $colour-forground-1;
 					}
 				}
-				.action--primary {
-					@include outline-button;
-				}
-			}
+					}
 			.related-resources {
 				display: flex;
 				flex-direction: column;
@@ -673,43 +772,12 @@
 				margin: 0;
 				padding: 24px;
 				border: 1px solid $theme-divider;
-				border-radius: $rounded-12;
+				border-radius: $az-r-lg;
 				background-color: transparent;
 				.empty-content {
 					justify-content: center;
 					margin: 0;
-					padding: 0;
-					.empty-content__icon {
-						opacity: 1;
-						svg {
-							fill: $colour-forground-1;
-						}
-					}
-					.empty-content__name {
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground-1;
-					}
-				}
-			}
-			.empty-content {
-				.empty-content__icon {
-					opacity: 1;
-					svg {
-						fill: $colour-forground-1;
-					}
-				}
-				.empty-content__name {
-					font-size: $text-heading-4;
-					line-height: $leading-24;
-					font-weight: $font-semibold;
-					color: $colour-forground;
-				}
-				.empty-content__description {
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground-1;
+					padding: 0
 				}
 			}
 			.usergroup-details-container,
@@ -717,23 +785,16 @@
 				padding: 24px;
 				.usergroup-name,
 				.circle-name {
-					font-size: $text-heading-2;
-					line-height: $leading-28;
-					font-weight: $font-semibold;
+					font-size: $az-t-page;
+					line-height: $az-l-page;
+					font-weight: $az-g-affiche;
 					color: $colour-forground;
 				}
 				.usergroup-details__subtitle,
 				.subtitle {
-					font-size: $text-heading-5;
+					font-size: $az-t-dense;
 					line-height: $leading-20;
 					color: $colour-forground-1;
-				}
-				.button-vue--secondary,
-				.button-vue--tertiary {
-					@include outline-button;
-				}
-				.button-vue--primary {
-					@include primary-button;
 				}
 				.usergroup-details__content-heading,
 				.section-header {
@@ -743,15 +804,21 @@
 					color: $colour-forground;
 				}
 			}
+			// Rôle d'un membre d'équipe (« Membre ») : 11,25 px chez Contacts, texte secondaire de 13 px.
+			.usergroup-member__role {
+				font-size: $az-t-meta;
+				line-height: $az-l-meta;
+				color: $colour-forground-1;
+			}
 			.member-grid-item {
 				gap: 8px;
 				padding: 8px;
 				border: 1px solid $theme-divider;
 				border-radius: $rounded-6;
 				.member-name {
-					font-size: $text-heading-5;
+					font-size: $az-t-dense;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $az-g-liste;
 					color: $colour-forground;
 				}
 				.member-role {
@@ -766,6 +833,7 @@
 
 @mixin contacts-modal-header {
 	display: flex;
+	flex-wrap: wrap; // titre et liste du carnet (fusion) : l'un sous l'autre plutôt que coupés, au téléphone
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
@@ -773,11 +841,12 @@
 	margin: 0;
 	padding: 12px 64px 12px 16px;
 	border-bottom: 1px solid $theme-divider;
+	// Titre de fenêtre du composant (composants/_fenetre : 17 px / 700, comme le titre d'un NcDialog).
 	h3 {
 		margin: 0;
-		font-size: $text-heading-3;
+		font-size: $az-t-carte;
 		line-height: $leading-22;
-		font-weight: $font-semibold;
+		font-weight: $az-g-gras;
 		color: $colour-forground;
 	}
 }
@@ -789,43 +858,74 @@
 	margin: 0;
 	padding: 12px 16px;
 	border-top: 1px solid $theme-divider;
-	.button-vue--primary {
-		@include primary-button;
-	}
-	.button-vue--secondary,
-	.button-vue--tertiary {
-		@include outline-button;
+	.button-vue:where(.button-vue--secondary, .button-vue--tertiary) {
+		@include bouton-secondaire;
 	}
 }
 
 @mixin contacts-modals {
+	// Liste ouverte (ajoutée à <body>) : au moins la largeur de ses options, celle du champ sinon ; les types longs
+	// (« Téléphone professionnel ») ne sont plus coupés au milieu dans une liste de 220 px (C2-10).
+	// Au téléphone (et dans une fenêtre étroite), la liste garde la largeur du champ et ses options passent à la ligne :
+	// une option longue ne l'élargit pas au-delà de l'écran.
+	@media (min-width: $bp-640 + 1) {
+		.vs__dropdown-menu {
+			min-width: fit-content;
+		}
+	}
+	@media (max-width: $bp-640) {
+		.vs__dropdown-menu .vs__dropdown-option {
+			white-space: normal;
+		}
+	}
+	// « Nouvelle équipe » (fenêtre de Contacts, réglée dans ui/_modal de la feuille commune — attend son déplacement
+	// par le lot du socle, T5) : boutons natifs ramenés à 30 px et à rayon 12 par cette règle ; ici ceux du composant
+	// (pilule, zone cliquable : 34 px, 44 au doigt), « Créer » en principal. Un cran au-dessus de la règle commune.
+	.entity-picker .entity-picker__navigation {
+		button {
+			@include bouton-secondaire;
+		}
+		button.primary {
+			@extend %az-aspect-primaire;
+		}
+	}
+	// Son champ « Nom de la nouvelle équipe » : la boîte du composant champ (contour, rayon 12, survol, focus visible ;
+	// la règle commune posait outline: 0 sans focus, T1), 16 px au doigt (pas de zoom de l'iPhone).
+	.entity-picker .entity-picker__new .entity-picker__new-input {
+		@extend %az-champ-forme;
+		@extend %az-champ-couleurs;
+		font-size: var(--az-champ-police, #{$az-t-corps});
+		&:hover:not(:focus) {
+			@extend %az-champ-survol;
+		}
+		&:focus {
+			@extend %az-champ-focus;
+		}
+	}
 	body:has(.app-contacts) {
 		.modal-mask {
 			&:has(.batch),
 			&:has(.merging) {
-				.modal-header {
-					display: none !important;
-				}
+				@include fenetre.entete-masque(display);
 			}
 		}
 		.modal-container#{$fenetre} {
+			// NcDialog : cadre, marges et pied du composant fenêtre (composants/_fenetre), pour celles de Contacts comme
+			// pour celles du cœur ouvertes depuis Contacts ; ici, la seule mise en page de leur contenu.
 			&:has(.dialog) {
 				.dialog__content {
-					padding: 16px;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground;
 					.v-select {
-						@include single-select(false);
+						@extend %az-liste-colle;
+						@extend %az-liste-boite;
+						@extend %az-liste-valeur;
+						&:not(.nc-select.vs--single) {
+							@extend %az-liste-libelle;
+						}
 						width: 100%;
 					}
 					.notecard {
-						@include notecard;
 						width: 100%;
 					}
-				}
-				.dialog__actions {
-					@include contacts-modal-footer;
 				}
 				&:has(.qrcode) {
 					.dialog__content {
@@ -857,10 +957,15 @@
 						@include contacts-modal-header;
 					}
 					.v-select {
-						@include single-select(false);
+						@extend %az-liste-colle;
+						@extend %az-liste-boite;
+						@extend %az-liste-valeur;
+						&:not(.nc-select.vs--single) {
+							@extend %az-liste-libelle;
+						}
 						display: flex;
 						flex-direction: column;
-						gap: 6px;
+						gap: 8px;
 						margin: 16px 16px 0;
 						.select__label {
 							position: static;
@@ -868,9 +973,9 @@
 							margin: 0;
 							padding: 0;
 							background-color: transparent;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 							color: $colour-forground;
 						}
 						.vs__dropdown-toggle {
@@ -883,7 +988,7 @@
 								margin: 0 0 0 8px;
 								padding: 0;
 								background-color: transparent;
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								font-weight: $font-normal;
 								color: $colour-forground-1;
@@ -901,7 +1006,7 @@
 					}
 					h6 {
 						margin: 20px 16px 8px;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						font-weight: $font-semibold;
 						color: $colour-forground;
@@ -919,11 +1024,14 @@
 							padding: 8px;
 							border: 1px solid $theme-divider;
 							border-radius: $rounded-6;
+							// Rangées d'information (pas de sélection ici) : ni survol ni appui ; le focus clavier reste
+							// visible (anneau intérieur).
 							&:hover,
-							&:focus,
-							&:focus-within,
 							&:active {
 								background-color: transparent;
+							}
+							&:has(:focus-visible) {
+								box-shadow: inset 0 0 0 2px var(--az-focus);
 							}
 						}
 						.list-item__wrapper--active {
@@ -935,9 +1043,9 @@
 							display: none;
 						}
 						.list-item-content__name {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $az-g-liste;
 							color: $colour-forground;
 						}
 						.list-item-content__subname {
@@ -950,7 +1058,6 @@
 						}
 					}
 					.notecard {
-						@include notecard;
 						margin: 0 16px 16px !important;
 					}
 					.batch__footer {
@@ -969,16 +1076,22 @@
 					}
 					.merging-title__addressbooks {
 						.v-select {
-							@include single-select(false);
+							@extend %az-liste-colle;
+							@extend %az-liste-boite;
+							@extend %az-liste-valeur;
+							&:not(.nc-select.vs--single) {
+								@extend %az-liste-libelle;
+							}
 							width: 200px;
 						}
 					}
 					.notecard {
-						@include notecard;
 						margin: 16px 16px 0 !important;
 					}
+					// Conflits alignés sur le titre (Contacts les centre dans la fenêtre : contenu à 37 px, titre à 16).
 					.merging__conflicts {
 						@include scrollbar($thumb-colour: $colour-scrollbar-main);
+						margin: 0;
 						padding: 0 16px;
 					}
 					.merging__conflicts__row {
@@ -986,6 +1099,10 @@
 						gap: 12px;
 						padding-block: 12px;
 						border-bottom: 1px solid $theme-divider;
+						// Icône d'état calée au début de sa colonne : contenu aligné sur le titre de la fenêtre.
+						> .material-design-icon {
+							justify-self: start;
+						}
 						.needs-action {
 							svg {
 								width: 18px;
@@ -994,15 +1111,29 @@
 							}
 						}
 						.checkbox-radio-switch {
-							@include checkbox-radio-switch;
-							@include checkbox-radio-switch-icon;
+							--az-case-dense: 1;
+						}
+						// Fenêtre étroite (tablette, téléphone) : la grille de Contacts (deux colonnes de 300 px, 744 px en
+						// tout) était rognée à droite (le second contact hors de la fenêtre). Les deux contacts s'empilent :
+						// choix et valeur du second sous ceux du premier, dans la même colonne.
+						@media (max-width: $bp-1023) {
+							grid-template-columns: 24px 44px minmax(0, 1fr);
+							// Second choix (case ou espace réservé) : sous le premier.
+							> :is(.checkbox-radio-switch, .checkbox-spacer) ~ :is(.checkbox-radio-switch, .checkbox-spacer) {
+								grid-column: 2;
+							}
+							.merging__conflicts__property,
+							.merging__conflicts__filler {
+								min-width: 0;
+								max-width: none;
+							}
 						}
 					}
 					.simple-property {
 						display: flex;
 						flex-direction: column;
 						gap: 4px;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
 						.property__label {
@@ -1013,10 +1144,10 @@
 					.simple-property__title {
 						display: flex;
 						align-items: center;
-						gap: 6px;
+						gap: 8px;
 						h3 {
 							margin: 0;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							font-weight: $font-semibold;
 							color: $colour-forground;
@@ -1044,9 +1175,29 @@
 								}
 							}
 							.property__value {
-								font-size: $text-heading-5;
+								min-width: 0;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground;
+								// Date (anniversaire…) : champ en lecture seule de 300 px qui sortait de sa colonne et de
+								// la fenêtre ; affichée en texte, comme les autres valeurs de la comparaison.
+								.input-field {
+									width: auto;
+									.input-field__main-wrapper {
+										height: auto;
+										.input-field__input {
+											// !important : au doigt, la règle tactile du composant impose 44 px en !important.
+											height: auto !important;
+											min-height: 24px !important; // cible de 24 px (texte sélectionnable)
+											padding: 0;
+											border: 0;
+											background-color: transparent;
+										}
+									}
+									.input-field__label {
+										display: none;
+									}
+								}
 							}
 							&.property--title {
 								.property__value {
@@ -1059,7 +1210,7 @@
 						padding: 16px;
 						.merging__groups__header {
 							margin: 0 0 8px;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							font-weight: $font-semibold;
 							color: $colour-forground;

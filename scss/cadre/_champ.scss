@@ -1,0 +1,321 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Briques du cadre en champ profond (rail et barre du panel du site) : le cadre « Profond » des pages
+ * connectées (scss/cadre/_cadre-profond.scss) et l'en-tête des pages publiques. Un champ est une redéfinition LOCALE des variables : celles de Nextcloud (--color-*)
+ * et les jetons du thème (--az-*), posées sur le conteneur par champ() (scss/jetons/_champs.scss).
+ * Tout ce que le conteneur contient (textes, icônes, champs, cases, compteurs, boutons) suit sans
+ * règle par app ; ne s'ajoutent ici que ce que des variables ne peuvent pas dire : la pastille de
+ * l'élément actif, la feuille de contenu, quelques règles de Nextcloud écrites en dur.
+ * Mêmes valeurs en clair et en sombre : sur le site, les champs bleus restent bleus.
+ */
+@use '../jetons' as *;
+
+// Pages connectées. Les pages publiques ont leur propre en-tête en champ, sans navigation
+// (scss/azure-public.scss), qui reprend ces briques avec $pages: '#body-public' ; la connexion a le sien.
+$pages: ':is(#body-user, #body-settings)';
+// Navigation de la page : celle de l'app, à côté du contenu (composant de @nextcloud/vue ou ancien
+// #app-navigation). Une navigation imbriquée dans le contenu ou dans une fenêtre (historique des tâches
+// de l'Assistant) fait partie de la feuille : elle garde les couleurs de la page. Fenêtres : NcModal
+// (.modal-container) et PrimeVue (.p-dialog : fenêtre de l'Assistant 4, dont le rail prenait le champ profond).
+// ([id=…] et non #… : même élément, au poids d'une classe.)
+$nav: ':is(.app-navigation, [id="app-navigation"]):not(:is(.app-content, .modal-container, .p-dialog) *)';
+// Largeur à partir de laquelle la navigation est une colonne fixe (en dessous : tiroir).
+$bp-colonne: 1024px;
+
+// ── Bloc de variables ─────────────────────────────────────────────────────────────────────────────
+// Le champ profond, posé sur l'en-tête — et sur la navigation de la page dans le cadre Profond (un seul
+// bloc pour les deux conteneurs ; les pages publiques n'ont que l'en-tête).
+@mixin variables($navigation: false, $pages: $pages) {
+	$conteneurs: '#{$pages} #header';
+	@if $navigation {
+		$conteneurs: '#{$pages} #header, #{$pages} #{$nav}';
+	}
+	#{$conteneurs} {
+		@include champ(profond);
+		color: var(--az-ink);
+	}
+	// Icônes en image des entrées de la navigation : filtre muted du champ (#BBD5EF), la couleur de leur texte
+	// (ui/_sidebar.scss, nav-entry-rows) ; profond sur la pastille de l'élément actif (champ-pastille).
+	@if $navigation {
+		#{$pages} #{$nav} {
+			--az-filtre-entree: #{az-champ(profond, filtre-muted)};
+		}
+	}
+}
+
+// ── En-tête ───────────────────────────────────────────────────────────────────────────────────────
+@mixin entete($pages: $pages) {
+	// Les trois variables officielles de l'en-tête, et son fond. Aucun filet : dans un champ, c'est la
+	// couleur qui sépare. !important sur le fond : le tableau de bord de Nextcloud rend l'en-tête
+	// transparent en !important (il y laisse voir son image de fond, que le thème n'affiche pas).
+	#{$pages} #header {
+		@include champ-entete(profond);
+		background-color: var(--az-fond-champ-couleur) !important;
+		box-shadow: none;
+	}
+
+	// Flottants ancrés dans l'en-tête : feuilles « papier ». La palette leur rend les variables de la page
+	// (scss/_palette.scss) ; la couleur du texte, héritée de l'en-tête, est reprise ici.
+	#{$pages} #header :is(.header-menu__wrapper, .unified-search-modal-root) {
+		color: var(--color-main-text);
+	}
+
+	// Icônes de l'en-tête : blanc plein. Nextcloud les atténue à 85 % au repos (pleines au survol) ; dans
+	// le champ, le survol est porté par le voile, l'avatar n'est pas teinté de bleu, et la pastille
+	// « non lu » garde son contraste.
+	#{$pages} #header .header-menu__trigger {
+		opacity: 1;
+	}
+
+	// Pastille « non lu » des notifications : Nextcloud écrit sa couleur en dur (#FF4402, 2,8:1 sur le
+	// champ). Rouge du champ (--az-err, celui des champs sombres du site) : 6,9:1 sur le champ et 4,9:1
+	// sur le voile du bouton survolé ou ouvert, où le rouge du thème sombre (#F87171) tombait à 2,5:1.
+	// Ses deux variantes (avertissement, instance au thème rouge) suivent aussi les jetons du champ.
+	#{$pages} #header .notifications-button .notification__dot {
+		fill: var(--az-err);
+	}
+	#{$pages} #header .notifications-button .notification__dot--warning {
+		fill: var(--az-attention);
+	}
+	#{$pages} #header .notifications-button .notification__dot--white {
+		fill: var(--az-ink);
+	}
+
+	// Boutons d'icône et app courante : voile blanc au survol, au focus et tant que leur menu est ouvert
+	// (bouton d'icône du rail du panel). !important : la règle de base du thème l'est (survol canvas).
+	#{$pages} #header :is(.app-menu__waffle, .app-menu__current-app, .header-end .header-menu__trigger, .header-end .header-menu > button, .unified-search-menu .header-menu__trigger):is(:hover, :focus-visible, [aria-expanded="true"]),
+	#{$pages} #header .app-menu__trigger--open .app-menu__waffle {
+		background-color: var(--az-survol-icone) !important;
+	}
+}
+
+// ── Navigation des apps ───────────────────────────────────────────────────────────────────────────
+@mixin navigation {
+	// Une navigation en champ n'a pas de filet de fin (ancienne navigation des gabarits PHP comprise).
+	#{$pages} #{$nav} {
+		background-color: var(--az-fond-champ-couleur);
+		border-inline-end: 0;
+	}
+
+	// Bouton qui replie et déplie la navigation : posé sur la feuille, il reste la poignée du champ — un
+	// disque plein à sa couleur, sans filet (survol : marche de ton et anneau blanc, par les variables).
+	#{$pages} #{$nav} .app-navigation-toggle-wrapper .app-navigation-toggle {
+		background-color: var(--az-fond-champ-couleur);
+		border-color: var(--az-fond-champ-couleur);
+	}
+
+	// Musique (gabarit AngularJS) : son bouton est posé dans le contenu, hors de la navigation ; même disque du champ
+	// (revue de design I11). Limité à Musique : la forme (disque) vient de sa feuille (music/_music.scss), et le cœur
+	// pose le même bouton pour toute ancienne navigation. L'icône de fond est reprise par ::after, seul blanchi (::before
+	// porte la cible de 44 px au doigt, composant bouton) ; focus : l'anneau de la charte (feuille de Musique).
+	#{$pages} .app-music #app-navigation-toggle.icon-menu {
+		border-color: az-champ(profond, fond);
+		background-color: az-champ(profond, fond);
+		background-size: 0 0;
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: 50%;
+			background-image: inherit;
+			background-position: center;
+			background-repeat: no-repeat;
+			background-size: 20px;
+			filter: #{az-champ(profond, filtre)};
+		}
+		&:hover {
+			border-color: az-champ(profond, fond);
+			background-color: az-champ(profond, survol);
+		}
+	}
+
+	// Bouton plein (principal : blanc ; secondaire : cerclé) au focus clavier : l'anneau blanc de Nextcloud
+	// colle au bord du bouton, où il se confond avec un bouton blanc. Décollé de 2 px, comme dans
+	// l'en-tête : le bleu du champ sépare l'anneau du bouton.
+	#{$pages} #{$nav} .button-vue:is(.button-vue--primary, .button-vue--vue-primary, .button-vue--secondary, .button-vue--vue-secondary):focus-visible {
+		outline-offset: 2px;
+	}
+
+	// Élément actif : pastille blanche, texte et icône profonds (onglet actif du rail du panel). Le
+	// champ s'inverse localement : compteur, bouton d'action et icône de l'entrée suivent. Même pastille
+	// pour une entrée de navigation (NcAppNavigationItem), un élément de liste posé dans la navigation
+	// (NcListItem : conversations de Talk) et l'entrée active d'une ancienne navigation (gabarits PHP,
+	// AngularJS : Musique ; identifiant : au-dessus de la règle de l'app, écrite sur #app-navigation) et un
+	// bouton-lien de la route courante (NcButton actif : « Accueil », « Fils de discussion » de Talk, qui restaient
+	// en teinte + liseré ; revue de design I6). Bouton-lien : route exacte ([aria-current="page"], posé par le
+	// routeur dans NcButton 8 et 9, mesuré dans Talk 24 et 25) et non .active, qui suit la correspondance incluse
+	// (une route parente garderait la pastille sur toutes ses sous-routes ; seconde revue du lot design, 9).
+	// !important : les règles de base du thème et de Nextcloud le sont (teinte de l'élément actif).
+	#{$pages} #{$nav} .app-navigation-entry.active:is(.app-navigation-entry--legacy, :not(.app-navigation-entry--legacy)),
+	#{$pages} #{$nav} .list-item__wrapper:is(.list-item__wrapper--active, .active) .list-item,
+	#{$pages} #{$nav} .list-item__wrapper .list-item:is(.list-item--active, .active),
+	#{$pages} #{$nav} .button-vue[aria-current="page"],
+	#{$pages} #app-navigation:not(.vue) li.active {
+		@include champ-pastille(profond);
+		background-color: az-champ(profond, actif) !important;
+		box-shadow: none;
+		color: var(--az-ink);
+	}
+
+	// Compteurs : pilule en voile blanc, chiffres blancs (bleu clair sur voile : 3,5:1 seulement) ; sur la
+	// pastille active, teinte claire et chiffres du champ. Compteur mis en avant (non lu) : pastille pleine.
+	#{$pages} #{$nav} .counter-bubble__counter {
+		background-color: var(--az-teinte);
+		color: var(--az-ink);
+	}
+	#{$pages} #{$nav} .counter-bubble__counter.counter-bubble__counter--highlighted {
+		background-color: var(--az-azure);
+		color: var(--az-sur-azure);
+	}
+
+	// Texte sélectionné dans un champ de la navigation (date de l'Agenda, filtres) : la sélection par défaut du
+	// navigateur (texte sombre sur bleu en thème clair) était illisible sur le champ ; couleurs inversées, prises
+	// au contexte (texte et fond du champ, ceux de la page dans une feuille posée dans la navigation).
+	// Posée sur la navigation elle-même et sur ses champs, plus sur chacun de ses éléments (« … ::selection ») :
+	// Chromium calculait alors le style de sélection de chaque élément de la navigation à chaque recalcul (Fichiers :
+	// +1 000 éléments recalculés au chargement, mesuré ; lot performances). Chromium (héritage des pseudo-éléments de
+	// surlignage) donne aux descendants la sélection de la navigation, rendu identique ; Firefox, sans cet héritage,
+	// garde la règle sur les champs, cas visé, et la sélection par défaut sur le reste du texte de la navigation.
+	#{$pages} #{$nav}::selection,
+	#{$pages} #{$nav} :where(input)::selection,
+	#{$pages} #{$nav} :where(textarea)::selection {
+		background-color: var(--color-main-text);
+		color: var(--color-main-background);
+	}
+
+	// Icône en image d'une entrée (classe d'icône de Nextcloud passée à NcAppNavigationItem : « Ajouter un tableau »,
+	// « Importer un tableau » de Deck…, reconnue sans nom de classe : un conteneur d'icône vide ; img des Paramètres) :
+	// filtre de la couleur de l'entrée, posé par la règle commune des entrées (ui/_sidebar.scss, nav-entry-rows) avec
+	// --az-filtre-entree (muted du champ ; profond sur la pastille de l'élément actif, qui redéfinit la variable).
+
+	// Pastille de couleur d'une entrée (liste de tâches, tableau de Deck) : la couleur est celle de l'utilisateur.
+	// Demande du 03-12 : « plus jolie », comme les cases des agendas (composant case, cases-couleur). Disque de
+	// 16 px (14 px chez Nextcloud, à la taille des icônes de 16 px de la rangée) ; liseré de 1 px à la couleur du texte
+	// de l'entrée adoucie à 60 % (l'anneau blanc plein alourdissait la pastille), au-dessus de 3:1 sur le rail : la
+	// pastille de la couleur du rail reste détachée.
+	#{$pages} #{$nav} .app-navigation-entry__icon-bullet > * {
+		width: 16px;
+		height: 16px;
+		box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+	}
+}
+
+// ── Tiroir de navigation (téléphone, tablette) ───────────────────────────────────────────────────
+// Sous 1024 px, Nextcloud superpose la navigation au contenu. Un voile (celui des fenêtres) assombrit le
+// contenu resté visible à côté du tiroir ouvert : une ombre portée sans flou, étalée sur tout le
+// conteneur (l'en-tête reste net). Elle ne capte aucun clic : le contenu reste utilisable, comme avant.
+@mixin tiroir {
+	@media (max-width: #{$bp-colonne - 1px}) {
+		#{$pages} #{$nav}:not(.app-navigation--close, .app-navigation--closed) {
+			box-shadow: 0 0 0 100vmax var(--az-voile);
+		}
+	}
+}
+
+// ── Feuille de contenu ────────────────────────────────────────────────────────────────────────────
+// Le contenu est une feuille posée sur le champ, aux coins hauts de « grand conteneur » (24 px). Les
+// coins sont DESSINÉS par le cadre (quart de disque évidé, à la couleur du champ, posé au-dessus du
+// contenu) et non découpés dans le contenu : aucune dépendance à l'ossature de l'app (apps Vue,
+// gabarits PHP, tableau de bord…), aucun débordement masqué, rien à faire par app.
+// À plat sous 1024 px (téléphone, tablette en portrait) : la feuille occupe tout l'écran.
+$rayon: $az-r-xl;
+
+// Quart de disque évidé : $cote = côté de la feuille dont on arrondit le coin haut (debut | fin, sens de lecture gauche-à-droite).
+@function quart($cote) {
+	@return radial-gradient(circle at if($cote == debut, 100% 100%, 0 100%), transparent calc(#{$rayon} - 0.5px), var(--az-fond-champ-couleur) $rayon);
+}
+
+// Coins sous l'en-tête, par son pseudo-élément ::after (::before est pris par le tableau de bord de
+// Nextcloud) : une bande de 24 px, transparente hors des coins, qui ne capte aucun clic. Les menus de
+// l'en-tête (z-index 2000) passent devant.
+// $fin : faux = coin de début seulement (cadre Profond, navigation repliée : l'autre côté reste d'équerre).
+@mixin coins-entete($fin: true) {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	height: $rayon;
+	pointer-events: none;
+	background-repeat: no-repeat;
+	background-size: $rayon $rayon;
+	@if $fin {
+		@include deux-coins;
+	} @else {
+		background-image: quart(debut);
+		background-position: left top;
+		[dir="rtl"] & {
+			background-image: quart(fin);
+			background-position: right top;
+		}
+	}
+	// Couleurs imposées par le système (contraste élevé de Windows) : les fonds retombent sur les
+	// couleurs système, le coin dessiné n'a plus lieu d'être.
+	@media (forced-colors: active) {
+		display: none;
+	}
+}
+
+// Les deux coins hauts (symétriques : valables dans les deux sens de lecture).
+@mixin deux-coins {
+	background-image: quart(debut), quart(fin);
+	background-position: left top, right top;
+}
+
+// Coin de la feuille à la lisière de la navigation (creux du « L » du cadre Profond) : porté par la
+// navigation, il la suit quand elle se replie.
+@mixin coin-navigation {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-start: 100%;
+	width: $rayon;
+	height: $rayon;
+	pointer-events: none;
+	background: quart(debut);
+	[dir="rtl"] & {
+		background: quart(fin);
+	}
+	@media (forced-colors: active) {
+		display: none;
+	}
+}
+
+// ── Bornage des menus ─────────────────────────────────────────────────────────────────────────────
+// Les menus de NcActions (« … » d'une fiche, d'une rangée, d'un bloc de code de Text…) sont bornés par
+// floating-vue au conteneur des apps Vue, #content-vue (boundariesElement de @nextcloud/vue 8 et 9, sans
+// marge de débordement) : sa boîte intérieure, bordures déduites. Nextcloud écarte ce conteneur de 8 px des
+// bords (--body-container-margin), donc un menu qui manque de place s'arrête à 8 px du bord de la fenêtre.
+// Le thème met cette marge à 0 (azure-theme.scss) : la feuille de contenu va jusqu'au bord, et le menu s'y
+// collait (0 px). Inclus par le cadre Profond (scss/cadre/_cadre-profond.scss).
+// Bornage rendu à Nextcloud, du côté de fin seulement (la navigation est au début), sans rien déplacer :
+// une bordure transparente de 8 px retire cette bande à la boîte intérieure (le bornage) ; le contenu de l'app
+// y est reconduit (marge négative) et reste peint jusqu'au bord par overflow-clip-margin. La barre latérale
+// (NcAppSidebar, déjà en position relative) et son bouton d'ouverture sont seulement décalés de 8 px vers la
+// fin : leurs marges restent libres (NcAppSidebar anime son ouverture par margin-inline-end).
+// Seulement en colonne (sous 1024 px, Nextcloud ne garde lui-même aucune marge) et dans une structure connue
+// (navigation, NcAppContent, barre latérale) ; sans overflow-clip-margin (Safari), rien ne change.
+// !important sur la marge : NcAppContent pose « margin: 0 !important ».
+@mixin bornage-menus {
+	@media (min-width: $bp-colonne) {
+		@supports (overflow-clip-margin: 1px) {
+			#{$pages} #content-vue:has(> .app-content) {
+				border-inline-end: $az-s-2 solid transparent;
+				overflow: clip;
+				overflow-clip-margin: $az-s-2;
+			}
+			#{$pages} #content-vue > .app-content {
+				margin-inline-end: -$az-s-2 !important;
+			}
+			#{$pages} #content-vue > .app-content ~ .app-sidebar {
+				inset-inline-end: -$az-s-2;
+			}
+			#{$pages} #content-vue > .app-content ~ .app-sidebar__toggle {
+				margin-inline-end: -$az-s-2;
+			}
+		}
+	}
+}

@@ -5,13 +5,15 @@
  */
 @use '../variables' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin sync-clients {
 	&#{reglage(sync-clients)}{
 		.settings-section{
 			ul{
 				&#{css-module('list')}{
-					gap: 10px;
+					gap: 8px;
 					+ p{
 						margin-top: 16px;
 					}
@@ -27,7 +29,7 @@
 								object-fit: contain;
 							}
 							&.button-vue{
-								@include outline-button;
+								@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 							}
 						}
 					}
@@ -35,7 +37,8 @@
 			}
 			p{
 				+.input-field{
-					@include input(25px);
+					@extend %az-champ-saisie;
+					margin-top: 25px; // stylelint-disable-line declaration-property-value-disallowed-list -- valeur de la 1.x (paramètre du mixin input), gardée au pixel
 					@media (max-width: $bp-512) {
 						width: 100%;
 						max-width: 100% !important;

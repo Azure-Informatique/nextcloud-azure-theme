@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Bulles d'aide dessinées par Nextcloud (v-tooltip : .v-popper--theme-tooltip) : champ « nuit », 13 px, 600,
+ * texte blanc. Les bulles natives (attribut title) ne sont pas stylables. Incluses dans la feuille finale.
+ */
+@use 'sass:string';
+@use '../variables' as *;
+@use '../themes' as *;
+
+$nuit: string.unquote($brand-nuit);
+
+@mixin bulle {
+	// ── Bulles (tooltips) : « nuit », 13 px, 600, blanc ────────────────────────
+	.v-popper--theme-tooltip .v-popper__inner {
+		background-color: $nuit !important;
+		color: $colour-white !important;
+		border: 0;
+		border-radius: $rounded-6;
+		padding: 4px 8px;
+		font-size: $az-t-meta;
+		font-weight: $font-semibold;
+		box-shadow: $box-shadow-3;
+	}
+	// Bulles du lecteur de la visionneuse (Plyr : « Lecture », temps survolé sur la barre de progression) : blanches
+	// à rayon 5 px chez Plyr ; mêmes jetons que les bulles du thème, par ses variables publiques.
+	.plyr {
+		--plyr-tooltip-background: #{$nuit};
+		--plyr-tooltip-color: #{$colour-white};
+		--plyr-tooltip-radius: #{$rounded-6};
+	}
+}

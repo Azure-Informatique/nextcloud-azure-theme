@@ -2,2053 +2,270 @@
  * SPDX-FileCopyrightText: 2026 Nexeno contributors
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Deck (1.18 sur Nextcloud 34 : @nextcloud/vue 8 ; 1.19 sur Nextcloud 35 : @nextcloud/vue 9).
+ * 2.0.0 : feuille réécrite. Boutons, champs, listes déroulantes, cases, menus, fenêtres, toasts, pastilles, avatars
+ * et barre latérale viennent des composants communs du thème ; il ne reste ici que ce que Deck dessine lui-même et
+ * qui contredit la charte, ou une mise en page que Deck casse au téléphone. La 1.x recopiait ces composants à la
+ * main (boutons de 28-34 px, champs de 32-36 px, rayons de 6 px) et effaçait le focus des cartes : retiré.
  */
 @use '../variables' as *;
-@use '../themes' as *;
-@use '../settings/mixins' as *;
+@use '../composants/fenetre';
 @use '../ui/detail-sidebar' as detside;
 
-@mixin deck-settings {
-	.modal-container#{$fenetre}:has([id="settings-section_general-settings"]) {
-		.app-settings__content {
-			section {
-				.app-settings-section__content {
-					display: flex;
-					flex-direction: column;
-					gap: 12px;
-					margin-top: 16px;
-					p {
-						margin: 0;
-						font-size: $text-12;
-						line-height: $leading-16;
-						color: $colour-forground-1;
-					}
-				}
-			}
-		}
-		#{css-module('formBoxItem')} {
-			min-height: unset;
-		}
-		#settings-section_admin-settings {
-			p {
-				margin: 0;
-			}
-		}
+// En-tête d'un tableau (.controls) : sous 1024 px, le bouton rond de la navigation est posé par Nextcloud au début de
+// la barre ; le titre part après lui et tient sur une ligne (« … »), au lieu de passer sous le bouton et de déborder
+// de la barre sur trois lignes au téléphone.
+@mixin deck-entete {
+	// L'en-tête passe sur deux ou trois rangées au téléphone et à la tablette (titre, actions, recherche de Deck 1.19) ;
+	// Deck lui donne une hauteur minimale dans une colonne flexible : il se tassait à cette hauteur et sa dernière rangée
+	// (la recherche) passait sous les listes. Il garde la hauteur de son contenu.
+	.controls {
+		flex-shrink: 0;
 	}
-}
-
-@mixin deck-dialogs {
-	body:has(.app-deck) {
-		.modal-container#{$fenetre} {
-			&:has(.modal__content .checkbox-radio-switch):not(:has(.modal__card)) {
-				.dialog__content {
-					padding: 0;
-				}
-				.modal__content {
-					display: flex;
-					flex-direction: column;
-					gap: 12px;
-					margin: 0;
-					padding: 20px;
-					.checkbox-radio-switch {
-						@include checkbox-radio-switch;
-						@include checkbox-radio-switch-icon;
-						.checkbox-content {
-							align-items: center;
-							background-color: transparent;
-						}
-					}
-					.note {
-						margin: 0;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-normal;
-						color: $colour-forground-1;
-					}
-					.accordion {
-						display: flex;
-						flex-direction: column;
-						gap: 12px;
-						.accordion__toggle {
-							display: flex;
-							align-items: center;
-							gap: 6px;
-							margin: 0;
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							font-weight: $font-medium;
-							color: $colour-forground;
-							&:hover {
-								color: $colour-blue-600;
-							}
-						}
-						.accordion__content {
-							display: flex;
-							flex-direction: column;
-							gap: 12px;
-						}
-					}
-				}
-				.dialog__actions {
-					margin: 0;
-					padding: 12px 16px;
-					gap: 8px;
-					justify-content: flex-end;
-					border-top: 1px solid $theme-divider;
-					.button-vue--primary,
-					.button-vue--vue-primary {
-						@include primary-button;
-					}
-					.button-vue--secondary,
-					.button-vue--vue-secondary {
-						@include outline-button;
-					}
-				}
-			}
-			&:has(.nc-generic-dialog) {
-				.dialog__actions {
-					.button-vue--tertiary {
-						@include outline-button;
-					}
-				}
-			}
-		}
+	// Liste des tableaux (Deck 1.19, sans titre) : la recherche, que Deck tire sous le bouton de la navigation pour une
+	// rangée à part, était la seule rangée et passait sous ce bouton (« ercher des tableaux »). Condition positive, sans
+	// :has() : sans titre, les actions (qui contiennent la recherche) sont le premier élément de l'en-tête.
+	.controls > .board-actions:first-child .board-search {
+		margin-inline-start: 0;
 	}
-}
-
-@mixin deck-activity-list {
-	.activity-list {
-		margin-bottom: 0;
-		.activity {
-			border-bottom: 1px solid $theme-divider;
-			&:last-child {
-				border-bottom: 0;
-			}
+	.controls .board-title {
+		min-width: 0;
+		h2 {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
 		}
-		.activity--header {
-			gap: 10px;
-			padding: 12px 0;
-		}
-		.activity--icon {
-			margin-top: 2px;
-		}
-		.activity--subject {
-			margin: 0;
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-			color: $colour-forground-1;
-			a {
-				font-weight: $font-medium;
-				color: $colour-forground;
-				text-decoration: none;
-				&:hover {
-					color: $colour-blue-600;
-				}
-			}
-		}
-		.activity--timestamp {
-			flex-grow: 0;
-			flex-shrink: 0;
-			padding: 0;
-			font-size: $text-12;
-			line-height: $leading-16;
-			color: $colour-forground-1;
+		// Mention « (Cartes archivées) » : sur une ligne, à côté du titre (elle passait sur deux lignes au téléphone).
+		p {
 			white-space: nowrap;
 		}
 	}
 }
 
-@mixin deck-sidebar {
-	.app-deck {
-		aside.app-sidebar {
-			.app-sidebar-tabs__nav {
-				.checkbox-radio-switch-button {
-					.checkbox-content {
-						align-items: center;
-						.checkbox-content__icon {
-							.material-design-icon {
-								width: 16px;
-								height: 16px;
-								svg {
-									width: 16px;
-									height: 16px;
-									fill: $colour-forground;
-								}
-							}
-						}
-						.checkbox-content__wrapper {
-							flex: none;
-						}
-						.checkbox-content__text {
-							white-space: nowrap !important;
-						}
-						.app-sidebar-tabs__tab-caption {
-							white-space: nowrap !important;
-						}
-					}
-					&:hover,
-					&.checkbox-radio-switch--checked {
-						.checkbox-content__icon {
-							.material-design-icon {
-								svg {
-									fill: $colour-forground-white;
-								}
-							}
-						}
-					}
-				}
-			}
-			.app-sidebar__tab {
-				padding: 0;
-			}
-			#tab-sharing {
-				.v-select {
-					display: flex;
-					flex-direction: column;
-					gap: 6px;
-					.select__label {
-						margin: 0;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground;
-					}
-					.vs__dropdown-toggle {
-						align-items: center;
-						height: 36px;
-						min-height: 36px;
-						padding: 0 8px 0 4px;
-						border: 1px solid var(--color-border-maxcontrast);
-						border-radius: $rounded-6;
-						box-shadow: none;
-					}
-					.vs__selected-options {
-						align-items: center;
-					}
-					.vs__search {
-						height: 28px !important;
-						margin: 0;
-						font-size: $text-heading-5;
-						&::placeholder {
-							font-size: $text-heading-5;
-							color: $colour-forground-1;
-						}
-					}
-					.vs__actions {
-						svg {
-							width: 16px;
-							height: 16px;
-							fill: $colour-forground-1;
-						}
-					}
-					&.vs--open {
-						.vs__dropdown-toggle {
-							border-color: $colour-blue-600;
-						}
-					}
-				}
-			}
-			.shareWithList {
-				margin: 16px 0 0;
-				li {
-					gap: 12px;
-					padding-block: 8px;
-					border-bottom: 1px solid $theme-divider;
-					&:last-child {
-						border-bottom: 0;
-					}
-				}
-				.avatardiv {
-					flex-shrink: 0;
-				}
-				.username {
-					padding: 0;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-				.board-owner-label {
-					margin-inline-start: 4px;
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-normal;
-					color: $colour-forground-1;
-					opacity: 1;
-				}
-			}
-			ul.labels {
-				display: flex;
-				flex-direction: column;
-				gap: 4px;
-				li {
-					height: auto;
-					margin: 0;
-					padding: 4px 4px 4px 8px;
-					gap: 4px;
-					align-items: center;
-					border-radius: $rounded-6;
-					&:hover {
-						background-color: $colour-gray-100;
-						border-radius: $rounded-6;
-					}
-					.label-title {
-						padding: 0;
-						span {
-							display: inline-block;
-							padding: 2px 10px;
-							border-radius: $rounded-full;
-							font-size: $text-12;
-							line-height: $leading-16;
-							font-weight: $font-medium;
-						}
-					}
-					.button-vue {
-						width: 32px;
-						height: 32px;
-						min-width: 32px;
-						min-height: 32px;
-						margin: 0;
-						border-radius: $rounded-6;
-						.icon {
-							width: 16px;
-							height: 16px;
-							background-size: 16px;
-							filter: $filter-forground-1;
-						}
-						&:hover {
-							background-color: $colour-background;
-							.icon {
-								filter: $filter-primry-600;
-							}
-						}
-					}
-					&.editing {
-						display: flex;
-						flex-direction: column;
-						align-items: stretch;
-						gap: 6px;
-						padding: 8px;
-						background-color: $colour-gray-100;
-						p {
-							margin: 0;
-							font-size: $text-12;
-							line-height: $leading-16;
-							color: $colour-red-600;
-						}
-					}
-				}
-				.label-form {
-					align-items: center;
-					gap: 6px;
-					.color-picker-wrapper {
-						width: 32px;
-						height: 32px;
-						padding: 0;
-						flex-shrink: 0;
-						.color0 {
-							width: 32px;
-							height: 32px;
-						}
-					}
-					input[type=text] {
-						height: 32px;
-						min-height: 32px;
-						margin: 0;
-						padding: 0 10px;
-						border: 1px solid var(--color-border-maxcontrast);
-						border-radius: $rounded-6;
-						background-color: $colour-background;
-						font-size: $text-heading-5;
-						color: $colour-forground;
-						box-shadow: none;
-						&:focus {
-							border-color: $colour-blue-600;
-						}
-					}
-					input[type=submit] {
-						width: 32px;
-						height: 32px;
-						min-height: 32px;
-						margin: 0;
-						border: 1px solid;
-						border-color: var(--color-border-maxcontrast) !important;
-						border-radius: $rounded-6 !important;
-						background-color: $colour-background;
-						background-size: 16px;
-					}
-				}
-				> button {
-					@include outline-button;
-					display: flex;
-					align-items: center;
-					gap: 6px;
-					width: fit-content;
-					margin: 8px 0 0;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-					color: $colour-forground;
-					.icon-add {
-						width: 16px;
-						height: 16px;
-						background-size: 16px;
-					}
-					&:hover {
-						color: $colour-blue-600;
-						.icon-add {
-							filter: $filter-primry-600;
-						}
-					}
-				}
-			}
-			#tab-deleted {
-				h5 {
-					margin: 0 0 8px;
-					font-size: $text-heading-4;
-					line-height: $leading-24;
-					font-weight: $font-semibold;
-					color: $colour-forground;
-				}
-				ul {
-					margin-bottom: 16px;
-					li {
-						align-items: center;
-						gap: 8px;
-						padding-block: 8px;
-						border-bottom: 1px solid $theme-divider;
-					}
-					.title {
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground;
-						.timestamp {
-							margin: 0;
-							font-size: $text-12;
-							line-height: $leading-16;
-							color: $colour-forground-1;
-						}
-					}
-				}
-			}
-			@include deck-activity-list;
-		}
+// Filtre du tableau (popover) : titres de groupe de la charte (13 px, 600, muted), pas des titres h3 de 24 px qui
+// passaient sur deux lignes dans le popover ; étiquettes en pastilles, comme sur les cartes.
+@mixin deck-filtre {
+	// (.v-popper__inner : le style de Deck, .filter[data-v-…], est injecté après nos feuilles ; .filter est un nom
+	// commun : la règle ne vise que le filtre de Deck, reconnu à ses rangées .filter--item, et ses titres de groupe,
+	// chacun suivi d'une rangée)
+	.v-popper__inner .filter:has(> .filter--item) {
+		// Marges du popover : le texte était à 9 px du bord (les menus du thème : 12 px).
+		padding-inline: var(--az-s-3);
+	}
+	.v-popper__inner .filter > h3:has(+ .filter--item) {
+		margin-block: var(--az-s-3) var(--az-s-1);
+		font-size: $az-t-meta;
+		font-weight: $az-g-semi;
+		line-height: $az-l-dense;
+		color: var(--color-text-maxcontrast);
+	}
+	// (même garde que ses sœurs, sans :has() : la rangée .filter--item enfant directe d'un .filter)
+	.v-popper__inner .filter > .filter--item .label {
+		border-radius: var(--border-radius-pill);
 	}
 }
 
-@mixin deck-icon-button($bordered: true) {
-	--button-size: 34px;
-	border-radius: 50%; // bouton d'icône seule : rond (charte)
-	background-color: transparent;
-	transition: transition-douce();
-	@if $bordered {
-		border: 1px solid $theme-divider;
-		background-color: $colour-background;
+// Fenêtres de Deck à titre maison (« Archiver toutes les cartes de cette liste », barre de progression) : titre aligné
+// au début, comme le composant fenêtre.
+@mixin deck-fenetres {
+	.modal-container .modal__content > h3 {
+		text-align: start;
 	}
-	.button-vue__icon {
-		.material-design-icon {
-			width: 16px;
-			height: 16px;
-			svg {
-				width: 16px;
-				height: 16px;
-				fill: $colour-forground-1;
-			}
-		}
-		.icon {
-			width: 16px;
-			height: 16px;
-			background-size: 16px;
-			filter: $filter-forground-1;
-			opacity: 1;
-		}
-	}
-	&:hover {
-		background-color: $colour-primary-50;
-		@if $bordered {
-			border-color: $colour-blue-600;
-		}
-		.button-vue__icon {
-			.material-design-icon {
-				svg {
-					fill: $colour-blue-600;
-				}
-			}
-			.icon {
-				filter: $filter-primry-600;
-			}
-		}
-	}
-}
-
-@mixin deck-field-text {
-	font-size: $text-heading-5;
-	line-height: $leading-20;
-	font-weight: $font-medium;
-	color: $colour-forground;
-	&::placeholder {
-		font-size: $text-heading-5;
-		font-weight: $font-medium;
-		color: $colour-forground-1;
-	}
-}
-
-@mixin deck-inline-form {
-	display: flex;
-	align-items: center;
-	input[type=text] {
-		height: 34px;
-		min-height: 34px;
+	// « Dupliquer le tableau », « Exporter le tableau » (NcDialog) : Deck ajoute 20 px de marge autour du contenu, en plus
+	// de celle du composant fenêtre ; le contenu était à 37 px du bord, le titre à 17 px. Il s'aligne sur le titre.
+	.modal-container .dialog__content > .modal__content {
 		margin: 0;
-		padding: 0 10px;
-		border: 1px solid var(--color-border-maxcontrast);
-		border-radius: $rounded-6 0 0 $rounded-6;
-		background-color: $colour-background;
-		box-shadow: none;
-		outline: 0;
-		@include deck-field-text;
-		&:focus {
-			border-color: $colour-blue-600;
-		}
-	}
-	&:focus-within {
-		input.icon-confirm {
-			border-color: $colour-blue-600 !important;
-		}
-	}
-	input.icon-confirm {
-		width: 34px;
-		min-width: 34px;
-		height: 34px;
-		min-height: 34px;
-		margin: 0;
-		padding: 0;
-		border: 1px solid $theme-divider !important;
-		border-inline-start: 0 !important;
-		border-radius: 0 $rounded-6 $rounded-6 0;
-		background-color: $colour-background;
-		background-size: 12px;
-		filter: none;
-		&:hover {
-			background-color: $colour-primary-50;
-		}
 	}
 }
 
-@mixin deck-card {
-	.card {
-		gap: 8px;
-		padding: 12px;
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-6;
-		box-shadow: none;
-		&:hover,
-		&:focus,
-		&:focus-visible,
-		&:focus-within,
-		&.current-card {
-			border: 1px solid $theme-divider;
-			outline: 0;
-		}
-		&:has(.clock-outline-icon) {
-			--deck-status: #{$colour-blue-600};
-		}
-		&:has(.clock-icon) {
-			--deck-status: #{$colour-red-600};
-		}
-		&:has(.check-circle-icon) {
-			--deck-status: #{$colour-green-700};
-		}
-		&:has(.duedate) {
-			.card-upper {
-				h4 {
-					display: flex;
-					align-items: baseline;
-					gap: 8px;
-					&::before {
-						content: '';
-						flex-shrink: 0;
-						width: 8px;
-						height: 8px;
-						border-radius: $rounded-full;
-						background-color: var(--deck-status);
-					}
-					// Le titre passe à la ligne (un mot long se coupe) au lieu d'être rogné net.
-					> span {
-						min-width: 0;
-						overflow-wrap: anywhere;
-					}
-				}
-			}
-		}
-		&.card__archived {
-			background-color: $colour-gray-100;
-		}
-		.card-cover {
-			height: 100px;
-			margin: -12px -12px 0;
-			.image-wrapper {
-				background-color: $colour-gray-100;
-			}
-		}
-		.card-related {
-			align-items: center;
-			gap: 6px;
-			padding: 0;
-			font-size: $text-12;
-			line-height: $leading-16;
-			color: $colour-forground-1;
-			.board-bullet {
-				width: 8px;
-				height: 8px;
-				margin: 0;
-			}
-			& + .card-cover {
-				margin-top: 0;
-			}
-		}
-		.card-upper {
-			gap: 8px;
-			h4 {
-				min-width: 0;
-				overflow-wrap: anywhere;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
-				&.editable {
-					&:focus-within {
-						padding: 4px 8px;
-						outline: 1px solid $colour-blue-600;
-						outline-offset: 0;
-						border-radius: $rounded-4;
-					}
-				}
-			}
-		}
-		.card-labels {
-			.labels {
-				gap: 4px;
-			}
-		}
-		&:not(.compact) {
-			.card-labels {
-				.labels {
-					// Étiquette : pastille pleine de la couleur choisie par l'utilisateur ; Deck calcule
-					// lui-même la couleur du texte (noir ou blanc) pour qu'elle reste lisible.
-					li {
-						margin: 0;
-						padding: 1px 8px;
-						border: 0;
-						border-radius: $rounded-full;
-						span {
-							font-size: $text-12;
-							line-height: 18px;
-							font-weight: $font-semibold;
-							color: inherit;
-						}
-					}
-				}
-			}
-		}
-		&.compact {
-			.card-labels {
-				.labels {
-					li {
-						border-radius: $rounded-full;
-					}
-				}
-			}
-		}
-		.badges {
-			align-items: center;
-			gap: 12px;
-		}
-		.badge-left {
-			gap: 8px 10px;
-		}
-		.inline-badges {
-			align-items: center;
-			gap: 8px;
-			height: auto;
-		}
-		.icon-badge {
-			gap: 2px;
-			margin: 0;
-			color: $colour-forground-1;
-			.material-design-icon {
-				width: 14px;
-				height: 14px;
-				svg {
-					width: 14px;
-					height: 14px;
-				}
-			}
-			span {
-				padding: 0;
-				font-size: $text-12;
-				line-height: $leading-16;
-				font-weight: $font-medium;
-			}
-		}
-		.duedate {
-			color: $colour-forground-1;
-			.due {
-				gap: 4px;
-				padding: 2px 8px;
-				border-radius: $rounded-full;
-				.material-design-icon {
-					width: 14px;
-					height: 14px;
-					svg {
-						width: 14px;
-						height: 14px;
-					}
-				}
-				.due--label {
-					margin: 0;
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-medium;
-				}
-				&:has(.clock-icon) {
-					background-color: $colour-red-50;
-					color: $colour-red-600;
-				}
-				&:has(.check-circle-icon) {
-					background-color: $colour-green-50;
-					color: $colour-green-700;
-				}
-			}
-		}
-		.badge-right {
-			align-self: center;
-			gap: 4px;
-			.avatar-list {
-				height: auto;
-				min-height: unset;
-				margin: 0;
-				padding: 0;
-				border-radius: $rounded-full;
-				background-color: transparent;
-				&:hover,
-				&:focus-visible {
-					background-color: transparent;
-				}
-				> div {
-					display: flex;
-					align-items: center;
-					height: auto;
-				}
-				.avatardiv {
-					width: 24px;
-					height: 24px;
-					margin-inline-end: -8px;
-					border: 0;
-					box-shadow: none;
-					&:last-child {
-						margin-inline-end: 0;
-					}
-					img {
-						width: 24px;
-						height: 24px;
-					}
-					.avatardiv__initials-wrapper {
-						width: 24px;
-						height: 24px;
-					}
-					.avatardiv__initials {
-						font-size: $text-12;
-						line-height: 24px;
-					}
-				}
-			}
-		}
-		.card-menu {
-			.action-item__menutoggle,
-			.button-vue--tertiary {
-				@include deck-icon-button(false);
-				--button-size: 28px;
-			}
+// Carte ouverte en fenêtre (« vue large », réglage par défaut) : la barre de détail commune du thème exclut la barre
+// latérale posée dans une fenêtre (.modal__card) ; ses onglets restaient ceux de Nextcloud, dont les libellés se
+// chevauchaient au téléphone (« ièces jointe: ommentaire »). Mêmes onglets soulignés que partout, mêmes retraits.
+// Le nom de la fenêtre (« Détails de la carte »), affiché par NcModal au-dessus du contenu, passait sur le titre de
+// la carte au téléphone : la carte a déjà son titre (comme en 1.x, l'en-tête de NcModal est masqué). NcModal écrit
+// display: flex !important sur cet en-tête : visibility le retire de l'affichage, des clics et de l'arbre
+// d'accessibilité sans surenchère d'!important (la fermeture reste la croix de la carte). Mixin du composant
+// fenêtre : au téléphone, la croix reste alors dans la fenêtre au lieu de remonter sur l'en-tête masqué.
+@mixin deck-carte-fenetre {
+	.modal-mask:has(.modal__card) {
+		@include fenetre.entete-masque;
+		// Deux boutons de fermeture : celui de NcModal et celui de la barre de la carte (NcAppSidebar), superposés à 4 à
+		// 14 px près (double croix, deux arrêts de la touche Tab). Celui de la barre, que Deck pose avec la carte, reste
+		// (44 px au doigt), comme en 1.x.
+		.modal-container__close {
+			display: none;
 		}
 	}
-}
-
-@mixin deck-main {
-	.app-deck {
-		main.app-content {
-			background-color: $main-page-bg;
-			@include deck-card;
-			// Téléphone : les menus « … » des listes et des cartes, ramenés à 28-30 px pour la souris,
-			// retrouvent la cible de 44 px au doigt (sans contour, leur aspect ne change pas). Ceux de
-			// l'en-tête du tableau gardent la taille de leurs voisins (34 px, comme Nextcloud).
-			@media (pointer: coarse) and (max-width: $bp-640) {
-				.board :is(.stack, .card) .action-item__menutoggle {
-					--button-size: 44px !important;
-					width: 44px !important;
-					min-width: 44px !important;
-					height: 44px !important;
-					min-height: 44px !important;
-				}
-			}
-			.controls {
-				align-items: center;
-				gap: 12px;
-				height: auto;
-				// Bande de 56 px où le bouton rond de navigation (34 px, 44 au doigt) est centré ; le
-				// titre et sa pastille commencent après lui (la pastille passait dessous au téléphone).
-				box-sizing: border-box;
-				min-height: 56px;
-				margin: 0 0 16px;
-				padding: 8px 16px 8px calc(var(--default-clickable-area) + 12px);
-				border-bottom: 1px solid $theme-divider;
-				.board-title {
-					gap: 8px;
-					min-width: 0;
-					h2 {
-						margin: 0;
-						font-size: $text-heading-3;
-						line-height: $leading-28;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-						white-space: nowrap;
-						overflow: hidden;
-						text-overflow: ellipsis;
-					}
-					p {
-						margin: 0;
-						font-size: $text-12;
-						line-height: $leading-16;
-						font-weight: $font-medium;
-						color: $colour-forground-1;
-					}
-					.board-bullet {
-						flex-shrink: 0;
-						width: 12px;
-						height: 12px;
-						margin: 0;
-						&.icon-calendar-dark {
-							width: 18px;
-							height: 18px;
-							background-size: 18px;
-							border-radius: 0;
-							filter: $filter-forground;
-						}
-					}
-					.action-item--single {
-						@include deck-icon-button;
-					}
-				}
-				.board-actions {
-					align-items: center;
-					gap: 8px;
-				}
-				#stack-add {
-					.action-item--single {
-						@include deck-icon-button;
-					}
-					form {
-						@include deck-inline-form;
-						#new-stack-input-main {
-							width: 200px;
-							margin: 0;
-						}
-					}
-				}
-				.board-action-buttons {
-					align-items: center;
-					gap: 8px;
-					.action-item__menutoggle,
-					.action-item--single,
-					.filter-button {
-						@include deck-icon-button;
-					}
-					.filter-button {
-						&.button-vue--vue-primary {
-							border-color: $colour-brand;
-							background-color: $colour-brand;
-							.button-vue__icon {
-								.material-design-icon {
-									svg {
-										fill: $colour-forground-white;
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-			.board {
-				@include module-scrollbar;
-				.smooth-dnd-container {
-					&.horizontal {
-						gap: 16px;
-						padding: 0 16px 16px;
-					}
-				}
-			}
-			.stack {
-				padding: 0;
-				&.stack--done-column {
-					.stack__header--done-column {
-						border-bottom: 2px solid $colour-green-700;
-					}
-				}
-				.stack__header {
-					flex-shrink: 0;
-					align-items: center;
-					gap: 4px;
-					height: 44px;
-					background-color: $main-page-bg;
-					&::before {
-						display: none;
-					}
-					h3 {
-						padding: 0 4px;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-					}
-					.stack__done-icon {
-						color: $colour-green-700;
-					}
-					form {
-						@include deck-inline-form;
-						input[type=text] {
-							font-weight: $font-semibold;
-						}
-					}
-					.action-item__menutoggle,
-					.action-item--single {
-						@include deck-icon-button(false);
-						--button-size: 30px;
-					}
-				}
-				.dnd-container {
-					@include noscrollbar;
-					gap: 8px;
-					padding-top: 4px;
-				}
-				.stack__card-add {
-					padding-bottom: 12px;
-					background-color: $main-page-bg;
-					&::before {
-						display: none;
-					}
-					form {
-						padding: 0;
-						border: 1px solid $theme-divider;
-						border-radius: $rounded-8;
-						background-color: $colour-background;
-						&:focus-within {
-							border-color: $colour-blue-600;
-						}
-					}
-					input[type=text] {
-						height: 34px;
-						min-height: 34px;
-						padding: 0 10px;
-						background-color: transparent;
-						box-shadow: none;
-						@include deck-field-text;
-					}
-					input.icon-confirm {
-						width: 34px;
-						min-width: 34px;
-						height: 34px;
-						min-height: 34px;
-						background-color: transparent;
-						background-size: 12px;
-					}
-				}
-			}
-			.overview {
-				@include module-scrollbar;
-				gap: 16px;
-				padding: 0 16px 16px;
-				.dashboard-column {
-					padding: 0;
-					.dashboard-column__header {
-						flex-shrink: 0;
-						align-items: center;
-						height: 44px;
-						background-color: $main-page-bg;
-						&::before {
-							display: none;
-						}
-					}
-					.dashboard-column__header-title {
-						margin: 0;
-						padding: 0 4px;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-					}
-					.dashboard-column__list {
-						@include noscrollbar;
-						gap: 8px;
-						padding-top: 4px;
-					}
-				}
-			}
-			.board-list {
-				margin-top: 0;
-				padding: 0 16px 16px;
-				.board-list-row {
-					min-height: 56px;
-					border-bottom: 1px solid $theme-divider;
-					color: $colour-forground;
-					&:hover {
-						background-color: $colour-gray-100;
-					}
-					&.board-list-header-row {
-						min-height: 40px;
-						height: 40px;
-						font-size: $text-12;
-						line-height: $leading-16;
-						font-weight: $font-medium;
-						color: $colour-forground-1;
-						&:hover {
-							background-color: transparent;
-						}
-						.board-list-bullet {
-							display: none;
-						}
-					}
-				}
-				.board-list-bullet-cell {
-					display: flex;
-					justify-content: center;
-					width: 48px;
-					padding: 0;
-				}
-				.board-list-bullet {
-					width: 12px;
-					height: 12px;
-				}
-				.board-list-title-cell {
-					padding: 0 12px;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-				}
-				.board-list-avatars-cell {
-					align-items: center;
-					padding: 0 16px;
-					.board-list-avatar {
-						width: 28px;
-						height: 28px;
-						margin-inline-start: -6px;
-						border: 2px solid $colour-background;
-					}
-				}
-			}
-			.empty-content {
-				.empty-content__icon {
-					opacity: 1;
-					svg {
-						fill: $colour-forground-1;
-					}
-				}
-				.empty-content__name {
-					font-size: $text-heading-4;
-					line-height: $leading-24;
-					font-weight: $font-semibold;
-					color: $colour-forground;
-				}
-				.empty-content__description,
-				.empty-content__action {
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground-1;
-				}
-				form {
-					align-items: center;
-					gap: 8px;
-					margin-top: 16px;
-					.input-field {
-						@include input;
-						.input-field__main-wrapper {
-							input {
-								height: 34px !important;
-								padding: 0 10px;
-							}
-						}
-					}
-				}
-			}
-			.emptycontent {
-				h2 {
-					font-size: $text-heading-4;
-					line-height: $leading-24;
-					font-weight: $font-semibold;
-					color: $colour-forground;
-				}
-			}
-			.gantt-wrapper {
-				padding: 0 16px 16px;
-				.gantt-toolbar {
-					gap: 8px;
-					padding: 0 0 12px;
-					.button-vue--vue-secondary {
-						@include outline-button;
-					}
-					.button-vue--vue-primary {
-						@include primary-button;
-					}
-				}
-				.gantt-container {
-					--g-header-background: #{$main-page-bg-dashboard};
-					--g-row-color: #{$colour-background};
-					--g-border-color: #{$theme-divider};
-					--g-row-border-color: #{$theme-divider-2};
-					--g-tick-color: #{$theme-divider-2};
-					--g-tick-color-thick: #{$theme-divider};
-					--g-weekend-highlight-color: #{$colour-gray-100};
-					--g-text-dark: #{$colour-forground};
-					--g-text-light: #{$colour-forground};
-					--g-text-muted: #{$colour-forground-1};
-					--g-weekend-label-color: #{$colour-forground-1};
-					--g-today-highlight: #{$colour-blue-600};
-					--g-actions-background: #{$colour-gray-100};
-					--g-progress-color: #{$colour-blue-600};
-					--g-handle-color: #{$colour-blue-600};
-					border: 1px solid $theme-divider;
-					border-radius: $rounded-8;
-					.upper-text {
-						font-size: $text-heading-5;
-						font-weight: $font-semibold;
-					}
-					.side-header {
-						button {
-							padding: 4px 10px;
-							border: 1px solid $theme-divider;
-							border-radius: $rounded-6;
-							background-color: $colour-background;
-							font-size: $text-12;
-							line-height: $leading-16;
-							font-weight: $font-medium;
-							color: $colour-forground;
-							&:hover {
-								border-color: $colour-blue-600;
-								color: $colour-blue-600;
-							}
-						}
-					}
-				}
-				.gantt-undated {
-					border-top: 1px solid $theme-divider;
-					.button-vue--tertiary {
-						.button-vue__text {
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							font-weight: $font-semibold;
-							color: $colour-forground;
-						}
-						.button-vue__icon {
-							svg {
-								fill: $colour-forground-1;
-							}
-						}
-						&:hover {
-							background-color: transparent;
-							.button-vue__text {
-								color: $colour-blue-600;
-							}
-						}
-					}
-				}
-				.gantt-undated__card {
-					gap: 8px;
-					border-radius: $rounded-6;
-					&:hover {
-						background-color: $colour-gray-100;
-					}
-				}
-				.gantt-undated__title {
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-				.gantt-undated__stack-name {
-					font-size: $text-12;
-					line-height: $leading-16;
-					color: $colour-forground-1;
-				}
-				.gantt-legend {
-					gap: 16px;
-					border-top: 1px solid $theme-divider;
-				}
-				.gantt-legend__item {
-					gap: 6px;
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-medium;
-					color: $colour-forground-1;
-				}
-			}
-			.global-search {
-				padding: 16px 16px 0;
-				border-top: 1px solid $theme-divider;
-				.search-header {
-					align-items: center;
-					margin-bottom: 12px;
-					h2 {
-						padding: 0;
-						font-size: $text-heading-4;
-						line-height: $leading-24;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-					}
-					.action-item--single,
-					.button-vue--tertiary {
-						@include deck-icon-button;
-					}
-				}
-				.search-wrapper {
-					gap: 8px;
-					p {
-						margin: 0;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						color: $colour-forground-1;
-					}
-				}
-			}
-		}
-	}
-}
-
-@mixin deck-filter-popover {
-	.v-popper__inner {
-		.filter {
-			display: flex;
-			flex-direction: column;
-			gap: 2px;
-			box-sizing: border-box;
-			width: 260px;
-			padding: 12px;
-			overflow-x: hidden;
-			@include scrollbar($thumb-colour: $colour-scrollbar-main);
-			h3 {
-				margin: 12px 0 4px;
-				font-size: $text-12;
-				line-height: $leading-16;
-				font-weight: $font-semibold;
-				color: $colour-forground-1;
-				&:first-child {
-					margin-top: 0;
-				}
-			}
-			.filter--item {
-				@include secondary-checkbox;
-				input {
-					&.radio {
-						+ label {
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							color: $colour-forground;
-							&::before {
-								width: 14px;
-								height: 14px;
-								border: 1px solid var(--color-border-maxcontrast);
-							}
-						}
-						&:checked {
-							+ label {
-								&::before {
-									border-color: $colour-blue-600;
-								}
-							}
-						}
-					}
-					+ label {
-						display: flex;
-						align-items: center;
-						gap: 6px;
-						padding: 4px 0;
-						.label {
-							padding: 2px 8px;
-							border-radius: $rounded-full;
-							font-size: $text-12;
-							line-height: $leading-16;
-							font-weight: $font-medium;
-						}
-						.avatardiv {
-							margin: 0;
-						}
-					}
-				}
-			}
-			.button-vue {
-				@include outline-button;
-				margin-top: 12px;
-				&:disabled {
-					opacity: 0.5;
-				}
-			}
-		}
-	}
-}
-
-@mixin deck-card-fields {
-	.selector-wrapper {
-		align-items: center;
-		gap: 12px;
-		margin-bottom: 12px;
-		.selector-wrapper--icon {
-			display: flex;
-			flex-shrink: 0;
-			width: 20px;
-			min-width: 20px;
-			.material-design-icon {
-				width: 18px;
-				height: 18px;
-				svg {
-					width: 18px;
-					height: 18px;
-					fill: $colour-forground-1;
-				}
-			}
-		}
-		.selector-wrapper--content {
-			flex-wrap: wrap;
-			align-items: center;
-			gap: 8px;
-		}
-		.v-select {
-			// Étiquettes et personnes nombreuses : le champ grandit sur plusieurs rangées au lieu de
-			// rogner les pastilles à mi-hauteur.
-			.vs__dropdown-toggle {
-				align-items: center;
-				height: auto !important;
-				max-height: none;
-				min-height: 36px;
-				padding: 2px 8px 2px 4px;
-				border: 1px solid var(--color-border-maxcontrast);
-				border-radius: $rounded-6;
-				box-shadow: none;
-				background-color: $colour-background;
-			}
-			.vs__selected-options {
-				flex-wrap: wrap;
-				align-items: center;
-				gap: 4px;
-				overflow: visible;
-			}
-			.vs__selected {
-				gap: 4px;
-				height: 28px;
-				margin: 0 !important;
-				padding: 0 4px 0 0;
-				border: 0 !important;
-				background-color: transparent !important;
-				color: $colour-forground;
-				font-size: $text-12;
-				line-height: $leading-16;
-				font-weight: $font-medium;
-				// Même pastille pleine que sur les cartes (couleur et texte calculés par Deck).
-				.tag {
-					margin: 0;
-					padding: 1px 8px;
-					border-radius: $rounded-full;
-					font-weight: $font-semibold;
-				}
-				.vs__deselect {
-					svg {
-						width: 14px;
-						height: 14px;
-					}
-				}
-			}
-			.vs__search {
-				height: 28px !important;
-				min-height: 0;
-				margin: 0;
-				@include deck-field-text;
-			}
-			.vs__actions {
-				svg {
-					width: 16px;
-					height: 16px;
-					fill: $colour-forground-1;
-				}
-			}
-			&.vs--open {
-				.vs__dropdown-toggle {
-					border-color: $colour-blue-600;
-				}
-			}
-			&.vs--disabled {
-				.vs__dropdown-toggle {
-					background-color: $colour-gray-100;
-					cursor: not-allowed;
-				}
-				.vs__search {
-					border-color: transparent;
-					background-color: transparent;
-				}
-			}
-			&.user-select {
-				.vs__selected {
-					padding-inline-start: 0;
-				}
-				.option {
-					gap: 6px;
-				}
-				.option__avatar {
-					margin: 0;
-				}
-			}
-			&.vs--single {
-				min-width: 0 !important;
-				.vs__selected-options {
-					min-width: 0;
-				}
-				.vs__selected {
-					display: block;
-					padding: 0 8px;
-					border: 0 !important;
-					background-color: transparent;
-					font-size: $text-heading-5;
-					line-height: 28px;
-					white-space: nowrap;
-					overflow: hidden;
-					text-overflow: ellipsis;
-				}
-				.board-bullet {
-					display: inline-block;
-					width: 8px;
-					height: 8px;
-					margin-inline-end: 6px;
-					border-radius: $rounded-full;
-				}
-			}
-		}
-		.native-datetime-picker {
-			input {
-				@include datepicker;
-				height: 34px !important;
-			}
-		}
-		.action-item__menutoggle {
-			@include deck-icon-button;
-			&.button-vue--icon-and-text {
-				@include outline-button;
-				--button-size: 34px;
-			}
-		}
-		.button-vue--tertiary {
-			&.button-vue--icon-and-text {
-				@include outline-button;
-			}
-			&.button-vue--icon-only {
-				@include deck-icon-button(false);
-			}
-		}
-		.button-vue--secondary,
-		.button-vue--vue-secondary {
-			@include outline-button;
-		}
-		.done-info,
-		.start-info {
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-			font-weight: $font-medium;
-			color: $colour-forground;
-		}
-		.done-info--duedate {
-			font-size: $text-12;
-			line-height: $leading-16;
-			color: $colour-forground-1;
-		}
-	}
-	h5 {
-		align-items: center;
-		gap: 4px;
-		margin: 16px 0 8px;
-		padding: 0;
-		border-bottom: 0;
-		font-size: $text-heading-5;
-		line-height: $leading-20;
-		font-weight: $font-semibold;
-		color: $colour-forground;
-		span {
-			font-size: $text-12;
-			font-weight: $font-normal;
-			color: $colour-forground-1;
-		}
-	}
-	.description__text {
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-8;
-		overflow: hidden;
-		.text-menubar {
-			top: 0 !important;
-			border-bottom: 1px solid $theme-divider;
-			border-radius: $rounded-8 $rounded-8 0 0;
-			background-color: $main-page-bg-dashboard;
-		}
-	}
-}
-
-@mixin deck-card-tabs {
-	#tab-details {
-		@include deck-card-fields;
-	}
-	#tab-attachments {
-		.button-group {
-			gap: 8px;
-			margin-bottom: 12px;
-			.button-vue {
-				@include outline-button;
-				flex: 1;
-				background-position: 12px center;
-				background-size: 16px;
-			}
-		}
-		.attachment-list {
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-			.attachment {
-				align-items: center;
-				gap: 12px;
-				padding: 8px 8px 8px 12px;
-				border: 1px solid $theme-divider;
-				border-radius: $rounded-8;
-				transition: border-color $duree-douce ease-in-out;
-				&:hover {
-					border-color: $colour-blue-600;
-					background-color: $colour-primary-50;
-				}
-				&.attachment--deleted {
-					opacity: 0.6;
-				}
-			}
-			.fileicon {
-				flex-shrink: 0;
-				width: 40px;
-				height: 40px;
-				border-radius: $rounded-6;
-				background-size: cover;
-			}
-			.details {
-				min-width: 0;
-				a {
-					display: flex;
-					flex-direction: column;
-					gap: 2px;
-				}
-			}
-			.action-item__menutoggle {
-				@include deck-icon-button;
-			}
-			.filename {
-				white-space: nowrap;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
-				.extension {
-					color: $colour-forground-1;
-				}
-			}
-			.filesize,
-			.filedate,
-			.attachment--info {
-				margin-inline-end: 6px;
-				font-size: $text-12;
-				line-height: $leading-16;
-				color: $colour-forground-1;
-			}
-		}
-	}
-	#tab-comments {
-		.comment--header {
-			align-items: center;
-			gap: 8px;
-			.username {
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
-			}
-			.timestamp {
-				font-size: $text-12;
-				line-height: $leading-16;
-				color: $colour-forground-1;
-			}
-			.action-item__menutoggle,
-			.action-item--single {
-				@include deck-icon-button(false);
-				--button-size: 28px;
-			}
-		}
-		.reply--hint {
-			display: flex;
-			align-items: center;
-			gap: 4px;
-			font-size: $text-12;
-			line-height: $leading-16;
-			color: $colour-forground-1;
-		}
-		.reply--cancel {
-			.action-item--single {
-				@include deck-icon-button(false);
-				--button-size: 28px;
-			}
-		}
-		.comment-form {
-			margin: 12px 0 16px;
-			.rich-contenteditable__input {
-				min-height: 36px;
-				padding: 7px 40px 7px 10px;
-				border: 1px solid var(--color-border-maxcontrast);
-				border-radius: $rounded-6;
-				box-shadow: none;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground;
-				&:focus {
-					border-color: $colour-blue-600;
-				}
-			}
-			.comment-form__submit {
-				svg {
-					fill: $colour-blue-600;
-				}
-			}
-		}
-		#commentsFeed {
-			.comment {
-				display: block;
-				padding-block: 12px;
-				border-bottom: 1px solid $theme-divider;
-				&:last-child {
-					border-bottom: 0;
-				}
-			}
-			.comment--content {
-				margin-top: 4px;
-				padding-inline-start: 40px;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground;
-			}
-			.reply {
-				margin-inline-start: 40px;
-				border-inline-start: 2px solid $colour-blue-600;
-				border-radius: $rounded-4;
-				background-color: $colour-gray-100;
-			}
-		}
-		.emptycontent {
-			margin-top: 0;
-			padding: 48px 0;
-			.icon-comment {
-				width: 48px;
-				height: 48px;
-				background-size: 48px;
-				filter: $filter-forground-1;
-				opacity: 1;
-			}
-			p {
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground-1;
-			}
-		}
-	}
-	@include deck-activity-list;
-}
-
-// "Create a new card" dialog (also the move-card selector). Used inside
-// Deck and on the dashboard "Upcoming cards" widget, which opens the same
-// dialog outside .app-deck.
-@mixin deck-create-card-modal {
-	border-radius: $rounded-12;
-	.modal-scroller {
-		width: 100%;
-		margin: 0;
-		padding: 0;
-	}
-	#modal-inner {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		margin: 0;
-		padding: 0 16px;
-		@include deck-card-fields;
-		.selector-wrapper {
-			margin: 0;
-			.v-select {
-				margin: 0;
-			}
-		}
-		h2 {
-			margin: 0 -16px 4px;
-			padding: 16px;
-			border-bottom: 1px solid $theme-divider;
-			text-align: start;
-			font-size: $text-heading-3;
-			line-height: $leading-22;
-			font-weight: $font-semibold;
-			color: $colour-forground;
-		}
-		input.card-title {
-			width: 100%;
-			height: 36px;
-			margin: 0;
-			padding: 0 10px;
-			border: 1px solid var(--color-border-maxcontrast);
-			border-radius: $rounded-6;
+	.modal__card .app-sidebar {
+		--app-sidebar-padding: #{$az-s-3};
+		@include detside.onglets;
+		// Panneau d'onglet : jamais d'ombre (Deck et Nextcloud y posent un halo flou à toute prise de focus) ; au clavier,
+		// l'anneau de la charte, tracé dedans (le panneau défile), comme la barre de détail commune
+		// (ui/_detail-sidebar.scss), qui exclut cette fenêtre.
+		.app-sidebar__tab {
+			padding-inline: var(--az-s-3);
 			box-shadow: none;
-			@include deck-field-text;
-			&:focus {
-				border-color: $colour-blue-600;
+			&:focus-visible {
+				outline: 2px solid var(--az-focus);
+				outline-offset: -2px;
 			}
 		}
-		.row {
-			flex-direction: column;
-			gap: 12px;
-			.selector-wrapper {
-				width: 100%;
-				min-width: 0;
-			}
-		}
-		.modal-buttons {
-			gap: 8px;
-			margin: 4px -16px 0;
-			padding: 12px 16px;
-			border-top: 1px solid $theme-divider;
-			.button-vue--secondary,
-			.button-vue--vue-secondary {
-				@include outline-button;
-			}
-			.button-vue--primary,
-			.button-vue--vue-primary {
-				@include primary-button;
-			}
-		}
-		.empty-content {
-			.empty-content__name {
-				font-size: $text-heading-4;
-				line-height: $leading-24;
-				font-weight: $font-semibold;
-				color: $colour-forground;
-			}
-			.empty-content__action {
-				gap: 8px;
-			}
-			button {
-				height: 34px;
-				padding: 0 12px;
-				border: 1px solid $theme-divider;
-				border-radius: $rounded-6;
-				background-color: transparent;
-				font-size: $text-heading-5;
-				font-weight: $font-medium;
-				color: $colour-forground;
-				&.primary {
-					border-color: $colour-brand;
-					background-color: $colour-brand;
-					color: $colour-forground-white;
-				}
-			}
+		// Titre éditable de la carte : focus clavier à l'anneau du thème (le contour orange par défaut du navigateur
+		// apparaissait à l'ouverture).
+		.app-sidebar-header__mainname:focus-visible {
+			outline: 2px solid var(--az-focus);
+			outline-offset: 2px;
 		}
 	}
 }
 
-// Fenêtre « Créer une carte » ouverte hors de Deck (widget du tableau de bord, autres apps) :
-// feuille commune.
-@mixin deck-card-selector {
-	.card-selector .modal-container:has(#modal-inner) {
-		@include deck-create-card-modal;
+// Cartes : focus clavier à l'anneau du thème, distinct du survol — Deck donne le focus à la carte survolée et dessine
+// le même filet gris au survol et au clavier (outline: none) ; avatars attribués (bouton de la liste des personnes) de
+// 36 px de large au doigt → cible tactile du thème.
+@mixin deck-cartes {
+	.card:focus-visible {
+		outline: 2px solid var(--az-focus);
+		outline-offset: 2px;
+	}
+	// Carte ouverte dans le panneau latéral (réglage « vue large » désactivé) : son titre éditable reçoit le focus à
+	// l'ouverture ; anneau du thème au lieu du contour carré du navigateur (même règle que la fenêtre, plus bas).
+	.app-sidebar .app-sidebar-header__mainname:focus-visible {
+		outline: 2px solid var(--az-focus);
+		outline-offset: 2px;
+	}
+	@media (pointer: coarse) {
+		.card .avatar-list {
+			min-width: var(--default-clickable-area);
+		}
+	}
+	// Échéance d'une carte (« demain », « il y a 3 jours ») : Deck écrit le TEXTE à la couleur d'élément de l'état
+	// (--color-element-error / -warning / -success), que la palette réserve aux fonds de bouton et aux icônes (≥ 3:1) ;
+	// en sombre, le texte de 13 px restait à 3,62:1 (rouge) et 3,1:1 (vert) sur la pastille teintée. Dans la pastille,
+	// ces variables prennent la couleur de TEXTE de l'état (≥ 4,5:1, clair et sombre) ; l'icône suit (même couleur).
+	// « Ajouter une carte » au bas d'une liste (Deck 1.19, StackCardAdd) : Deck le veut tertiaire, mais l'écrit
+	// type="tertiary" (prop de NcButton 8 ; NcButton 9 attend variant) : il s'affichait en bouton SECONDAIRE du thème,
+	// filet line (1,32:1 sur le blanc, 1,45:1 en sombre) et « + » à l'encre du bouton, alors que Deck écrit le libellé en
+	// muted. Aspect tertiaire, comme Deck l'entend (ni filet ni fond, teinte de survol) ; l'icône suit la couleur que
+	// Deck donne au bouton (muted, encre au survol).
+	.stack__card-add > .stack__card-add-button.button-vue {
+		--az-btn-filet: transparent;
+		--az-btn-fond: transparent;
+		--az-btn-filet-survol: transparent;
+		--az-btn-fond-survol: var(--color-background-hover);
+		--az-btn-icone: currentColor;
+		&:hover:not(:disabled),
+		&:focus-visible,
+		&:active:not(:disabled) {
+			--az-btn-icone: currentColor;
+		}
+	}
+	.duedate {
+		--color-element-error: var(--color-error-text);
+		--color-element-warning: var(--color-warning-text);
+		--color-element-success: var(--color-success-text);
 	}
 }
 
-@mixin deck-modals {
-	body:has(.app-deck) {
-		.modal-mask {
-			&:has(.modal__card) {
-				.modal-header {
-					display: none !important;
-				}
-			}
-		}
-		.vs__dropdown-menu {
-			@include select-dropdown-menu;
-		}
-		.color-picker__clear {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			width: 34px;
-			height: 34px;
-			.icon-vue {
-				width: 34px;
-				height: 34px;
-				svg {
-					width: 34px;
-					height: 34px;
-					max-width: 34px;
-					max-height: 34px;
-				}
-			}
-		}
-		aside.app-sidebar {
-			@include deck-card-tabs;
-			.app-sidebar-header {
-				.app-sidebar-header__mainname-container {
-					.app-sidebar-header__mainname {
-						text-transform: none;
-					}
-				}
-			}
-		}
-		.modal-container {
-			&:has(.modal__card) {
-				border-radius: $rounded-12;
-				// Téléphone : Nextcloud centre la fenêtre puis la décale de la hauteur de l'en-tête ;
-				// hauteur bornée pour que son bas reste à 16 px du bord (elle dépassait de 14 à 36 px).
-				@media (max-width: $bp-511) {
-					height: calc(100dvh - 2 * var(--header-height) - 32px) !important;
-					max-height: calc(100dvh - 2 * var(--header-height) - 32px) !important;
-				}
-				.modal-container__close {
-					display: none;
-				}
-				.modal__card {
-					height: 100%;
-					margin: 0;
-					padding: 0;
-					aside.app-sidebar {
-						box-sizing: border-box;
-						width: 100%;
-						min-width: 100%;
-						max-width: 100%;
-						height: 100%;
-						padding: 0;
-						background-color: $colour-background;
-						.app-sidebar-header {
-							padding: 16px 20px 0;
-						}
-						.app-sidebar-header__desc {
-							padding-inline-start: 0;
-						}
-						.app-sidebar-header__mainname-container {
-							padding-top: 0;
-						}
-						.app-sidebar-header__menu {
-							top: 8px;
-						}
-						.app-sidebar-header__mainname-form {
-							gap: 8px;
-							margin: 0;
-							margin-inline-end: 8px;
-							button {
-								@include deck-icon-button(false);
-								.button-vue__icon {
-									.material-design-icon {
-										width: 16px;
-										height: 16px;
-										svg {
-											width: 16px;
-											height: 16px;
-										}
-									}
-								}
-							}
-						}
-						.app-sidebar-header__mainname {
-							font-size: $text-heading-2;
-							line-height: $leading-28;
-							font-weight: $font-semibold;
-							color: $colour-forground;
-						}
-						.app-sidebar-header__mainname-input {
-							height: 36px;
-							margin: 0;
-							padding: 0 10px;
-							border: 1px solid var(--color-border-maxcontrast);
-							border-radius: $rounded-6;
-							box-shadow: none;
-							font-size: $text-heading-3;
-							font-weight: $font-semibold;
-							color: $colour-forground;
-							&:focus {
-								border-color: $colour-blue-600;
-							}
-						}
-						.app-sidebar__close {
-							top: 24px;
-							inset-inline-end: 20px;
-						}
-						.app-sidebar-header__subname {
-							font-size: $text-12;
-							line-height: $leading-16;
-							color: $colour-forground-1;
-							.user-bubble__content {
-								background-color: $colour-gray-100;
-							}
-						}
-						.app-sidebar-header__menu {
-							.action-item__menutoggle {
-								@include deck-icon-button;
-							}
-						}
-						.app-sidebar__close {
-							@include deck-icon-button;
-						}
-						// Onglets : contrôle segmenté commun (module de la barre de détail).
-						@include detside.onglets;
-						.app-sidebar-tabs__nav {
-							margin: 16px 20px 0;
-						}
-						.app-sidebar-tabs__content {
-							padding: 16px 0 0;
-						}
-						.app-sidebar__tab {
-							@include scrollbar($thumb-colour: $colour-scrollbar-main);
-							padding: 0 20px 20px;
-							border: 0;
-							box-shadow: none;
-							&:focus,
-							&:focus-visible {
-								border: 0;
-								box-shadow: none;
-								outline: 0;
-							}
-						}
-					}
-				}
-			}
-			&:has(#modal-inner) {
-				@include deck-create-card-modal;
-			}
-			&:has(.modal__content > progress) {
-				border-radius: $rounded-12;
-				.modal__content {
-					margin: 0;
-					padding: 20px;
-					text-align: start;
-					h3 {
-						margin: 0 0 16px;
-						font-size: $text-heading-3;
-						line-height: $leading-28;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-					}
-					progress {
-						width: 100%;
-						height: 6px;
-						margin: 0 0 20px;
-						border: 0;
-						border-radius: $rounded-full;
-						background-color: $colour-gray-100;
-						&::-webkit-progress-bar {
-							border-radius: $rounded-full;
-							background-color: $colour-gray-100;
-						}
-						&::-webkit-progress-value {
-							border-radius: $rounded-full;
-							background-color: $colour-brand;
-						}
-					}
-					button {
-						height: 34px;
-						margin: 0 0 0 8px;
-						padding: 0 12px;
-						border: 1px solid $theme-divider;
-						border-radius: $rounded-6;
-						background-color: transparent;
-						font-size: $text-heading-5;
-						font-weight: $font-medium;
-						color: $colour-forground;
-						&:hover {
-							border-color: $colour-blue-600;
-							color: $colour-blue-600;
-						}
-						&.primary {
-							border-color: $colour-brand;
-							background-color: $colour-brand;
-							color: $colour-forground-white;
-							&:hover {
-								background-color: transparent;
-								color: $colour-blue-600;
-							}
-						}
-					}
-				}
-			}
-			&:has(.modal__content > .v-select) {
-				.dialog__content {
-					padding: 0;
-				}
-				.modal__content {
-					display: flex;
-					flex-direction: column;
-					gap: 12px;
-					margin: 0;
-					padding: 20px;
-					.v-select {
-						@include single-select(false);
-					}
-				}
-				.dialog__actions {
-					margin: 0;
-					padding: 12px 16px;
-					gap: 8px;
-					border-top: 1px solid $theme-divider;
-					.button-vue--secondary,
-					.button-vue--vue-secondary {
-						@include outline-button;
-					}
-					.button-vue--primary,
-					.button-vue--vue-primary {
-						@include primary-button;
-					}
-				}
-			}
+// Étiquettes de Deck : pastilles TEINTÉES. Deck écrit en ligne le fond (la couleur de l'étiquette) et le texte, noir ou
+// blanc selon la clarté du fond (L* > 50) ; sur les couleurs moyennes, ni l'un ni l'autre ne se lit bien (bleu
+// « #317CCC » : noir 4,89:1, blanc 4,30:1 ; pire cas de la règle : 4,48:1). Une couche d'image grise, mêlée au fond en
+// mode « luminosity », impose à toutes les étiquettes la même luminosité (jeton etiquette : claire en thème clair, sombre
+// en thème sombre) en gardant la teinte et la saturation de leur couleur, sans la connaître (ni variable ni valeur
+// visée) ; le texte prend la couleur du texte. Pire cas sur tout l'espace des couleurs : 8,6:1 en clair, 7,2:1 en
+// sombre ; les couleurs restent distinctes (ΔE ≥ 17 de la surface en sombre). Mode compact de Deck (barres de 6 px
+// sans texte) : couleur pleine gardée.
+// Contextes (marques de Deck, les étiquettes s'affichent aussi hors de ses pages) : cartes du tableau et de « À venir »,
+// filtre du tableau, sélecteur de la carte (choisies et liste), onglet « Étiquettes » de la barre du tableau, widget
+// « Cartes à venir » du tableau de bord, aperçus de carte et de commentaire (Talk, Text, Mail). Garde : un fond posé
+// en ligne. !important sur le texte : Deck l'écrit en ligne.
+@mixin deck-etiquettes {
+	.app-deck .card:not(.compact) ul.labels > li,
+	#app-dashboard .panel--content a.card > ul.labels > li,
+	:is(.deck-card-reference, .deck-comment-reference) ul.labels > li,
+	.v-popper__inner .filter > .filter--item .label,
+	.app-deck .label-title > span,
+	[data-test="tag-selector"] .tag,
+	.vs__dropdown-option > .tag {
+		&[style*="background-color"] {
+			background-image: linear-gradient(var(--az-etiquette), var(--az-etiquette));
+			background-blend-mode: luminosity;
+			color: var(--color-main-text) !important;
 		}
 	}
 }
 
-@mixin deck-navigation {
+// Détails d'une carte et fenêtre « Créer une nouvelle carte » (CreateNewCardCustomPicker) : ouverts dans Deck, mais
+// aussi HORS de Deck (widget « Cartes à venir » du tableau de bord, action « Créer une carte » d'un message de Talk,
+// sélecteur intelligent de Text, Mail ou Talk) ; mixin inclus dans la FEUILLE COMMUNE (azure-theme.scss).
+// Chaque règle part d'une marque de Deck : #modal-inner (sélecteurs de Deck), .modal__card (carte en fenêtre),
+// .app-deck (pages de Deck) ; aucune ne vise un nom de classe commun seul.
+@mixin deck-creation-carte {
+	// Chaque rangée (CardDetailEntry : échéance, étiquettes, attributions ; dans la fenêtre de création, dans les détails
+	// d'une carte en fenêtre ou en panneau latéral) est une ligne flex sans retour ; au téléphone, l'échéance (champ
+	// date du thème, menu, « Marquer comme terminée ») dépassait du bord droit (bouton rogné). Les éléments passent à la
+	// ligne, comme en 1.x.
+	:is(#modal-inner, .modal__card, .app-deck) .selector-wrapper > .selector-wrapper--content {
+		flex-wrap: wrap;
+		gap: var(--az-s-2);
+		min-width: 0;
+	}
+	// Zone qui défile (.modal-scroller de Deck) : « largeur 100 % - 24 px » écrite pour une marge intérieure hors de la
+	// largeur ; la fenêtre la compte dedans (border-box) : 24 px restaient vides à droite (marges inégales, rangées
+	// serrées). Pleine largeur, marges égales.
+	// Pas de marge intérieure en bas : le pied, collé au bas de la zone, laissait voir sous lui 12 px de description
+	// défilante (« ajouter… » sous les boutons).
+	.modal-scroller:has(> #modal-inner) {
+		box-sizing: border-box;
+		width: 100%;
+		padding-bottom: 0;
+	}
+	// Tableau et liste côte à côte (rangée flex de Deck sans retour) : la liste sortait de la fenêtre au téléphone, rognée
+	// (« renommer » coupé au bord). Chaque sélecteur garde 14rem au moins ; plus étroit, la liste passe sous le tableau.
+	#modal-inner > .row:has(> .selector-wrapper) {
+		flex-wrap: wrap;
+	}
+	#modal-inner > .row > .selector-wrapper {
+		flex: 1 1 14rem;
+		min-width: 0;
+		// Sélecteur du tableau ou de la liste : Deck lui donne 100 % de la rangée, à côté de l'icône de 44 px, et lui
+		// interdit de rétrécir (min-width: auto !important) ; il sortait de 44 px de la fenêtre (flèche rognée). Largeur
+		// de la rangée moins l'icône : la taille minimale automatique ne dépasse jamais la largeur demandée.
+		> .selector-wrapper--selector {
+			width: calc(100% - var(--default-clickable-area));
+		}
+	}
+	// Fenêtres de sélection et de création de Deck (NcModal de classe card-selector, sans nom : en-tête vide) : au
+	// téléphone, l'en-tête opaque du composant fenêtre faisait une bande vide de 56 px au-dessus de la fenêtre, la croix
+	// dedans, loin du titre. En-tête masqué (mixin du composant fenêtre) : la croix reste dans la fenêtre, sur la rangée
+	// du titre, dont la place est réservée ci-dessous.
+	.modal-mask.card-selector {
+		@include fenetre.entete-masque;
+	}
+	// Titre : titre de fenêtre du thème (Deck : h2 de 27 px centré, sous la croix de la fenêtre au téléphone).
+	#modal-inner > h2 {
+		padding-inline-end: calc(var(--default-clickable-area) + var(--az-s-2));
+		font-size: $az-t-carte;
+		font-weight: $az-g-gras;
+		line-height: $az-l-carte;
+		text-align: start;
+	}
+	// « Annuler » et « Créer la carte » : Deck les colle au bas de la zone qui défile, sans fond ; la description passait
+	// dessous, lisible à travers les boutons. Pied de fenêtre : fond de la fenêtre et filet de séparation.
+	#modal-inner > .modal-buttons {
+		padding-block: var(--az-s-3);
+		border-top: 1px solid var(--color-border);
+		background-color: var(--color-main-background);
+	}
+}
+
+@mixin deck {
 	.app-deck {
-		.app-navigation {
-			.app-navigation-entry--deleted {
-				flex-wrap: nowrap;
-				align-items: center;
-				min-height: 40px;
-				border-radius: $rounded-6;
-				.app-navigation-entry__deleted {
-					align-items: center;
-					min-width: 0;
-					padding-inline-start: 12px !important;
-				}
-				.app-navigation-entry__deleted-description {
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-				.app-navigation-entry__utils {
-					flex-shrink: 0;
-					padding-inline-end: 4px;
-				}
-				.app-navigation-entry__actions {
-					@include deck-icon-button(false);
-					display: inline-flex;
-				}
-			}
-		}
+		@include deck-entete;
+		@include deck-cartes;
 	}
+	// Popovers et fenêtres : montés dans body, hors de .app-deck (feuille chargée sur les seules pages de Deck).
+	@include deck-filtre;
+	@include deck-fenetres;
+	@include deck-carte-fenetre;
 }

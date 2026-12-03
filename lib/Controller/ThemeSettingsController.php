@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace OCA\AzureTheme\Controller;
 
-use OCA\AzureTheme\Service\AppMenuEntry;
 use OCA\AzureTheme\Service\CoreTheming;
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\ThemeConfig;
@@ -32,7 +31,6 @@ class ThemeSettingsController extends Controller {
 		private IUserSession $userSession,
 		private IL10N $l,
 		private LoginStyle $loginStyle,
-		private AppMenuEntry $appMenuEntry,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -71,14 +69,5 @@ class ThemeSettingsController extends Controller {
 	public function setLoginStyle(bool $enabled): JSONResponse {
 		$this->loginStyle->setEnabled($enabled);
 		return new JSONResponse(['enabled' => $enabled]);
-	}
-
-	/**
-	 * Shows or hides the "Azure Theme" entry in the app menu for the whole instance.
-	 * Admin only: without #[NoAdminRequired], Nextcloud refuses the request for everyone else.
-	 */
-	public function setAppMenu(bool $shown): JSONResponse {
-		$this->appMenuEntry->setShown($shown);
-		return new JSONResponse(['shown' => $shown]);
 	}
 }

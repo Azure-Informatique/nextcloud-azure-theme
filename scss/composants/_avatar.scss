@@ -1,0 +1,62 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Avatars à initiales (NcAvatar sans image : contacts sans photo, invités, partages par courriel).
+ * Nextcloud pose en ligne la teinte de la personne : sur les lettres, et à 10 % sur le disque — des lettres
+ * jaunes ou vert clair sur un disque presque blanc en clair (1,9:1), un disque invisible en sombre.
+ * Ici : pastille PLEINE à la teinte de la personne (20 % de la teinte sur le fond), lettres à la même teinte
+ * tirée vers l'encre (≥ 4,5:1 dans les deux thèmes, mesuré sur toute la palette d'avatars de Nextcloud).
+ * La teinte est lue par currentColor : ni filtre, ni script. Sans color-mix(), le rendu de Nextcloud reste.
+ * Les avatars par défaut des comptes sont des images du serveur : ils ne sont pas concernés.
+ */
+@use '../variables' as *;
+
+@mixin avatar {
+	// Statut en émoji (« 🏡 », « 📅 »…) : posé sans fond sur le coin de l'avatar, il recouvrait ses initiales (en-tête :
+	// « HM » coupé par la maison). Pastille sur un disque à la couleur du fond, comme les statuts en couleur (en
+	// ligne, absent…) que Nextcloud détache déjà ainsi ; dans l'en-tête en champ, le disque prend la couleur du champ.
+	body .avatardiv .avatardiv__user-status--icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--color-main-background);
+		line-height: 1;
+	}
+	@supports (color: color-mix(in srgb, red 50%, blue)) {
+		// !important : le fond du disque est posé en ligne (style="background-color: rgba(…, 0.1)").
+		body .avatardiv .avatardiv__initials-wrapper {
+			background-color: transparent !important;
+		}
+		// body : passe devant la règle injectée de NcAvatar, de même poids.
+		body .avatardiv .avatardiv__initials-wrapper .avatardiv__initials {
+			inset: 0;
+			width: auto;
+			border-radius: 50%;
+			background-color: color-mix(in srgb, currentColor 20%, var(--color-main-background));
+			-webkit-text-fill-color: color-mix(in srgb, currentColor var(--az-avatar-teinte, 40%), var(--color-main-text));
+			font-weight: $az-g-semi;
+		}
+	}
+	// Déclencheur de la carte de profil (NcAvatar, Talk, partages, Confidentialité… ; revue 1.1.5 B-11) : un bouton de la
+	// taille de l'avatar dont Nextcloud efface le focus (outline: none). Focus clavier : l'anneau de la charte, à 2 px du
+	// disque. La cible tactile n'est agrandie que là où l'avatar est seul (settings/_privacy.scss) : dans une pile ou une
+	// rangée, une boîte agrandie passerait sur l'avatar ou le nom voisins.
+	body .avatar-profile-popover__trigger:focus-visible {
+		outline: 2px solid var(--az-focus);
+		outline-offset: 2px;
+		border-radius: 50%;
+	}
+	// Pastille de compte (NcUserBubble : mention dans un commentaire, une description de carte de Deck, l'en-tête d'une
+	// page de Collectives, « Partagé avec … ») : Nextcloud colle l'avatar à 2 px du bout arrondi de la pastille, le nom
+	// gardant 8 px à l'autre bout (invariant « libellé collé », 1re correction limitée à la barre de détail de Fichiers).
+	// 6 px pour toutes : les règles d'app plus fortes (Activité, sous-titre de la barre de détail) gardent leur dessin.
+	body .user-bubble__content {
+		padding-inline-start: 4px;
+	}
+	// Carte de profil (Nextcloud 35) : action principale (« Appeler … », lien en bouton de 30 px) à la zone cliquable,
+	// comme les boutons d'action voisins (34 px, 44 px au doigt).
+	body .profile-hover-card .user-actions > .button-vue {
+		min-height: var(--default-clickable-area);
+	}
+}

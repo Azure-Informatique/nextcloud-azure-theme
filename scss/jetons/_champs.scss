@@ -1,0 +1,291 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Champs de couleur du site (classes .champ-* de app/globals.css), identiques en clair et en sombre.
+ * Un champ est un bloc de variables posé sur un conteneur : tout ce qu'il contient suit, composants de
+ * Nextcloud compris, sans une règle de plus. @include champ(profond) sur le conteneur.
+ *
+ * Contrastes WCAG (texte sur le fond du champ) : profond ink 9,4:1, muted 6,1:1, accent 5,1:1 ;
+ * azur ink 5,8:1, muted 4,6:1 ; nuit ink 15,5:1, muted 8,9:1.
+ * Le cadre (scss/cadre/) pose le champ profond sur l'en-tête et la navigation des apps ; ce fichier
+ * n'émet rien par lui-même : seules les feuilles qui incluent champ() reçoivent le bloc.
+ *
+ * Rôles « inversés » : dans un champ bleu, le bleu de marque ne se voit plus. Le bouton principal, la case
+ * cochée et l'anneau de focus y sont donc blancs (bouton / bouton-texte, comme --btn-fond / --btn-texte du
+ * site), la teinte d'un élément sélectionné est un voile blanc, et les couleurs d'état sont celles que le
+ * site donne à ses champs sombres (--rgb-err, --rgb-ok de .champ-profond).
+ */
+@use 'sass:color';
+@use 'sass:map';
+
+$az-champs: (
+	profond: (
+		fond:           #004687,
+		ink:            #FFFFFF,
+		muted:          #B9D3EE,
+		desactive:      #6F9BC5, // contrôle désactivé : muted fondu dans le fond (3,2:1 sur le fond)
+		paper:          #003A72, // marche de ton : champs de saisie
+		survol:         #00366A, // canvas-alt du champ
+		line:           #2869A5,
+		contour:        #6FA3D4, // contour de champ, ≥ 3:1 sur le fond
+		accent:         #8CC4EE, // texte d'accent
+		bouton:         #FFFFFF, // bouton principal : fond / texte / survol
+		bouton-texte:   #004687,
+		bouton-survol:  #E6F1FB,
+		actif:          #FFFFFF, // élément actif : pastille blanche, texte profond
+		actif-texte:    #004687,
+		// Couleurs d'état sur la pastille blanche : celles du thème clair (6,5:1, 5,5:1, 7,1:1 sur le blanc) ; les
+		// couleurs d'état du champ (err, ok, attention) sont faites pour le fond bleu (1,4:1 sur le blanc).
+		actif-err:      #B91C1C,
+		actif-ok:       #047857,
+		actif-attention: #92400E,
+		survol-icone:   'rgb(255 255 255 / 0.12)',
+		focus:          #FFFFFF,
+		accent-fort:    #C8E2F7, // --rgb-azure-deep-text du champ, 7,2:1
+		teinte:         'rgb(255 255 255 / 0.14)', // élément sélectionné, compteur, bouton secondaire
+		teinte-forte:   'rgb(255 255 255 / 0.2)',
+		err:            #FECACA, // --rgb-err des champs sombres du site, 6,9:1
+		ok:             #86EFAC, // --rgb-ok, 7,1:1
+		attention:      #F0A857, // ambre du thème sombre, 4,9:1
+		filtre:         'brightness(0) invert(1)', // icônes en image : blanches
+		// … et muted (#BBD5EF, ΔE < 1), comme le texte et les icônes vectorielles d'une entrée de navigation
+		filtre-muted:   'brightness(0) saturate(100%) invert(86%) sepia(9%) saturate(1030%) hue-rotate(181deg) brightness(98%) contrast(91%)',
+		filtre-inverse: 'brightness(0) saturate(100%) invert(18%) sepia(60%) saturate(2500%) hue-rotate(195deg) brightness(92%)', // … et profondes sur le blanc
+	),
+	azur: (
+		fond:           #0067B5,
+		ink:            #FFFFFF,
+		muted:          #D6E8F8,
+		desactive:      #8BBCE3,
+		paper:          #005CA3,
+		survol:         #00589C,
+		line:           #3385C4,
+		contour:        #9CC7EC,
+		accent:         #CFE6FA,
+		bouton:         #FFFFFF,
+		bouton-texte:   #0067B5,
+		bouton-survol:  #E6F1FB,
+		actif:          #FFFFFF,
+		actif-texte:    #0067B5,
+		actif-err:      #B91C1C,
+		actif-ok:       #047857,
+		actif-attention: #92400E,
+		survol-icone:   'rgb(255 255 255 / 0.14)',
+		focus:          #FFFFFF,
+		accent-fort:    #FFFFFF,
+		teinte:         'rgb(255 255 255 / 0.14)',
+		teinte-forte:   'rgb(255 255 255 / 0.2)',
+		err:            #FFE1E1, // 4,7:1 sur l'azur (le #FECACA des champs sombres du site n'y fait que 4,0:1)
+		ok:             #86EFAC,
+		attention:      #FDE3BC,
+		// Fonds d'état (bouton, pastille) des pages invité, sous le texte d'état clair ci-dessus : 8,1:1 (erreur),
+		// 6,8:1 (succès), 7,6:1 (attention) ; survol un cran plus foncé.
+		err-fond:       #7F1D2D,
+		err-fond-survol: #6E1A2A,
+		ok-fond:        #0B4F36,
+		ok-fond-survol: #08402C,
+		attention-fond: #6B3A0A,
+		attention-fond-survol: #5E3307,
+		filtre:         'brightness(0) invert(1)',
+		filtre-muted:   'brightness(0) saturate(100%) invert(100%) sepia(53%) saturate(2626%) hue-rotate(176deg) brightness(104%) contrast(95%)', // #D7E9F9
+		filtre-inverse: 'brightness(0) saturate(100%) invert(24%) sepia(89%) saturate(2000%) hue-rotate(190deg) brightness(92%)',
+	),
+	nuit: (
+		fond:           #0B1A30,
+		ink:            #EDF2F9,
+		muted:          #AAB8D0,
+		desactive:      #67768D,
+		paper:          #11243F,
+		survol:         #152A48,
+		line:           #263C5E,
+		contour:        #7F8B9C,
+		accent:         #66AEE5,
+		bouton:         #0078D4,
+		bouton-texte:   #FFFFFF,
+		bouton-survol:  #005CAA,
+		actif:          #0D3964, // teinte
+		actif-texte:    #EDF2F9,
+		actif-err:      #FECACA, // pastille sombre : couleurs d'état du champ
+		actif-ok:       #86EFAC,
+		actif-attention: #F0A857,
+		survol-icone:   'rgb(255 255 255 / 0.10)',
+		focus:          #66AEE5,
+		accent-fort:    #8CC8F8,
+		teinte:         #0D3964,
+		teinte-forte:   #0C2845,
+		err:            #FECACA,
+		ok:             #86EFAC,
+		attention:      #F0A857,
+		filtre:         'brightness(0) invert(1)',
+		filtre-muted:   'brightness(0) saturate(100%) invert(78%) sepia(8%) saturate(677%) hue-rotate(179deg) brightness(91%) contrast(98%)', // #A9B8D1
+		filtre-inverse: 'brightness(0) invert(1)',
+	),
+);
+
+// Valeur d'un rôle d'un champ à la compilation.
+@function az-champ($champ, $role) {
+	$m: map.get($az-champs, $champ);
+	@if not $m or not map.has-key($m, $role) {
+		@error 'Jeton de champ inconnu : #{$champ}.#{$role}';
+	}
+	@return map.get($m, $role);
+}
+
+// Bloc de variables d'un champ : liste fermée des variables de Nextcloud (la même pour tous les champs)
+// et jetons --az-* correspondants. $entete : variables de fond « plein » de l'en-tête en plus.
+// --color-main-background reste le FOND du champ (et non sa marche de ton) : tout ce que Nextcloud et les
+// apps peignent « à la couleur du fond » dans le conteneur (bloc collant, cache de défilement, liseré
+// d'avatar) s'y fond sans couture ; la marche de ton (--az-paper) sert aux champs de saisie du thème.
+@mixin champ($nom, $entete: false) {
+	$c: map.get($az-champs, $nom);
+	--az-fond-champ-couleur: #{map.get($c, fond)};
+	--az-paper: #{map.get($c, paper)};
+	--az-rail: #{map.get($c, fond)};
+	--az-canvas: #{map.get($c, survol)};
+	--az-canvas-alt: #{map.get($c, survol)};
+	--az-marche: #{map.get($c, survol)};
+	--az-line: #{map.get($c, line)};
+	--az-line-fort: #{map.get($c, contour)};
+	--az-line-bouton: #{map.get($c, contour)};
+	--az-ink: #{map.get($c, ink)};
+	--az-ink-80: #{map.get($c, muted)};
+	--az-muted: #{map.get($c, muted)};
+	--az-desactive: #{map.get($c, desactive)};
+	--az-azure: #{map.get($c, bouton)};
+	--az-azure-hover: #{map.get($c, bouton-survol)};
+	--az-sur-azure: #{map.get($c, bouton-texte)};
+	--az-azure-text: #{map.get($c, accent)};
+	--az-azure-deep-text: #{map.get($c, accent-fort)};
+	--az-bleu-25: #{map.get($c, accent)};
+	--az-teinte: #{map.get($c, teinte)};
+	--az-teinte-forte: #{map.get($c, teinte-forte)};
+	--az-focus: #{map.get($c, focus)};
+	--az-survol-icone: #{map.get($c, survol-icone)};
+	--az-err: #{map.get($c, err)};
+	--az-ok: #{map.get($c, ok)};
+	--az-attention: #{map.get($c, attention)};
+	--az-defil-piste: #{map.get($c, line)};
+	--az-filtre-ink: #{map.get($c, filtre)};
+	--az-filtre-muted: #{map.get($c, filtre)};
+	--az-filtre-azure-text: #{map.get($c, filtre)};
+	--color-main-background: #{map.get($c, fond)};
+	--color-main-background-blur: #{map.get($c, fond)};
+	--color-main-text: #{map.get($c, ink)};
+	--color-text-maxcontrast: #{map.get($c, muted)};
+	--color-text-maxcontrast-default: #{map.get($c, muted)};
+	--color-text-light: #{map.get($c, ink)};
+	--color-text-lighter: #{map.get($c, muted)};
+	--color-background-hover: #{map.get($c, survol)};
+	--color-background-dark: #{map.get($c, survol)};
+	--color-background-darker: #{map.get($c, paper)};
+	--color-border: #{map.get($c, line)};
+	--color-border-dark: #{map.get($c, line)};
+	--color-border-maxcontrast: #{map.get($c, contour)};
+	--color-primary: #{map.get($c, bouton)};
+	--color-primary-text: #{map.get($c, bouton-texte)};
+	--color-primary-hover: #{map.get($c, bouton-survol)};
+	--color-primary-element: #{map.get($c, bouton)};
+	--color-primary-element-hover: #{map.get($c, bouton-survol)};
+	--color-primary-element-text: #{map.get($c, bouton-texte)};
+	--color-primary-element-light: #{map.get($c, teinte)};
+	--color-primary-element-light-hover: #{map.get($c, teinte-forte)};
+	--color-primary-element-light-text: #{map.get($c, ink)};
+	--color-primary-light: #{map.get($c, teinte)};
+	--color-primary-light-hover: #{map.get($c, teinte-forte)};
+	--color-primary-light-text: #{map.get($c, ink)};
+	--color-placeholder-dark: #{map.get($c, line)};
+	--color-placeholder-light: #{map.get($c, survol)};
+	--color-text-error: #{map.get($c, err)};
+	--color-text-success: #{map.get($c, ok)};
+	--color-text-warning: #{map.get($c, attention)};
+	// Filet d'un champ en erreur ou validé (Nextcloud : var(--color-element-error|success), posé sur la page et figé
+	// à sa valeur : rouge ou vert foncés, invisibles sur un champ bleu). Pas --color-element-* : Nextcloud 9 en fait
+	// aussi le FOND des boutons d'erreur et de succès, sous un texte blanc ; il reste celui de la palette.
+	--color-border-error: #{map.get($c, err)};
+	--color-border-success: #{map.get($c, ok)};
+	--color-loading-light: #{map.get($c, line)};
+	--color-loading-dark: #{map.get($c, ink)};
+	--color-main-background-rgb: #{color.channel(map.get($c, fond), 'red', $space: rgb)}, #{color.channel(map.get($c, fond), 'green', $space: rgb)}, #{color.channel(map.get($c, fond), 'blue', $space: rgb)};
+	--color-main-background-translucent: rgb(var(--color-main-background-rgb), 0.97);
+	// Icônes en image de fond (noires à l'origine) : Nextcloud les inverse par ces deux variables.
+	--background-invert-if-dark: invert(100%);
+	--background-invert-if-bright: no;
+	// Listes déroulantes (NcSelect) : @nextcloud/vue dérive leurs variables --vs-* des variables de couleur
+	// au niveau de la page, où elles sont figées. Redéclarées ici, elles se recalculent dans le champ
+	// (sans elles, le chevron d'une liste gardait l'encre de la page : 2,0:1 en thème clair).
+	--vs-border-color: var(--color-border-maxcontrast);
+	--vs-controls-color: var(--color-main-text);
+	--vs-search-input-bg: var(--color-main-background);
+	--vs-search-input-color: var(--color-main-text);
+	--vs-search-input-placeholder-color: var(--color-text-maxcontrast);
+	--vs-selected-bg: var(--color-background-hover);
+	--vs-selected-color: var(--color-main-text);
+	--vs-disabled-bg: var(--color-background-hover);
+	--vs-disabled-color: var(--color-text-maxcontrast);
+	--vs-state-disabled-bg: var(--color-background-hover);
+	--vs-state-disabled-color: var(--color-text-maxcontrast);
+	--vs-state-disabled-controls-color: var(--color-text-maxcontrast);
+	--vs-dropdown-bg: var(--color-main-background);
+	--vs-dropdown-color: var(--color-main-text);
+	--vs-dropdown-option--active-bg: var(--color-background-hover);
+	--vs-dropdown-option--active-color: var(--color-main-text);
+	color-scheme: dark;
+	@if $entete {
+		@include champ-entete($nom);
+	}
+}
+
+// Les trois variables officielles avec lesquelles le cœur et les apps dessinent l'en-tête : fond, texte
+// et icônes, logo (blanc dans un champ, sans inversion).
+@mixin champ-entete($nom) {
+	$c: map.get($az-champs, $nom);
+	--color-background-plain: #{map.get($c, fond)};
+	--color-background-plain-text: #{map.get($c, ink)};
+	--background-image-invert-if-bright: no;
+}
+
+// Inversion locale d'un champ : l'élément actif (pastille blanche, texte du champ). Nextcloud dessine son
+// entrée active avec --color-primary-element (fond) et --color-primary-element-text (texte, icône,
+// boutons) : dans le champ ce sont déjà le blanc et le bleu du champ, ils ne changent pas. S'inversent
+// les textes, les survols et les jetons du thème, pour que tout ce que la pastille contient suive.
+@mixin champ-pastille($nom) {
+	$c: map.get($az-champs, $nom);
+	--az-ink: #{map.get($c, actif-texte)};
+	--az-ink-80: #{map.get($c, actif-texte)};
+	--az-muted: #{map.get($c, actif-texte)};
+	--az-azure: #{map.get($c, actif-texte)};
+	--az-azure-hover: #{map.get($c, actif-texte)};
+	--az-sur-azure: #{map.get($c, actif)};
+	--az-azure-text: #{map.get($c, actif-texte)};
+	--az-azure-deep-text: #{map.get($c, actif-texte)};
+	--az-teinte: #{map.get($c, bouton-survol)};
+	--az-teinte-forte: #{map.get($c, bouton-survol)};
+	--az-canvas: #{map.get($c, bouton-survol)};
+	--az-canvas-alt: #{map.get($c, bouton-survol)};
+	--az-marche: #{map.get($c, bouton-survol)};
+	--az-line-fort: #{map.get($c, actif-texte)};
+	--az-focus: #{map.get($c, actif-texte)};
+	--az-survol-icone: #{map.get($c, bouton-survol)};
+	--az-filtre-ink: #{map.get($c, filtre-inverse)};
+	--az-filtre-muted: #{map.get($c, filtre-inverse)};
+	--az-filtre-azure-text: #{map.get($c, filtre-inverse)};
+	--az-err: #{map.get($c, actif-err)};
+	--az-ok: #{map.get($c, actif-ok)};
+	--az-attention: #{map.get($c, actif-attention)};
+	--color-main-background: #{map.get($c, actif)};
+	--color-main-text: #{map.get($c, actif-texte)};
+	--color-text-maxcontrast: #{map.get($c, actif-texte)};
+	--color-text-maxcontrast-default: #{map.get($c, actif-texte)};
+	--color-text-light: #{map.get($c, actif-texte)};
+	--color-text-lighter: #{map.get($c, actif-texte)};
+	--color-background-hover: #{map.get($c, bouton-survol)};
+	--color-background-dark: #{map.get($c, bouton-survol)};
+	--color-border-maxcontrast: #{map.get($c, actif-texte)};
+	--color-primary-element-light: #{map.get($c, bouton-survol)};
+	--color-primary-element-light-hover: #{map.get($c, bouton-survol)};
+	--color-primary-element-light-text: #{map.get($c, actif-texte)};
+	--background-invert-if-dark: no;
+	--background-invert-if-bright: invert(100%);
+	color-scheme: light;
+}

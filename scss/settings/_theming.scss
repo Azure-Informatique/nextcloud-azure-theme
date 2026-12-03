@@ -6,6 +6,7 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
 
 @mixin theming {
 	&#{reglage(theming)}{
@@ -21,7 +22,7 @@
 					margin-bottom: 16px;
 				}
 				p{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
 					font-weight: $font-normal;
@@ -85,10 +86,10 @@
 						text-transform: none;
 					}
 					label{
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						text-transform: none;
 						&::before{
 							box-shadow: inset 0px 0px 0px 2.8px var(--color-main-background);
@@ -97,7 +98,8 @@
 				}
 			}
 		}
-		#settings-personal-theming{
+		// Page personnelle seulement (la page d'administration n'a ni cette section ni ce sélecteur de couleur).
+		&#{sur-page(theming, user)} #settings-personal-theming{
 			.theming{
 				padding-top: 20px !important;
 				h2{
@@ -109,13 +111,13 @@
 					margin-bottom: 16px;
 				}
 				p{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
 					font-weight: $font-normal;
 					max-width: 600px;
 					a{
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground;
 						text-decoration: underline;
 						transition: transition-douce();
@@ -173,7 +175,7 @@
 								font-weight: $font-semibold;
 							}
 							p{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground-1;
 								font-weight: $font-normal;
@@ -181,39 +183,8 @@
 								margin-bottom: 0;
 							}
 							.checkbox-radio-switch{
-								margin-top: auto;
-								input{
-									margin: 0;
-									width: 18px;
-									height: 18px;
-									min-height: unset;
-								}
-								.checkbox-content{
-									padding: 0;
-									gap: 4px;
-									.checkbox-content__icon{
-										margin: 0;
-										width: 18px;
-										height: 18px;
-										.material-design-icon{
-											width: 18px;
-											height: 18px;
-											svg{
-												width: 18px;
-												height: 18px;
-											}
-										}
-									}
-									.checkbox-content__wrapper{
-										flex: auto;
-										.checkbox-content__text{
-											font-size: $text-heading-5;
-											line-height: $leading-20;
-											color: $colour-forground;
-											font-weight: $font-medium;
-										}
-									}
-								}
+								--az-case-dense: 1;
+								margin-top: auto
 							}
 						}
 					}
@@ -266,7 +237,7 @@
 								font-weight: $font-semibold;
 							}
 							p{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground-1;
 								font-weight: $font-normal;
@@ -274,45 +245,10 @@
 								margin-bottom: 0;
 							}
 							.checkbox-radio-switch{
+								--az-case-dense: 1;
 								margin-top: auto;
-								input{
-									margin: 0;
-								}
-								.checkbox-content{
-									padding: 0;
-									gap: 6px;
-									min-height: unset;
-									.checkbox-content__icon{
-										margin: 0;
-									}
-									.checkbox-content__wrapper{
-										flex: auto;
-										.checkbox-content__text{
-											font-size: $text-heading-5;
-											line-height: $leading-20;
-											color: $colour-forground;
-											font-weight: $font-medium;
-										}
-									}
-								}
 								.checkbox-radio-switch{
-									.checkbox-content{
-										padding: 0;
-										gap: 6px;
-										min-height: unset;
-										.checkbox-content__icon{
-											margin: 0;
-										}
-										.checkbox-content__wrapper{
-											flex: auto;
-											.checkbox-content__text{
-												font-size: $text-heading-5;
-												line-height: $leading-20;
-												color: $colour-forground;
-												font-weight: $font-medium;
-											}
-										}
-									}
+									--az-case-dense: 1
 								}
 							}
 						}
@@ -338,46 +274,30 @@
 						.v-popper{
 							button{
 								border-radius: $rounded-6;
-								&:hover,
-								&:focus-visible,
-								&:focus-within{
+								&:hover{
 									outline: 0 !important;
 									box-shadow: none;
+								}
+								// Focus clavier : l'anneau de la charte (il était effacé avec le survol, revue de v2).
+								&:focus-visible{
+									outline: 2px solid var(--az-focus) !important;
+									outline-offset: 2px;
 								}
 							}
 						}
 						.button-vue--tertiary{
-							@include outline-button;
+							@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 						}
 					}
 				}
 			}
 		}
 		.checkbox-radio-switch{
-			.checkbox-content{
-				padding: 0;
-				gap: 6px;
-				min-height: unset;
-				.checkbox-content__icon{
-					margin: 0;
-				}
-				.checkbox-content__wrapper{
-					flex: auto;
-					.checkbox-content__text{
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						color: $colour-forground;
-						font-weight: $font-medium;
-					}
-				}
-				&:hover{
-					background-color: transparent;
-				}
-			}
+			--az-case-dense: 1
 		}
 		.settings-section{
 			p{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 				font-weight: $font-normal;
@@ -390,7 +310,7 @@
 			}
 			
 		}
-		#{css-module("userSectionAppMenu__selector")}{
+		&#{sur-page(theming, user)} #{css-module("userSectionAppMenu__selector")}{
 			margin-block: 16px;
 			@media (max-width: $bp-512) {
 				width: 100%;
@@ -410,7 +330,7 @@
 					background-color: transparent;
 				}
 				.order-selector-element__label{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 				}
 				&:first-child{
@@ -456,7 +376,7 @@
 				}
 			}
 			+ .button-vue--tertiary{
-				@include outline-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				@media (max-width: $bp-512) {
 					margin-inline: auto;
 				}

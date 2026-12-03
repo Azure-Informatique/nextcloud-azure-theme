@@ -1,0 +1,22 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Apps qui s'affichent DANS Fichiers sans être Fichiers (lot L10f « compléments ») : rappels (files_reminders),
+ * versions (files_versions), commentaires (comments), verrouillage (files_lock), corbeille (files_trashbin).
+ * Leur dessin vient des composants communs (menus, fenêtres, champs, notes, toasts, états vides) ; ce fichier ne
+ * garde que le résidu propre à ces apps. Inclus par azure-app-files.scss : ces écrans ne s'ouvrent que sur les
+ * pages de Fichiers (et ses pages de partage public).
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+
+@mixin fichiers {
+	// ── Rappels : fenêtre « Définir un rappel » (date et heure personnalisées) ─────────────────────────────
+	// La note qui annonce l'échéance (« Nous vous enverrons un rappel… ») ou l'erreur de saisie se cale sur la
+	// largeur du champ de date juste au-dessus : à sa largeur naturelle (composant note), elle s'arrêtait au
+	// milieu de la fenêtre, sous un champ pleine largeur.
+	.custom-reminder-modal {
+		--az-note-largeur: 100%;
+	}
+}

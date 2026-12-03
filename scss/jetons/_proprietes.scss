@@ -1,0 +1,20 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Propriétés CSS --az-* d'un thème : couleurs (selon le thème) et constantes (formes, espaces, typographie,
+ * mouvement). Posées par la palette (scss/_palette.scss) partout où elle pose les variables de Nextcloud.
+ */
+@use 'sass:map';
+@use 'couleurs' as *;
+@use 'formes' as *;
+@use 'espaces' as *;
+@use 'typo' as *;
+@use 'mouvement' as *;
+
+@mixin az-proprietes($theme) {
+	@include az-couleurs-vars($theme);
+	@each $nom, $valeur in map.merge(map.merge(map.merge($az-formes, $az-espaces), $az-typo), $az-mouvement) {
+		--az-#{$nom}: #{$valeur};
+	}
+}

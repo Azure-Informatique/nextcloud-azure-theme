@@ -7,6 +7,13 @@
 @use '../images' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+
+// Rangées des widgets (activités, recommandations, conversations) : marge intérieure, avatar, et chevauchement de
+// l'icône d'activité posée sur le coin de l'avatar (son bord à 32 px du début de la rangée).
+$tdb-rangee-marge: 8px;
+$tdb-avatar: 36px;
+$tdb-icone-chevauche: 12px;
 
 @mixin chevron-down {
 	width: 12px;
@@ -19,73 +26,69 @@
 
 
 @mixin dashboard {
-	#app-dashboard {
-		// Refonte Azure : la page reprend l'accueil du panel (Accueil.tsx) — titre à gauche sur le
-		// fond « canvas », puis une grille de tuiles à plat (filet line, coins 16 px, aucune ombre).
-		> h2 {
+	// ── Chapitre d'accueil (étude 2.0.0, innovation I2 ; maquette M03) ─────────────────────────────────
+	// La salutation en titre d'affiche centrée, puis le statut et la météo en pilules centrées, sur un champ
+	// azur (champ du site, identique en clair et en sombre) dans lequel la première rangée de cartes plonge.
+	// Aucune hauteur fixe : le champ suit le titre (une ou plusieurs lignes) et les pilules.
+	// Poids : TOUT le chapitre part de #body-user. Nextcloud injecte ses styles « scoped »
+	// (#app-dashboard > h2[data-v-…], .statuses[data-v-…]) après nos feuilles sur 34 et avant sur 35 :
+	// une règle à poids égal (:root #app-dashboard > h2, 1,1,1) ne gagnait que sur 35 — salutation centrée
+	// sur 34, à gauche sur 35 (C2-01, B-04). À (2,0,1), elle gagne quel que soit l'ordre de chargement ;
+	// tests/browser/intentions.mjs compare le style voulu et le style calculé sur chaque version.
+	@at-root #body-user #app-dashboard {
+		// Gouttière de la page = celle des cartes (titre, pilules et cartes alignés) ; au-delà de 1920 px, le
+		// contenu reste sur 1920 px au centre et le champ va d'un bord à l'autre de l'écran.
+		--az-tdb-gouttiere: max(#{$az-s-5}, (100% - 1920px) / 2 + #{$az-s-5});
+		--az-tdb-champ: #{az-champ(azur, fond)};
+		@media (max-width: $bp-640) {
+			--az-tdb-gouttiere: #{$az-s-4};
+		}
+		// Le titre et les pilules sont DANS le champ : ses variables (texte blanc, secondaire, focus blanc) y
+		// valent pour tout ce qu'ils contiennent. Les cartes restent aux couleurs de la page.
+		> h2,
+		> .statuses {
+			@include champ(azur);
 			box-sizing: border-box;
 			width: 100%;
-			max-width: 1920px;
-			margin: 0 auto;
-			padding: 28px 24px 0;
-			font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-			line-height: 1.2;
-			letter-spacing: -0.015em;
-			color: $colour-forground;
-			font-weight: $font-bold;
-			text-align: start;
-			background: transparent;
+			max-width: none;
+			margin: 0;
+			padding-inline: var(--az-tdb-gouttiere);
 			border: 0;
 			border-radius: 0;
+			background-color: var(--az-tdb-champ);
+		}
+		// Salutation : rôle « affiche » (800, approche serrée, interligne 1,05, équilibrée) ; un nom très long
+		// passe à la ligne plutôt que de déborder. 32 px sous l'en-tête (24 au téléphone).
+		> h2 {
+			padding-block: $az-s-6 0;
+			color: var(--az-ink);
+			font-size: $az-t-affiche;
+			line-height: $az-l-affiche;
+			font-weight: $az-g-affiche;
+			letter-spacing: $az-a-affiche;
+			text-align: center;
+			text-wrap: balance;
+			overflow-wrap: break-word;
 			hyphens: manual;
 			@media (max-width: $bp-640) {
-				padding: 20px 16px 0;
+				padding-block-start: $az-s-5;
 			}
 		}
-		// Téléphone : Nextcloud injecte après nos feuilles, à poids égal, « padding: 1rem 0 » sur ce
-		// titre ; il touchait les bords à 390 px (8 px d'encre) quand les cartes en sont à 16 px. Même
-		// gouttière que les cartes ; le titre passe sur deux lignes au besoin.
-		@media (max-width: $bp-640) {
-			@at-root #body-user #app-dashboard > h2 {
-				padding-inline: 16px;
-			}
-		}
-		// Même cause en haut : le « padding: 1rem 0 » de Nextcloud l'emportait aussi sur l'ordinateur,
-		// et le message d'accueil collait à l'en-tête (15 px). Marge du haut rétablie, seule.
-		@at-root #body-user #app-dashboard > h2 {
-			padding-top: 32px;
-			@media (max-width: $bp-640) {
-				padding-top: 24px;
-			}
-		}
-		// Statut et météo : pilules secondaires du panel (filet line, fond paper, texte ink).
-		.statuses {
-			box-sizing: border-box;
+		// Statut et météo : pilules translucides du champ (bouton secondaire du site dans un champ : encre à
+		// 7 %, 13 % au survol ; texte blanc ≥ 5,1:1 et 4,6:1 sur l'azur), centrées sous le titre (comme en 1.x).
+		> .statuses {
 			display: flex;
 			flex-wrap: wrap;
-			width: 100%;
-			max-width: 1920px;
-			margin: 14px auto 0;
-			padding-inline: 24px;
-			// Centrés sous le titre, comme la grille des blocs.
 			justify-content: center;
-			gap: 8px;
-			background: transparent;
-			border: 0;
-			@media (max-width: $bp-640) {
-				padding-inline: 16px;
-			}
+			align-items: center;
+			gap: $az-s-2;
+			padding-block: $az-s-4 0;
 			&:empty {
 				display: none;
 			}
-			> li {
-				margin: 0;
-				min-width: 0;
-				max-width: 100%;
-			}
-			// Téléphone : statut puis météo, l'un sous l'autre et centrés (sur une ligne, une météo
-			// longue débordait à droite). Le menu de la météo (NcActions, inline-block) suit la
-			// largeur de sa pilule pour que le texte se termine par « … » au lieu de déborder.
+			// Téléphone : statut puis météo, l'un sous l'autre et centrés (sur une ligne, une météo longue
+			// débordait à droite). Le menu de la météo (NcActions, inline-block) suit la largeur de
+			// sa pilule pour que le texte se termine par « … » au lieu de déborder.
 			@media (max-width: $bp-640) {
 				flex-direction: column;
 				align-items: center;
@@ -94,68 +97,111 @@
 					max-width: 100%;
 				}
 			}
-			li button,
-			li .button-vue {
-				box-sizing: border-box;
+			> li {
+				min-width: 0;
 				max-width: 100%;
-				min-height: 36px;
-				height: auto;
-				padding: 0 30px 0 12px;
+				margin: 0;
+			}
+			// Couleurs du composant bouton, reprises ici : Nextcloud peint ces pilules au fond « flouté » de la
+			// page (.statuses .action-item__menutoggle, 0,4,0), fond du champ ici, avec un flou d'arrière-plan.
+			.button-vue {
+				@extend %az-bouton-couleurs;
+				--az-btn-fond: color-mix(in srgb, var(--az-ink) 7%, transparent);
+				--az-btn-filet: transparent;
+				--az-btn-texte: var(--az-ink);
+				--az-btn-fond-survol: color-mix(in srgb, var(--az-ink) 13%, transparent);
+				--az-btn-filet-survol: transparent;
+				--az-btn-texte-survol: var(--az-ink);
+				box-sizing: border-box;
 				position: relative;
-				border: 1px solid $theme-divider;
-				border-radius: $rounded-full;
-				background-color: $colour-background;
-				color: $colour-forground;
+				max-width: 100%;
+				height: auto;
+				padding-block: 0;
+				padding-inline: $az-s-3 $az-s-6; // le chevron à droite
 				box-shadow: none;
 				backdrop-filter: none;
-				&:hover {
-					background-color: $colour-background !important;
-					border-color: $colour-brand;
-				}
+				// Chevron : la pilule ouvre un choix.
 				&::after {
 					content: '';
 					position: absolute;
-					top: 50%;
-					inset-inline-end: 12px;
+					inset-block-start: 50%;
+					inset-inline-end: $az-s-3;
 					transform: translateY(-50%);
-					color: $colour-forground-1;
+					color: var(--az-muted);
 					@include chevron-down;
-				}
-				@media (pointer: coarse) {
-					min-height: 40px;
 				}
 			}
 			.button-vue__wrapper {
-				gap: 6px;
+				gap: $az-s-2;
 				min-width: 0;
 			}
 			.button-vue__text {
-				padding: 0;
 				margin: 0;
-				font-size: 13px;
+				padding: 0;
+				font-size: $az-t-meta;
 				line-height: $leading-20;
-				font-weight: $font-semibold;
-				letter-spacing: 0;
-				color: $colour-forground;
+				font-weight: $az-g-semi;
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
 			.button-vue__icon {
 				width: 16px;
-				height: 16px;
 				min-width: 16px;
-				min-height: unset;
-			}
-			.user-status-icon {
+				height: 16px;
+				min-height: 0;
 				margin: 0;
+			}
+			// Pastille de statut (couleur de donnée : en ligne, absent, occupé…) : anneau de la couleur du texte
+			// du champ, pour qu'elle se détache de l'azur quelle que soit sa couleur (charte, « Couleur donnée
+			// par l'utilisateur »).
+			.user-status-icon {
 				width: 16px;
 				height: 16px;
+				margin: 0;
+				border-radius: 50%;
+				background-color: var(--az-ink);
 			}
 		}
-		// Tuiles centrées dans la page : 5, 4, 3 puis 2 par rangée selon la largeur, de largeur égale,
-		// et la dernière rangée, si elle est incomplète, centrée elle aussi sous les autres (en grille,
-		// elle restait calée à gauche : 1 tuile seule à gauche à 1920 px, 2 sur 4 à 1440 px).
+		// Plongée : la première rangée de cartes descend dans le champ (aplat de 104 px derrière les cartes,
+		// 32 px au-dessus d'elles), comme l'image « À la une » d'Actualités. Aplat à arrêt net, sans dégradé.
+		> .panels {
+			position: relative;
+			isolation: isolate;
+			max-width: none;
+			margin: 0;
+			padding: $az-s-6 var(--az-tdb-gouttiere) 0;
+			&::before {
+				content: '';
+				position: absolute;
+				z-index: -1;
+				inset-block-start: 0;
+				inset-inline: 0;
+				height: 104px;
+				background-color: var(--az-tdb-champ);
+				// Téléphone : la carte occupe presque toute la largeur ; l'aplat s'arrêtait net derrière elle en
+				// deux bandes de 16 px de part et d'autre (revue de design F8). Il finit au bas des coins arrondis de la
+				// carte : arrêté à son haut, il laissait deux encoches du fond de la page dans les coins (relecture à
+				// pleine résolution, D11) ; les bandes latérales ne dépassent pas la hauteur du rayon.
+				@media (max-width: $bp-640) {
+					height: calc(#{$az-s-6} + #{$rounded-12});
+				}
+			}
+		}
+		// « Personnaliser » : bouton secondaire, centré sous les cartes, avec l'air du bas de page.
+		> .footer {
+			display: flex;
+			justify-content: center;
+			margin: 0;
+			padding: $az-s-5 var(--az-tdb-gouttiere) $az-s-6;
+		}
+	}
+	// Cartes et contenu des widgets. Sélecteurs courts (#app-dashboard .panel--content …) : l'identifiant de la page
+	// suffit à passer devant les styles « scoped » des widgets (classes seules), sans épouser la grille des cartes.
+	#app-dashboard {
+		// Tuiles : 5, 4, 3 puis 2 par rangée selon la largeur, de largeur égale, centrées sous le titre et les
+		// pilules comme en 1.x (la dernière rangée, si elle est incomplète, l'est aussi). Le contenu de chaque
+		// carte reste aligné au début.
 		.panels {
 			--azure-tuiles: 5;
 			--azure-ecart: 20px;
@@ -165,9 +211,6 @@
 			justify-content: center;
 			align-items: stretch;
 			width: 100%;
-			max-width: 1920px;
-			margin: 20px auto 0;
-			padding-inline: 24px;
 			gap: var(--azure-ecart);
 			@media (max-width: $bp-1600) {
 				--azure-tuiles: 4;
@@ -181,7 +224,6 @@
 			@media (max-width: $bp-640) {
 				--azure-tuiles: 1;
 				--azure-ecart: 16px;
-				padding-inline: 16px;
 			}
 			.panel {
 				display: flex;
@@ -204,525 +246,526 @@
 					max-height: none;
 					min-height: 200px;
 				}
-				// En-tête de tuile du panel : pastille d'icône 32 px (azure/10, icône azure-text)
-				// et titre 15 px gras.
-				.panel--header {
-					flex: 0 0 auto;
-					padding: 16px 20px 10px;
-					border-bottom: 0;
-					h2 {
-						position: relative;
-						display: flex;
-						align-items: center;
-						box-sizing: border-box;
-						min-height: 32px;
-						height: auto;
+			}
+		}
+		// En-tête de carte : icône simple de 20 px au texte d'accent (plus de case teintée), titre de carte
+		// (17/24, 700, approche −0,01 em) sur une ligne, terminé par « … » au besoin.
+		.panel--header {
+			flex: 0 0 auto;
+			padding: $az-s-4 20px $az-s-2;
+			border-bottom: 0;
+			h2 {
+				position: relative;
+				display: block;
+				box-sizing: border-box;
+				height: auto;
+				margin: 0;
+				padding-block: $az-s-1;
+				padding-inline: 20px + $az-s-2 0;
+				font-size: $az-t-carte;
+				line-height: $az-l-carte;
+				font-weight: $az-g-gras;
+				letter-spacing: -0.01em;
+				color: $colour-forground;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				> img,
+				> span {
+					display: block;
+					position: absolute;
+					inset-block-start: 50%;
+					inset-inline-start: 0;
+					width: 20px;
+					height: 20px;
+					margin: 0;
+					padding: 0;
+					transform: translateY(-50%);
+					background-size: 20px;
+					background-position: center;
+					background-repeat: no-repeat;
+					opacity: 1;
+					filter: $filter-primry-600;
+				}
+			}
+		}
+		.panel--content {
+			flex: 1 1 auto;
+			min-height: 0;
+			height: auto;
+			max-height: none;
+			margin: 0;
+			overflow-y: auto;
+			@include scrollbar($thumb-colour: $colour-scrollbar-track);
+			// Les apps montent leur widget dans une ou deux enveloppes : elles prennent la hauteur.
+			> div,
+			> div > div:only-child {
+				min-height: 100%;
+			}
+			.dashboard-widget {
+				display: flex;
+				flex-direction: column;
+				min-height: 100%;
+				height: auto;
+			}
+			// Widget Musique : liste « Select mode » et pistes sans retrait propre ; 16 px de chaque
+			// côté comme sans thème (elles touchaient les bords de la carte).
+			> .music-widget {
+				padding-inline: 16px;
+			}
+			// Deck et Notes placent un bouton après le widget, dans la même enveloppe :
+			// le widget prend la place restante, le bouton reste visible en bas de la tuile.
+			div:has(> .dashboard-widget):has(> .center-button),
+			div:has(> .dashboard-widget):has(> .button-vue) {
+				display: flex;
+				flex-direction: column;
+				> .dashboard-widget {
+					flex: 1 1 auto;
+					min-height: 0;
+				}
+			}
+			// Listes : rangées du panel, sans filet ; survol canvas, coins 12 px.
+			ul:has(> li) {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+				height: auto;
+				margin: 0;
+				padding: 0 12px 12px;
+			}
+			ul > li {
+				padding: 0;
+				margin: 0;
+				border: 0;
+				list-style: none;
+			}
+			a.item-list__entry,
+			a.recommendation,
+			a.card {
+				box-sizing: border-box;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-height: 48px;
+				margin: 0;
+				padding: $tdb-rangee-marge;
+				border-radius: $rounded-8;
+				background-color: transparent;
+				color: $colour-forground;
+				transition: transition-douce();
+				&:hover,
+				&:focus-visible {
+					background-color: $colour-gray-100;
+				}
+				&:focus-visible {
+					outline: 2px solid $colour-brand;
+					outline-offset: -2px;
+				}
+			}
+			// Avatars ronds 36 px (personnes, conversations). Rangée : repère de l'icône d'activité (plus bas), 12 px
+			// entre l'avatar et le texte, lien ou non.
+			.item-list__entry {
+				position: relative;
+				gap: 12px;
+				.item-avatar,
+				.avatardiv {
+					flex-shrink: 0;
+					width: $tdb-avatar !important;
+					height: $tdb-avatar !important;
+					margin: 0;
+					border-radius: 50%;
+					img {
+						width: $tdb-avatar !important;
+						height: $tdb-avatar !important;
+						border-radius: 50%;
+					}
+				}
+				.avatardiv__initials-wrapper {
+					width: 36px;
+					height: 36px;
+					border-radius: 50%;
+					.avatardiv__initials {
+						font-size: $az-t-meta;
+						font-weight: $font-semibold;
+					}
+				}
+				> img {
+					flex-shrink: 0;
+					width: 36px;
+					height: 36px;
+					border-radius: $az-r-xs;
+				}
+				// Icône du type d'activité, posée sur le coin bas de l'avatar, hors du flux : le texte de chaque
+				// rangée commence 12 px après l'avatar, avec ou sans icône (dans le flux, il partait 16 à 24 px
+				// plus loin selon la rangée ; revue de design F7). Calée sur l'avatar (8 px de marge de la rangée
+				// + 36 px − 12 px de chevauchement), 5 px sous son centre.
+				.item-icon {
+					position: absolute;
+					top: calc(50% + 5px);
+					inset-inline-start: $tdb-rangee-marge + $tdb-avatar - $tdb-icone-chevauche;
+					flex: none;
+					margin: 0;
+					transform: none;
+					// Icônes d'apps blanches (Équipes) ou noires (comptes) : toutes en muted, lisibles
+					// sur l'avatar dans les deux thèmes (le filtre teinterait aussi un fond : aucun).
+					filter: $filter-forground-1;
+					width: 16px;
+					height: 16px;
+					background-color: transparent;
+				}
+				.item__details {
+					min-width: 0;
+					flex: 1 1 auto;
+					padding: 0;
+					h3 {
 						margin: 0;
-						padding: 0;
-						padding-inline-start: 42px;
-						font-size: 0.9375rem;
+						font-size: $az-t-meta;
 						line-height: $leading-20;
-						font-weight: $font-bold;
+						font-weight: $font-semibold;
 						color: $colour-forground;
 						white-space: nowrap;
 						overflow: hidden;
 						text-overflow: ellipsis;
-						&::before {
-							content: '';
-							position: absolute;
-							top: 50%;
-							inset-inline-start: 0;
-							width: 32px;
-							height: 32px;
-							transform: translateY(-50%);
-							border-radius: $rounded-8;
-							background-color: $colour-primary-50;
-						}
-						> img,
-						> span {
-							display: block;
-							position: absolute;
-							z-index: 1;
-							top: 50%;
-							inset-inline-start: 8px;
-							width: 16px;
-							height: 16px;
-							margin: 0;
-							padding: 0;
-							transform: translateY(-50%);
-							background-size: 16px;
-							background-position: center;
-							background-repeat: no-repeat;
-							opacity: 1;
-							filter: $filter-primry-600;
-						}
+					}
+					.message {
+						display: block;
+						font-size: $az-t-meta;
+						line-height: 18px;
+						color: $colour-forground-1;
+						white-space: nowrap;
+						overflow: hidden;
+						text-overflow: ellipsis;
 					}
 				}
-				.panel--content {
-					flex: 1 1 auto;
-					min-height: 0;
-					height: auto;
-					max-height: none;
+				.item--popover,
+				.action-item {
+					flex-shrink: 0;
+				}
+			}
+			// Fichiers recommandés : vignette 36 px, nom + extension sur la même ligne. Aperçu de fichier
+			// (image produite par le serveur : page blanche d'un texte) : vignette de la charte, coins de 6 px
+			// et filet line AUTOUR de l'image (fond limité à l'intérieur du filet : en sombre, la page blanche
+			// a un bord net au lieu d'un carré nu).
+			a.recommendation {
+				.thumbnail {
+					flex-shrink: 0;
+					width: 36px;
+					height: 36px;
 					margin: 0;
-					overflow-y: auto;
-					@include scrollbar($thumb-colour: $colour-scrollbar-track);
-					// Les apps montent leur widget dans une ou deux enveloppes : elles prennent la hauteur.
-					> div,
-					> div > div:only-child {
-						min-height: 100%;
-					}
-					.dashboard-widget {
-						display: flex;
-						flex-direction: column;
-						min-height: 100%;
-						height: auto;
-					}
-					// Widget Musique : liste « Select mode » et pistes sans retrait propre ; 16 px de chaque
-					// côté comme sans thème (elles touchaient les bords de la carte).
-					> .music-widget {
-						padding-inline: 16px;
-					}
-					// Deck et Notes placent un bouton après le widget, dans la même enveloppe :
-					// le widget prend la place restante, le bouton reste visible en bas de la tuile.
-					div:has(> .dashboard-widget):has(> .center-button),
-					div:has(> .dashboard-widget):has(> .button-vue) {
-						display: flex;
-						flex-direction: column;
-						> .dashboard-widget {
-							flex: 1 1 auto;
-							min-height: 0;
-						}
-					}
-					// Listes : rangées du panel, sans filet ; survol canvas, coins 12 px.
-					ul:has(> li) {
-						display: flex;
-						flex-direction: column;
-						gap: 2px;
-						height: auto;
-						margin: 0;
-						padding: 0 12px 12px;
-					}
-					ul > li {
-						padding: 0;
-						margin: 0;
-						border: 0;
-						list-style: none;
-					}
-					a.item-list__entry,
-					a.recommendation,
-					a.card {
-						box-sizing: border-box;
-						display: flex;
-						align-items: center;
-						gap: 12px;
-						min-height: 48px;
-						margin: 0;
-						padding: 6px 8px;
-						border-radius: $rounded-8;
-						background-color: transparent;
-						color: $colour-forground;
-						transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
-						&:hover,
-						&:focus-visible {
-							background-color: $colour-gray-100;
-						}
-						&:focus-visible {
-							outline: 2px solid $colour-brand;
-							outline-offset: -2px;
-						}
-					}
-					// Avatars ronds 36 px (personnes, conversations).
-					.item-list__entry {
-						.item-avatar,
-						.avatardiv {
-							flex-shrink: 0;
-							width: 36px !important;
-							height: 36px !important;
-							margin: 0;
-							border-radius: 50%;
-							img {
-								width: 36px !important;
-								height: 36px !important;
-								border-radius: 50%;
-							}
-						}
-						.avatardiv__initials-wrapper {
-							width: 36px;
-							height: 36px;
-							border-radius: 50%;
-							.avatardiv__initials {
-								font-size: 0.875rem;
-								font-weight: $font-semibold;
-							}
-						}
-						> img {
-							flex-shrink: 0;
-							width: 36px;
-							height: 36px;
-							border-radius: $rounded-6;
-						}
-						// Icône du type d'activité, posée sur le coin bas de l'avatar : dans le flux, juste
-						// après l'avatar, 12 px avant le texte (marge négative pour chevaucher l'avatar). Un décalage
-						// top/left de 26 px sur sa position relative la jetait 50 px plus bas, au-dessus de
-						// la ligne suivante (« Vous avez été ajouté… »).
-						.item-icon {
-							position: relative;
-							top: auto;
-							inset-inline-start: auto;
-							flex: none;
-							align-self: center;
-							margin-block: 0;
-							margin-inline: -12px 8px;
-							transform: translateY(13px);
-							// Icônes d'apps blanches (Équipes) ou noires (comptes) : toutes en muted, lisibles
-							// sur l'avatar dans les deux thèmes (le filtre teinterait aussi un fond : aucun).
-							filter: $filter-forground-1;
-							width: 16px;
-							height: 16px;
-							background-color: transparent;
-						}
-						.item__details {
-							min-width: 0;
-							flex: 1 1 auto;
-							padding: 0;
-							h3 {
-								margin: 0;
-								font-size: 0.875rem;
-								line-height: $leading-20;
-								font-weight: $font-medium;
-								color: $colour-forground;
-								white-space: nowrap;
-								overflow: hidden;
-								text-overflow: ellipsis;
-							}
-							.message {
-								display: block;
-								font-size: 13px;
-								line-height: 18px;
-								color: $colour-forground-1;
-								white-space: nowrap;
-								overflow: hidden;
-								text-overflow: ellipsis;
-							}
-						}
-						.item--popover,
-						.action-item {
-							flex-shrink: 0;
-						}
-					}
-					// Fichiers recommandés : vignette 36 px, nom + extension sur la même ligne.
-					a.recommendation {
-						.thumbnail {
-							flex-shrink: 0;
-							width: 36px;
-							height: 36px;
-							margin: 0;
-							box-sizing: border-box;
-							border: 1px solid $theme-divider;
-							border-radius: $rounded-6;
-							background-color: $colour-background;
-							background-size: cover;
-							background-position: center;
-						}
-						&:has(.thumbnail[style*="filetypes/folder"]) .thumbnail,
-						.thumbnail.material-design-icon {
-							border: 0;
-							display: flex;
-							align-items: center;
-							justify-content: center;
-							background-color: $colour-primary-50;
-							color: $colour-blue-600;
-							svg {
-								width: 18px;
-								height: 18px;
-								fill: currentColor;
-							}
-						}
-						.details {
-							display: flex;
-							flex-direction: column;
-							flex: 1;
-							min-width: 0;
-						}
-						.file-name {
-							display: block;
-							font-size: 0.875rem;
-							line-height: $leading-20;
-							font-weight: $font-medium;
-							color: $colour-forground;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							span {
-								font: inherit;
-								vertical-align: baseline;
-								color: inherit;
-							}
-							.extension {
-								color: $colour-forground-1;
-								font-weight: $font-normal;
-							}
-						}
-						.description {
-							font-size: 13px;
-							line-height: 18px;
-							color: $colour-forground-1;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						}
-					}
-					// Agenda : l'avatar est un aplat de la couleur de l'agenda (choix de l'utilisateur) ;
-					// il devient un liseré vertical de 4 px, comme le repère de couleur des événements.
-					a.item-list__entry[href*="/apps/calendar"] {
-						.item-avatar,
-						.avatardiv {
-							width: 4px !important;
-							height: 32px !important;
-							border-radius: $rounded-full;
-							overflow: hidden;
-							img {
-								width: 4px !important;
-								height: 32px !important;
-								border-radius: 0;
-							}
-						}
-					}
-					// Cartes à venir (Deck) : titre, échéance en pastille, étiquettes de l'utilisateur.
-					a.card {
-						flex-direction: column;
-						align-items: stretch;
-						gap: 6px;
-						height: auto;
-						padding-block: 10px;
-						.card--header {
-							display: flex;
-							flex-direction: row-reverse;
-							align-items: center;
-							justify-content: space-between;
-							gap: 12px;
-							width: 100%;
-						}
-						.title {
-							flex: 1;
-							min-width: 0;
-							font-size: 0.875rem;
-							line-height: $leading-20;
-							font-weight: $font-medium;
-							color: $colour-forground;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						}
-						.duedate {
-							float: none;
-							flex-shrink: 0;
-							.due {
-								display: inline-flex;
-								align-items: center;
-								margin: 0;
-								padding: 1px 8px;
-								gap: 4px;
-								border-radius: $rounded-full;
-								background-color: $colour-gray-100 !important;
-								color: $colour-forground-1;
-								svg {
-									width: 14px;
-									height: 14px;
-								}
-								.due--label {
-									margin: 0;
-									padding: 0;
-									font-size: $text-12;
-									line-height: 18px;
-									font-weight: $font-semibold;
-									color: inherit;
-								}
-							}
-							&[data-due-state="Overdue"] .due {
-								background-color: $colour-red-50 !important;
-								color: $colour-red-600;
-							}
-							&[data-due-state="Now"] .due {
-								background-color: $colour-yellow-50 !important;
-								color: $colour-yellow;
-							}
-						}
-						ul.labels {
-							display: flex;
-							flex-direction: row;
-							flex-wrap: wrap;
-							gap: 4px;
-							width: 100%;
-							height: auto;
-							margin: 0;
-							padding: 0;
-							li {
-								padding: 1px 8px;
-								border: 0;
-								border-radius: $rounded-full;
-								span {
-									font-size: $text-12;
-									line-height: 18px;
-									font-weight: $font-semibold;
-								}
-							}
-						}
-					}
-					// « Plus de… » : lien d'action du panel (« Afficher plus »), texte azure, centré.
-					a.more {
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						box-sizing: border-box;
-						width: auto;
-						min-height: 44px;
-						margin: auto 12px 12px;
-						padding: 0 16px;
-						border-radius: $rounded-8;
-						font-size: 13px;
-						line-height: $leading-20;
-						font-weight: $font-semibold;
-						color: $colour-blue-600;
-						transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
-						&:hover,
-						&:focus-visible {
-							background-color: $colour-gray-100;
-						}
-					}
-					// Boutons d'action d'un widget (« Nouvelle note »…) : bouton secondaire de la charte.
-					.buttons-footer {
-						display: flex;
-						justify-content: center;
-						padding: 0 16px 16px;
-						.button-vue {
-							@include outline-button;
-						}
-					}
-					.center-button {
-						display: flex;
-						justify-content: center;
-						margin: 0;
-						padding: 0 16px 16px;
-						.button-vue {
-							@include outline-button;
-						}
-					}
-					// Équipes : même grammaire de liste.
-					.teams-list {
-						padding: 0 12px 12px;
-						.teams-list-item {
-							padding: 8px;
-							border: 0;
-							border-radius: $rounded-8;
-							.teams-list-item__header a {
-								justify-content: space-between;
-								.teams-list-item__header-name {
-									font-size: 0.875rem;
-									line-height: $leading-20;
-									color: $colour-forground;
-									font-weight: $font-medium;
-								}
-							}
-						}
-						.team-members .team-members__list,
-						.team-resources .team-resources__list {
-							flex-direction: row;
-							padding: 0;
-							height: auto;
-							li {
-								padding: 0;
-							}
-						}
-					}
-					// Analytics « Rapports » : état vide écrit à la main, aligné sur les autres.
-					#ulAnalytics:has(> div:only-child) {
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						min-height: 100%;
-						margin: 0;
-						padding: 16px;
-						> div {
-							text-align: center;
-							font-size: 0.875rem;
-							line-height: $leading-20;
-							color: $colour-forground-1;
-						}
-					}
+					box-sizing: border-box;
+					border: 1px solid $theme-divider;
+					border-radius: $az-r-xs;
+					background-color: $colour-background;
+					background-clip: padding-box;
+					background-size: cover;
+					background-position: center;
 				}
-				// État vide du panel : icône et texte « muted », sans illustration colorée.
-				.empty-content {
+				&:has(.thumbnail[style*="filetypes/folder"]) .thumbnail,
+				.thumbnail.material-design-icon {
+					border: 0;
 					display: flex;
-					flex-direction: column;
 					align-items: center;
 					justify-content: center;
-					flex: 1 1 auto;
-					gap: 6px;
-					height: auto;
-					min-height: 0;
-					margin: 0;
-					padding: 24px 20px;
-					text-align: center;
-					&.half-screen {
-						flex: 0 0 auto;
-						padding: 12px 20px 16px;
+					background-color: $colour-primary-50;
+					color: $colour-blue-600;
+					svg {
+						width: 18px;
+						height: 18px;
+						fill: currentColor;
 					}
-					.empty-content__icon {
-						display: flex;
+				}
+				.details {
+					display: flex;
+					flex-direction: column;
+					flex: 1;
+					min-width: 0;
+				}
+				.file-name {
+					display: block;
+					font-size: $az-t-meta;
+					line-height: $leading-20;
+					font-weight: $az-g-liste;
+					color: $colour-forground;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					span {
+						font: inherit;
+						vertical-align: baseline;
+						color: inherit;
+					}
+					.extension {
+						color: $colour-forground-1;
+						font-weight: $font-normal;
+					}
+				}
+				.description {
+					font-size: $az-t-meta;
+					line-height: 18px;
+					color: $colour-forground-1;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+			}
+			// Agenda : l'avatar est un aplat de la couleur de l'agenda (choix de l'utilisateur) ;
+			// il devient un liseré vertical de 4 px, comme le repère de couleur des événements.
+			a.item-list__entry[href*="/apps/calendar"] {
+				.item-avatar,
+				.avatardiv {
+					width: 4px !important;
+					height: 32px !important;
+					border-radius: $rounded-full;
+					overflow: hidden;
+					img {
+						width: 4px !important;
+						height: 32px !important;
+						border-radius: 0;
+					}
+				}
+			}
+			// Cartes à venir (Deck) : titre, échéance en pastille, étiquettes de l'utilisateur.
+			a.card {
+				flex-direction: column;
+				align-items: stretch;
+				gap: 8px;
+				height: auto;
+				padding-block: 8px;
+				.card--header {
+					display: flex;
+					flex-direction: row-reverse;
+					align-items: center;
+					justify-content: space-between;
+					gap: 12px;
+					width: 100%;
+				}
+				.title {
+					flex: 1;
+					min-width: 0;
+					font-size: $az-t-meta;
+					line-height: $leading-20;
+					font-weight: $font-normal;
+					color: $colour-forground;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+				.duedate {
+					float: none;
+					flex-shrink: 0;
+					.due {
+						display: inline-flex;
 						align-items: center;
-						justify-content: center;
-						width: auto;
-						height: auto;
-						min-width: 0;
-						min-height: 0;
 						margin: 0;
-						opacity: 1;
-						background: none;
+						padding: 1px 8px;
+						gap: 4px;
+						border-radius: $rounded-full;
+						background-color: $colour-gray-100 !important;
 						color: $colour-forground-1;
-						.material-design-icon {
-							width: 28px;
-							height: 28px;
-							background: none;
-							outline: 0;
-						}
 						svg {
-							width: 28px !important;
-							height: 28px !important;
-							fill: currentColor;
-							filter: none;
+							width: 14px;
+							height: 14px;
 						}
-					}
-					.empty-content__name {
-						margin: 0;
-						font-size: 0.9375rem;
-						line-height: $leading-20;
-						font-weight: $font-semibold;
-						color: $colour-forground;
-					}
-					.empty-content__description {
-						margin: 0;
-						font-size: 0.875rem;
-						line-height: $leading-20;
-						color: $colour-forground-1;
-					}
-					.empty-content__action {
-						margin-top: 10px;
-						a {
-							@include outline-button;
-						}
-						a:has(> .button-vue) {
-							display: inline-flex;
+						.due--label {
+							margin: 0;
 							padding: 0;
-							border: 0;
-							background-color: transparent;
-							&:hover {
-								background-color: transparent;
-							}
-							.button-vue {
-								@include outline-button;
-							}
+							font-size: $text-12;
+							line-height: 18px;
+							font-weight: $font-semibold;
+							color: inherit;
 						}
+					}
+					&[data-due-state="Overdue"] .due {
+						background-color: $colour-red-50 !important;
+						color: $colour-red-600;
+					}
+					&[data-due-state="Now"] .due {
+						background-color: $colour-yellow-50 !important;
+						color: $colour-yellow;
+					}
+				}
+				ul.labels {
+					display: flex;
+					flex-direction: row;
+					flex-wrap: wrap;
+					gap: 4px;
+					width: 100%;
+					height: auto;
+					margin: 0;
+					padding: 0;
+					li {
+						padding: 1px 8px;
+						border: 0;
+						border-radius: $rounded-full;
+						span {
+							font-size: $text-12;
+							line-height: 18px;
+							font-weight: $font-semibold;
+						}
+					}
+				}
+			}
+			// « Plus de… » : lien d'accent (charte : texte d'accent, souligné et plus foncé au survol), centré
+			// sous la liste ; la cible garde 44 px de haut, l'anneau de focus épouse le texte.
+			a.more {
+				display: flex;
+				align-self: center;
+				align-items: center;
+				justify-content: center;
+				box-sizing: border-box;
+				width: fit-content;
+				max-width: calc(100% - #{$az-s-5});
+				min-height: 44px;
+				margin: auto $az-s-3 $az-s-3;
+				padding: 0 $az-s-3;
+				border-radius: $az-r-md;
+				font-size: $az-t-meta;
+				line-height: $leading-20;
+				font-weight: $az-g-semi;
+				color: var(--az-azure-text);
+				text-decoration: none;
+				text-underline-offset: 3px;
+				transition: transition-douce();
+				&:hover {
+					color: var(--az-azure-deep-text);
+					text-decoration: underline;
+				}
+				&:focus-visible {
+					outline: 2px solid var(--az-focus);
+					outline-offset: -2px;
+				}
+			}
+			// Boutons d'action d'un widget (« Nouvelle note »…) : bouton secondaire de la charte.
+			.buttons-footer {
+				display: flex;
+				justify-content: center;
+				padding: 0 16px 16px;
+				.button-vue {
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+				}
+			}
+			.center-button {
+				display: flex;
+				justify-content: center;
+				margin: 0;
+				padding: 0 16px 16px;
+				.button-vue {
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+				}
+			}
+			// Équipes : même grammaire de liste.
+			.teams-list {
+				padding: 0 12px 12px;
+				.teams-list-item {
+					padding: 8px;
+					border: 0;
+					border-radius: $rounded-8;
+					.teams-list-item__header a {
+						justify-content: space-between;
+						.teams-list-item__header-name {
+							font-size: $az-t-meta;
+							line-height: $leading-20;
+							color: $colour-forground;
+							font-weight: $az-g-liste;
+						}
+					}
+				}
+				.team-members .team-members__list,
+				.team-resources .team-resources__list {
+					flex-direction: row;
+					padding: 0;
+					height: auto;
+					li {
+						padding: 0;
+					}
+				}
+			}
+			// Analytics « Rapports » : état vide écrit à la main, aligné sur les autres.
+			#ulAnalytics:has(> div:only-child) {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				min-height: 100%;
+				margin: 0;
+				padding: 16px;
+				> div {
+					text-align: center;
+					font-size: $az-t-meta;
+					line-height: $leading-20;
+					color: $colour-forground-1;
+				}
+			}
+		}
+		// État vide du panel : icône et texte « muted », sans illustration colorée.
+		.panel .empty-content {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			flex: 1 1 auto;
+			gap: 8px;
+			height: auto;
+			min-height: 0;
+			margin: 0;
+			padding: 24px 20px;
+			text-align: center;
+			&.half-screen {
+				flex: 0 0 auto;
+				padding: 12px 20px 16px;
+			}
+			.empty-content__icon {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: auto;
+				height: auto;
+				min-width: 0;
+				min-height: 0;
+				margin: 0;
+				opacity: 1;
+				background: none;
+				color: $colour-forground-1;
+				.material-design-icon {
+					width: 28px;
+					height: 28px;
+					background: none;
+					outline: 0;
+				}
+				svg {
+					width: 28px !important;
+					height: 28px !important;
+					fill: currentColor;
+					filter: none;
+				}
+			}
+			.empty-content__name {
+				margin: 0;
+				font-size: $az-t-corps;
+				line-height: $leading-20;
+				font-weight: $font-semibold;
+				color: $colour-forground;
+			}
+			.empty-content__description {
+				margin: 0;
+				font-size: $az-t-meta;
+				line-height: $leading-20;
+				color: $colour-forground-1;
+			}
+			.empty-content__action {
+				margin-top: 8px;
+				a {
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+				}
+				a:has(> .button-vue) {
+					display: inline-flex;
+					padding: 0;
+					border: 0;
+					background-color: transparent;
+					&:hover {
+						background-color: transparent;
+					}
+					.button-vue {
+						@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 					}
 				}
 			}
@@ -747,7 +790,7 @@
 					.button-vue__text {
 						padding: 0;
 						margin: 0;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						color: $colour-forground-1;
 						line-height: $leading-20;
 						font-weight: $font-normal;
@@ -763,24 +806,17 @@
 				}
 			}
 		}
-		.footer {
-			button {
-				@include outline-button;
-			}
-		}
 	}
 }
 
-// Menus de l'en-tête, fenêtre de statut, fenêtre « Modifier les widgets », popovers : présents sur
+// Menus de l'en-tête, cadre de la fenêtre de statut (le reste dans dashboard/_statut.scss), popovers : présents sur
 // toutes les pages, donc dans la feuille commune (le reste de l'accueil va dans azure-app-dashboard).
 @mixin dashboard-shared {
-	.app-menu__popover-base {
-		border-radius: none;
-	}
+	// Enveloppe des popovers : le composant menu (composants/_menu.scss) la laisse sans fond ni ombre et dessine
+	// tout sur .v-popper__inner. La 1.x la repeignait ici, sur toutes les pages : fond canvas sous le menu, et une
+	// SECONDE ombre float en !important (ombre doublée sous chaque menu, bulle et popover : revue v2, T5). Retiré,
+	// comme `border-radius: none` (valeur invalide, ignorée) sur .app-menu__popover-base.
 	.v-popper__wrapper {
-		background-color: $colour-semilight;
-		box-shadow: $box-shadow-3 !important;
-		border-radius: $rounded-8 !important;
 		margin: 0;
 		.app-menu__popover {
 			background-color: transparent;
@@ -789,19 +825,26 @@
 			display: none;
 		}
 	}
-	// Colonnes du menu des applications (grille et rangée d'actions) assez larges pour le mot le
-	// plus long des libellés courants (« d’applications », 76 px) : à 69 px, Nextcloud le coupait au
-	// milieu faute de césure (Chrome sous Linux et Windows). Bornée à l'écran (fenêtre ≤ 100vw − 16 px,
-	// grille 2 × 8 px, trois intervalles de 6 px). Nextcloud 34 pose la variable sur la grille, 35 et
-	// suivants sur la fenêtre ; !important : 69 px est en dur dans Nextcloud.
+	// Colonnes du menu des applications, une seule définition pour toutes les versions (seconde revue du lot design, 8) :
+	// assez larges pour le mot le plus long des libellés courants (« d’applications », 76 px ; à 69 px, Nextcloud le
+	// coupait au milieu faute de césure, Chrome sous Linux et Windows), bornées à l'écran (fenêtre ≤ 100vw − 16 px,
+	// marge intérieure de 12 px de chaque côté, trois intervalles de 6 px : 4 colonnes + 58 px). Grille et rangée de
+	// création (35) sur les mêmes colonnes (revue de design I5). Nextcloud 34 pose la variable sur la grille, 35 et
+	// suivants sur la fenêtre ; !important : 69 px est en dur dans Nextcloud. Classe doublée : au-dessus de la règle
+	// de Nextcloud (classe + attribut), dont la marge de 8 px l'emportait sur 34 (grille qui débordait de 6 px à
+	// 360 px : 4 × 77,5 + 3 × 8 + 16 > 344).
 	.app-menu__popover,
-	.app-menu__grid {
-		--app-item-col-width: min(78px, calc((100vw - 50px) / 4)) !important;
+	.app-menu__grid.app-menu__grid,
+	.app-menu-actions.app-menu-actions {
+		--app-item-col-width: min(78px, calc((100vw - 58px) / 4)) !important;
+	}
+	.app-menu__grid.app-menu__grid,
+	.app-menu-actions.app-menu-actions {
+		column-gap: 6px;
+		padding-inline: 12px;
 	}
 	.app-menu__grid {
-		padding: 16px;
 		row-gap: 12px;
-		column-gap: 6px;
 		// « Plus d'applications » garde sa place (la dernière) : Nextcloud 34 calcule la hauteur de la
 		// grille d'après l'ordre du DOM ; avancée en tête, elle réduisait la fenêtre à 24 px.
 		.app-item--outlined {
@@ -822,11 +865,11 @@
 			box-sizing: border-box;
 			width: calc(100% + 6px);
 			max-width: none;
-			margin-inline: -3px;
+			margin-inline: -4px;
 			font-size: $text-12;
 			line-height: $leading-16;
 			color: $colour-forground;
-			font-weight: $font-medium;
+			font-weight: $font-semibold;
 			hyphens: manual;
 			overflow-wrap: normal;
 			word-break: normal;
@@ -834,7 +877,7 @@
 		.app-item--active {
 			.app-item__label {
 				color: $colour-blue-600;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 			}
 		}
 		.app-item__circle {
@@ -883,13 +926,13 @@
 							.list-item-content {
 								padding-inline-start: 0;
 								.list-item-content__name {
-									font-size: $text-heading-5;
+									font-size: $az-t-corps;
 									line-height: $leading-20;
 									color: $colour-forground;
-									font-weight: $font-medium;
+									font-weight: $font-normal;
 								}
 								.list-item-content__subname {
-									font-size: $text-heading-5;
+									font-size: $az-t-dense;
 									line-height: $leading-20;
 									color: $colour-forground-2;
 									margin-top: 4px;
@@ -950,9 +993,9 @@
 							padding-inline-start: 0;
 						}
 						.list-item-content__name {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-normal;
 							color: $colour-forground;
 						}
 					}
@@ -1023,6 +1066,46 @@
 	.header-menu__carret{
 		display: none;
 	}
+	.modal-container:has(.set-status-modal) {
+		border-radius: $rounded-20;
+		height: auto;
+		max-height: 85dvh;
+		top: 0;
+		.set-status-modal {
+			padding: 0;
+		}
+		.modal-container__close {
+			inset-inline-end: 8px;
+			top: 6px;
+			width: 44px !important;
+			height: 44px;
+			border-radius: 50%;
+			background-color: transparent;
+			&:hover,
+			&:focus-visible {
+				background-color: $colour-gray-100;
+			}
+		}
+		@media (max-width: $bp-640) {
+			max-height: 95dvh;
+		}
+		.modal-container__content{
+			@include scrollbar($thumb-colour: $colour-scrollbar-main);
+		}
+	}
+	.vs__selected {
+		span {
+			&.name-parts {
+				color: $colour-forground-1;
+				font-size: $az-t-corps;
+			}
+		}
+	}
+}
+
+// Fenêtre « Modifier les widgets » et menu de la météo : ils ne s'ouvrent que sur le tableau de bord, donc dans sa
+// feuille (css/azure-app-dashboard.css). Retirés de la feuille commune (lot L4) ; sélecteurs inchangés.
+@mixin dashboard-fenetres {
 	// « Modifier les widgets » : fenêtre du panel (fond paper, coins 24 px, ombre float),
 	// plein écran sur téléphone ; chaque widget est une case à cocher en tuile (filet line,
 	// coins 12 px), cochée = teinte azure/10 + filet bleu de marque.
@@ -1083,7 +1166,7 @@
 				min-height: 56px;
 				margin: 0;
 				padding: 0 64px 0 20px;
-				font-size: 1.0625rem;
+				font-size: $az-t-carte;
 				line-height: 1.3;
 				font-weight: $font-bold;
 				text-align: start;
@@ -1132,18 +1215,18 @@
 						width: 100%;
 						min-height: 48px;
 						margin: 0;
-						padding: 10px 14px;
+						padding: 8px 16px;
 						padding-inline-start: 44px;
 						border: 1px solid $theme-divider;
 						border-radius: $rounded-8;
 						background-color: $colour-background;
-						font-size: 0.9375rem;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						color: $colour-forground;
 						white-space: normal;
 						overflow-wrap: anywhere;
-						transition: border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+						transition: transition-douce();
 						> span,
 						> img {
 							position: absolute;
@@ -1203,7 +1286,7 @@
 				border: 1px solid $theme-divider;
 				border-radius: $rounded-full;
 				background-color: $colour-background;
-				font-size: 0.875rem;
+				font-size: $az-t-meta;
 				line-height: $leading-20;
 				font-weight: $font-semibold;
 				color: $colour-forground;
@@ -1241,7 +1324,7 @@
 				> h2 {
 					margin: 0;
 					padding-bottom: 8px;
-					font-size: 0.9375rem;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					font-weight: $font-bold;
 					text-align: start;
@@ -1250,7 +1333,7 @@
 				p {
 					max-width: 100%;
 					text-align: start;
-					font-size: 0.875rem;
+					font-size: $az-t-meta;
 					line-height: $leading-20;
 					color: $colour-forground-1;
 					+ p {
@@ -1265,328 +1348,7 @@
 			}
 		}
 	}
-	.modal-container:has(.set-status-modal) {
-		border-radius: $rounded-20;
-		height: auto;
-		max-height: 85dvh;
-		top: 0;
-		.set-status-modal {
-			padding: 0;
-		}
-		.modal-container__close {
-			inset-inline-end: 8px;
-			top: 6px;
-			width: 44px !important;
-			height: 44px;
-			border-radius: 50%;
-			background-color: transparent;
-			&:hover,
-			&:focus-visible {
-				background-color: $colour-gray-100;
-			}
-		}
-		label {
-			&:has(.user-status-online-select__subline:empty) {
-				display: flex;
-				align-items: center;
-			}
-		}
-		.user-status-online-select__subline {
-			&:empty {
-				position: absolute;
-				width: 0;
-				height: 0;
-				padding: 0;
-				margin: -1px;
-				overflow: hidden;
-				clip: rect(0, 0, 0, 0);
-				white-space: nowrap;
-				border-width: 0;
-				display: none;
-			}
-		}
-		@media (max-width: $bp-640) {
-			max-height: 95dvh;
-		}
-		.modal-container__content{
-			@include scrollbar($thumb-colour: $colour-scrollbar-main);
-		}
-	}
-	.set-status-modal__online-status {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
-		padding-block: 20px;
-		margin-inline: 20px;
-		border-bottom: 1px solid $theme-divider;
-		margin-bottom: 0;
-		@media (max-width: $bp-640) {
-			grid-template-columns: repeat(1, minmax(0, 1fr));
-			padding-block: 16px;
-			margin-inline: 16px;
-		}
-	}
-	.user-status-online-select__label {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 6px;
-		align-items: center;
-		height: 100%;
-		padding: 13px 16px;
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-8;
-		background-color: $colour-background;
-		row-gap: 0;
-		font-size: $text-heading-4;
-		line-height: $leading-24;
-		font-weight: $font-medium;
-		color: $colour-forground;
-		outline: 0;
-		&:hover {
-			border: 1px solid $colour-blue-600;
-			background-color: transparent;
-		}
-		@media (max-width: $bp-640) {
-			padding: 12px;
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-		}
-	}
-	.predefined-status__label {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 6px;
-		align-items: center;
-		height: 100%;
-		padding: 13px 16px;
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-8;
-		background-color: $colour-background;
-		row-gap: 0;
-		font-size: $text-heading-4;
-		line-height: $leading-24;
-		font-weight: $font-medium;
-		color: $colour-forground;
-		outline: 0;
-		&:hover {
-			border: 1px solid $colour-blue-600;
-			background-color: transparent;
-		}
-		&:active{
-			outline: none;
-		}
-		@media (max-width: $bp-640) {
-			padding: 12px;
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-		}
-	}
-	.user-status-online-select__icon-wrapper {
-		grid-column: 1;
-		grid-row: 1 / span 2;
-		width: auto;
-		height: auto;
-	}
-	.predefined-status__label--icon {
-		grid-column: 1;
-		grid-row: 1 / span 2;
-		width: auto;
-		height: auto;
-	}
-	.user-status-online-select__subline {
-		grid-column: 2;
-		grid-row: 2;
-		font-size: $text-heading-5;
-		color: $colour-forground-1;
-		line-height: $leading-20;
-	}
-	.predefined-status__label--clear-at {
-		grid-column: 2;
-		grid-row: 2;
-		font-size: $text-heading-5;
-		color: $colour-forground-1;
-		line-height: $leading-20;
-		&::before {
-			content: none;
-		}
-	}
-	.predefined-status__label--message {
-		grid-column: 2;
-		grid-row: 1;
-		padding: 0;
-		font-weight:unset;
-		color: $colour-forground;
-	}
-	.user-status-online-select__input {
-		&:checked {
-			+ .user-status-online-select__label {
-				border-color: $colour-blue-600;
-				background-color: transparent;
-				box-shadow: none;
-				outline: 0;
-			}
-		}
-	}
-	.predefined-status__input {
-		&:checked {
-			+ .predefined-status__label {
-				border-color: $colour-blue-600;
-				background-color: transparent;
-				box-shadow: none;
-				outline: 0;
-			}
-		}
-	}
-	.set-status-modal {
-		form {
-			display: flex;
-			flex-direction: column;
-			row-gap: 10px;
-			column-gap: 8px;
-			padding: 20px 20px 10px;
-			.input-field {
-				margin: 0;
-			}
-			.custom-input {
-				order: 1;
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				button {
-					margin: 0;
-					padding: 0;
-					width: 36px !important;
-					height: 36px;
-					border: 1px solid $theme-divider;
-					border-radius: $rounded-8;
-					&:hover {
-						background-color: transparent;
-					}
-				}
-				+ a{
-					margin-inline-start: 0;
-					padding: 8px 12px;
-					background-color: $colour-gray-100;
-					border-radius: $rounded-8;
-					border: 1px solid $colour-gray-100;
-					.button-vue__text{
-						margin: 0;
-						padding: 0;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						color: $colour-forground-1;
-					}
-					&:hover{
-						background-color: $colour-primary-50;
-						border-color: $colour-blue-600;
-						.button-vue__text{
-							color: $colour-blue-600;
-						}
-					}
-					@media (max-width: $bp-640) {
-						width: 100%;
-					}
-				}
-				@media (max-width: $bp-640) {
-					gap: 8px;
-				}
-			}
-			.input-field__main-wrapper {
-				padding: 0;
-				height: auto;
-				input {
-					padding: 8px 10px;
-					border: 1px solid var(--color-border-maxcontrast);
-					border-radius: $rounded-8;
-					box-shadow: none;
-					color: $colour-forground;
-					+ label {
-						margin-inline: 10px;
-						font-size: $text-heading-5;
-						color: $colour-forground-1;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						inset-block-start: calc((100% - 1lh) / 2);
-					}
-					&:focus-within {
-						box-shadow: none !important;
-						border-color: $colour-blue-600;
-					}
-					&:focus,
-					&:not(:placeholder-shown) {
-						+ label {
-							inset-block-start: calc(-1lh / 2);
-						}
-					}
-					&:focus {
-						+ label {
-							color: $colour-blue-600;
-						}
-					}
-					&::placeholder {
-						opacity: 0;
-					}
-				}
-			}
-			> h3 {
-				order: 0;
-				margin: 0;
-				margin-bottom: 10px;
-			}
-			@media (max-width: $bp-640) {
-				padding: 16px;
-				row-gap: 8px;
-			}
-			.set-status-modal__automation-hint{
-				margin-bottom: 0;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-			}
-			.predefined-status.backup-status{
-				padding-inline: 0;
-				gap: 8px;
-				.predefined-status__icon{
-					width: 34px;
-					height: 34px;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-				}
-				span{
-					padding-inline: 0;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-				}
-				.predefined-status__message{
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-				.predefined-status__clear-at{
-					color: $colour-forground-1;
-					&::before{
-						margin-inline-start: -3px;
-					}
-				}
-				.backup-status__reset-button{
-					button{
-						.button-vue__text{
-							margin: 0;
-							padding: 0;
-							color: $colour-forground;
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-						}
-					}
-				}
-			}
-		}
-	}
-	&:has(.custom-input) {
-		.vs__dropdown-menu {
-			border: 1px solid $theme-divider !important;
-			box-shadow: none !important;
-		}
-	}
+	// Menu de la météo (pastille de statut du tableau de bord).
 	&:has(li#status-weather) {
 		.v-popper__inner:has(.action-input__icon.icon-rename) {
 			padding: 8px;
@@ -1625,10 +1387,10 @@
 						.action-text__longtext,
 						.action-link__longtext{
 							padding: 0;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							color: $colour-forground;
-							font-weight: $font-medium;
+							font-weight: $font-normal;
 						}
 						.action-link{
 							padding: 8px 12px;
@@ -1639,7 +1401,7 @@
 								height: 16px;
 								min-height: unset;
 								min-width: unset;
-								margin-top: 3px;
+								margin-top: 4px;
 								svg{
 									flex-shrink: 0;
 									width: 16px;
@@ -1675,10 +1437,10 @@
 								display: flex;
 							}
 							.action-button__text{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground;
-								font-weight: $font-medium;
+								font-weight: $font-normal;
 							}
 						}
 						span{
@@ -1709,16 +1471,13 @@
 						.input-field__main-wrapper{
 							padding: 0;
 							height: auto;
+							// Bouton d'envoi (flèche) : taille et place du composant champ (34 px à la souris, 44 px au
+							// doigt, centré dans la hauteur du champ) ; seule son icône est ramenée à 16 px. Forcé à 16 px
+							// et décalé de −50 % de sa hauteur, il était une cible de 16 px à la souris et, au doigt (44 px),
+							// posé 22 px au-dessus du champ.
 							button{
 								padding: 0;
-								width: 16px !important;
-								height: 16px;
-								min-width: unset;
-								min-height: unset;
 								border: 0;
-								top:50%;
-								transform: translateY(-50%);
-								inset-inline-end: 12px;
 								svg,
 								.icon-vue{
 									width: 16px;
@@ -1732,11 +1491,13 @@
 								}
 							}
 						}
+						// Crayon centré dans la hauteur du champ (sans la marge haute de 4 px de NcActionInput 8 : 4 px trop bas sur 34).
 						.action-input__icon-wrapper{
 							position: absolute;
 							z-index: 1;
 							top: 50%;
 							transform: translateY(-50%);
+							margin: 0;
 							inset-inline-start: 12px;
 							width: 14px;
 							height: 14px;
@@ -1760,13 +1521,21 @@
 								top: 50%;
 								transform: translateY(-50%);
 								inset-inline-start: 32px;
-								max-width: calc(100% - 64px);
+								// Jusqu'à 8 px de la flèche (icône de 16 px centrée dans le bouton d'envoi, collé au bord droit :
+								// elle commence à zone / 2 + 8 px du bord ; 16 px = demi-icône + 8 px d'air ; avec 8 px, la borne
+								// tombait au bord de l'icône, mesuré à la souris et au doigt) ;
+								// transparent aux appuis : posé au-dessus du champ et du début du bouton (z-index), il captait
+								// l'appui sur la flèche au doigt. Un appui sur lui atteint le champ (focus, comme avant).
+								max-width: calc(100% - 32px - var(--default-clickable-area) / 2 - 16px);
+								pointer-events: none;
 								white-space: nowrap;
 								overflow: hidden;
 								text-overflow: ellipsis;
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
-								font-weight: $font-medium;
+								// Libellé de champ : graisse normale, muted (charte, composant champ) ; en 600, il ne tenait plus
+								// entre le crayon et le bouton d'envoi (« personnalis… »).
+								font-weight: $font-normal;
 								z-index: 10;
 								color: $colour-forground-1;
 							}
@@ -1776,17 +1545,7 @@
 								padding: 8px 12px 8px 32px;
 								min-height: unset;
 								height: auto !important;
-								box-shadow: none !important;
-								outline: 0;
-								&:focus-within,
-								&:focus,
-								&:focus-visible{
-									box-shadow: none !important;
-									outline: 0;
-								}
-								&:focus{
-									border-color: $colour-blue-600;
-								}
+								// Focus : le contour de 2 px du composant champ (filet + ombre de 1 px --az-focus).
 							}
 							&:has(.input-field__input:focus) label,
 							&:has(.input-field__input:not(:placeholder-shown)) label {
@@ -1799,217 +1558,6 @@
 			&:has(.app-menu__grid){
 				padding: 0;
 			}
-		}
-	}
-	.custom-input {
-		button {
-			span {
-				&.button-vue__wrapper {
-					width: 100%;
-					height: 100%;
-					border-radius: $rounded-8;
-					.button-vue__icon {
-						width: 100%;
-						height: 100%;
-						border-radius: $rounded-8;
-					}
-				}
-			}
-		}
-	}
-	.set-status-modal__custom-input {
-		display: contents;
-		> a {
-			order: 3;
-			flex: 0 0 auto;
-			margin-inline-start: auto;
-			background-color: $colour-gray-100;
-			border: none;
-		}
-	}
-	.clear-at-select {
-		order: 2;
-		display: flex;
-		gap: 10px;
-		align-items: center;
-		margin-bottom: 0;
-		label {
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-			color: $colour-forground;
-		}
-		.v-select {
-			&.select {
-				min-height: unset;
-				margin-bottom: 0;
-				height: 36px;
-				.vs__selected {
-					margin: 0 !important;
-					padding: 0;
-					border: 0 !important;
-					height: 100%;
-				}
-			}
-		}
-		@media (max-width: $bp-640) {
-			gap: 8px;
-			flex-direction: column;
-			align-items: stretch;
-			.v-select.select{
-				width: 100%;
-			}
-		}
-	}
-	.clear-at-select__select {
-		min-width: unset;
-		.vs__dropdown-toggle {
-			padding: 0;
-			height: 100%;
-			border: 1px solid var(--color-border-maxcontrast);
-			box-shadow: none;
-			.vs__selected-options {
-				padding: 0;
-				padding-inline-start: 10px;
-			}
-			.vs__open-indicator-button{
-				svg{
-					width: 20px;
-					height: 20px;
-				}
-			}
-		}
-	}
-	.predefined-statuses-list {
-		order: 4;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
-		width: 100%;
-		margin-bottom: 0;
-		@media (max-width: $bp-640) {
-			grid-template-columns: repeat(1, minmax(0, 1fr));
-		}
-	}
-	.status-buttons {
-		order: 5;
-		justify-content: end;
-		gap: 8px;
-		padding-top: 10px;
-		padding-bottom: 0;
-		button{
-			width: auto;
-			min-height: unset;
-			height: auto;
-			padding: 6px 12px;
-			border-radius: $rounded-8;
-			box-shadow: none;
-			margin: 0;
-			border: 1px solid;
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-			transition: transition-douce();
-			.button-vue__text{
-				margin: 0;
-				padding: 0 !important;
-			}
-			&[type="reset"] {
-				border-color: $colour-gray-100;
-				color: $colour-forground-1;
-				background-color: $colour-gray-100;
-				&:hover{
-					background-color: $colour-primary-50;
-					border-color: $colour-blue-600;
-					color: $colour-blue-600;
-				}
-			}
-			&[type="submit"] {
-				border-color: $colour-brand;
-				color: $colour-forground-white;
-				background-color: $colour-brand;
-				&:hover{
-					background-color: $colour-background;
-					border-color: $colour-blue-600;
-					color: $colour-blue-600;
-				}
-			}
-		}
-		@media (max-width: $bp-640) {
-			justify-content: center;
-			flex-direction: column;
-		}
-	}
-	h2 {
-		&#user_status-set-dialog {
-			font-size: $text-heading-3;
-			font-weight: $font-semibold;
-			line-height: $leading-22;
-			margin: 0;
-			text-align: start;
-			color: $colour-forground;
-			min-height: unset;
-			padding: 16px;
-			border-bottom: 1px solid $theme-divider;
-			position: sticky;
-			top: 0;
-			inset-inline-start: 0;
-			background-color: $colour-background;
-			z-index: 1;
-		}
-	}
-	h3 {
-		&.set-status-modal__header {
-			font-size: $text-heading-3;
-			font-weight: $font-semibold;
-			line-height: $leading-22;
-			margin: 0;
-			text-align: start;
-			color: $colour-forground;
-			min-height: unset;
-		}
-	}
-	.vs__selected {
-		span {
-			&.name-parts {
-				color: $colour-forground-1;
-				font-size: $text-heading-5;
-			}
-		}
-	}
-	// Statut en ligne : choix en tuiles du panel ; choisi = azure/10 + filet bleu de marque.
-	.set-status-modal .set-status-modal__online-status {
-		.user-status-online-select__label {
-			box-sizing: border-box;
-			min-height: 48px;
-			padding: 8px 14px;
-			border: 1px solid $theme-divider;
-			border-radius: $rounded-8;
-			background-color: $colour-background;
-			box-shadow: none;
-			color: $colour-forground;
-			font-size: 0.9375rem;
-			font-weight: $font-medium;
-			&:hover {
-				border-color: $colour-brand;
-				background-color: $colour-background;
-			}
-		}
-		.user-status-online-select__subline {
-			grid-column: 2;
-			font-style: normal;
-			font-size: 13px;
-			line-height: 18px;
-			font-weight: $font-normal;
-			color: $colour-forground-1;
-		}
-		.user-status-online-select__input:checked + .user-status-online-select__label {
-			background-color: $colour-primary-50;
-			border-color: $colour-brand;
-			box-shadow: none;
-		}
-		.user-status-online-select__input:focus-visible + .user-status-online-select__label {
-			outline: 2px solid $colour-brand !important;
-			outline-offset: 2px;
-			box-shadow: none !important;
 		}
 	}
 }

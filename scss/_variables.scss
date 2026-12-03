@@ -3,65 +3,72 @@
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+@forward 'jetons';
 @use 'sass:list';
 @use 'sass:map';
 @use 'themes' as *;
+@use 'jetons' as *;
 
-$rounded-4: 4px;
-$rounded-6: 10px; // Azure : coins plus doux, comme le site (rounded-xl / 2xl)
-$rounded-8: 12px;
-$rounded-10: 12px;
-$rounded-12: 16px;
-$rounded-20: 24px;
-$rounded-full: 999px;
+// Noms du thème 1.x (hérités de Nexeno) : ALIAS des jetons (scss/jetons/, docs/charte.md, section « Jetons »),
+// gardés le temps de la migration de la 2.0.0, puis retirés. Ne plus en créer : écrire $az-*.
+// Les noms mentent (héritage) : $rounded-8 vaut 12 px, $text-12 vaut 13 px…
+// Normalisation (2.0.0) : 4 → 6 px et 10 → 12 px pour les rayons ; 30 → 24, 18 et 16 → 17, 14 → 15 px
+// (14 gardé pour les tableaux denses : $az-t-dense), 10 → 13 px pour les tailles ; graisse 500 retirée.
+$rounded-4: $az-r-xs;
+$rounded-6: $az-r-md;
+$rounded-8: $az-r-md;
+$rounded-10: $az-r-md;
+$rounded-12: $az-r-lg;
+$rounded-20: $az-r-xl;
+$rounded-full: $az-r-pill;
 
-$text-heading-1: 30px;
-$text-heading-2: 20px;
-$text-heading-3: 18px;
-$text-heading-4: 16px;
-$text-heading-5: 14px;
+$text-heading-1: $az-t-page;
+$text-heading-2: $az-t-section;
+$text-heading-3: $az-t-carte;
+$text-heading-4: $az-t-carte;
+$text-heading-5: $az-t-corps;
 // Texte secondaire, aides, étiquettes : 13 px au moins (charte ; taille « small » de Nextcloud).
-$text-12: 13px;
-$text-13: 13px; // plancher des textes d'aide des réglages (lisibilité)
-$text-10: 10px;
+$text-12: $az-t-meta;
+$text-13: $az-t-meta; // plancher des textes d'aide des réglages (lisibilité)
+$text-10: $az-t-meta;
 
 $leading-36: 36px;
-$leading-28: 28px;
-$leading-24: 24px;
+$leading-28: $az-l-section;
+$leading-24: $az-l-carte;
 $leading-22: 22px;
-$leading-20: 20px;
+$leading-20: $az-l-dense;
 $leading-16: 16px;
 
-$tracking-05: 0.005em;
-
-// Transitions : couleurs, fond, bordure, opacité et transformation seulement, durées courtes ;
-// jamais d'ombre ni de filtre (repeinture à chaque image), jamais « all » (qui animait aussi tailles et
-// marges, donc la mise en page, et obligeait le navigateur à comparer toutes les propriétés à chaque
-// recalcul de style). La liste est définie une fois sur :root (azure-theme.scss, transitions-racine)
-// et ses durées passent à 0 quand le système demande moins d'animations (ui/_cadre.scss).
-$duree-douce: var(--azure-duree-transition, 200ms);
-$duree-vive: var(--azure-duree-transition-vive, 100ms);
-@function liste-transition($duree) {
+// Transitions : UNE seule forme dans le CSS livré, var(--az-transition) (transition-douce() dans les sources) :
+// couleurs, fond, bordure, contour et remplissage en 100 ms ; opacité et transformation en 160 ms ; courbe
+// d'appui du site. Jamais d'ombre, de filtre ni de dimension animés (repeinture ou mise en page à chaque image),
+// jamais « all ». La liste est posée une fois sur :root (transitions-racine : base, page publique, connexion)
+// et vaut « none » quand le système demande moins d'animations.
+@function liste-transition() {
 	$out: ();
-	@each $prop in color, background-color, border-color, outline-color, fill, opacity, transform, scale {
-		$out: list.append($out, $prop $duree ease-in-out, $separator: comma);
+	@each $prop in color, background-color, border-color, outline-color, fill {
+		$out: list.append($out, $prop $az-duree-vive $az-ease, $separator: comma);
+	}
+	@each $prop in opacity, transform, scale {
+		$out: list.append($out, $prop $az-duree $az-ease, $separator: comma);
 	}
 	@return $out;
 }
-@function transition-douce($duree: $duree-douce) {
-	@return if($duree == $duree-vive, var(--azure-transition-vive), var(--azure-transition));
+@function transition-douce() {
+	@return var(--az-transition);
 }
-@mixin transitions-racine {
-	:root {
-		--azure-transition: #{liste-transition($duree-douce)};
-		--azure-transition-vive: #{liste-transition($duree-vive)};
+@mixin transitions-racine($racine: ':root') {
+	#{$racine} {
+		--az-transition: #{liste-transition()};
+		@media (prefers-reduced-motion: reduce) {
+			--az-transition: none;
+		}
 	}
 }
 
-$font-normal: 400;
-$font-medium: 500;
-$font-semibold: 600;
-$font-bold: 700;
+$font-normal: $az-g-normal;
+$font-semibold: $az-g-semi;
+$font-bold: $az-g-gras;
 
 $bp-1699: 1699px;
 $bp-1600: 1600px;
@@ -70,7 +77,20 @@ $bp-1440: 1440px;
 $bp-1366: 1366px;
 $bp-1324: 1324px;
 $bp-1280: 1280px;
+// Palier de Photos : sous 1 200 px, sa chronologie passe d'un retrait de 64 px (place du curseur de dates) à 4 px.
+$bp-photos: 1200px;
 $bp-1199: 1199px;
+// Bande de la rangée sous l'en-tête (téléphone et tablette au doigt ; barres de Photos et de Tâches, souris comprise) :
+// hauteur, filet du bas compris. Les contrôles de la rangée (zone cliquable) y sont centrés à mi-bande, à la hauteur
+// du bouton de navigation (composants/_bouton.scss, bande-rangee).
+$az-bande-rangee: 56px;
+
+// Paliers de la mise en page (revue v2, T8) : Nextcloud passe la navigation en tiroir sous 1024 px
+// (isMobile = width < 1024) et le thème passe au téléphone à 640 px. Écrire `max-width: $bp-1023` (tiroir) /
+// `min-width: $bp-1024` (colonne), `max-width: $bp-640` (téléphone) / `min-width: $bp-640 + 1` : jamais
+// `max-width: $bp-1024` ni `min-width: $bp-640` (les deux paliers se chevauchent à 1024 et 640 px exactement), ni
+// les anciens paliers 511/512/513 (stylelint, azure/palier ; compté par scripts/budget.js). Une taille « au doigt »
+// suit le pointeur (pointer: coarse), sans palier de largeur.
 $bp-1024: 1024px;
 $bp-1023: 1023px;
 $bp-992: 992px;
@@ -79,6 +99,47 @@ $bp-640: 640px;
 $bp-576: 576px;
 $bp-512: 512px;
 $bp-511: 511px;
+// Paliers de conteneur (@container : largeur d'une barre, d'une carte ou d'une grille, et non de l'écran). Jamais écrits
+// en dur dans la requête (stylelint, azure/palier) : ici, avec leur raison, puis interpolés (`#{$bp-…}`, Sass ne les
+// remplace pas sans interpolation dans un @container). Toujours en syntaxe d'intervalle (`width < N`, `width <= N`,
+// `width > N`) : un conteneur mesure souvent une largeur fractionnaire, et un couple max-width: N / min-width: N + 1
+// laissait un trou entre N et N + 1 px (stylelint : min-width et max-width refusés dans un @container).
+// Barre d'en-tête de Photos, sous laquelle ses boutons à libellé ne tiennent plus sur une ligne (« Créer un nouvel album
+// à partir des filtres », 34 et 35).
+$bp-barre-photos: 860px;
+// Fil d'Ariane de Fichiers au téléphone, à côté d'un bouton d'action à long libellé : sous cette largeur, il ne montre
+// qu'un éclat de pilule et il est masqué (le nom de la vue est dans la navigation). 96 px : le chevron (24 px), le retrait
+// (8 px) et cinq lettres au moins avant « … ». À 64 px, la Corbeille en anglais (« Empty deleted files » : 66,5 px de
+// reste à 390 px) montrait « D.. » et son chevron.
+$bp-ariane-fichiers: 96px;
+// Liste de Fichiers d'une vue à colonnes propres (corbeille) : sous ces largeurs, ses colonnes secondaires cèdent la
+// place au nom (taille et date de modification ; puis « Supprimé par » ; puis l'emplacement d'origine).
+$bp-liste-meta: 1280px;
+$bp-liste-colonnes: 1080px;
+// Emplacement d'origine sous 800 px de liste (700 px avant le lot zones) : à la tablette (768 px, et 1 024 px rail
+// ouvert : 708 px de liste), le nom n'avait que 159 px et 99 px à côté de « Restaurer » et des deux colonnes de 143 px.
+$bp-liste-etroite: 800px;
+// Toute liste de Fichiers sous 600 px (téléphone en paysage ou tablette, barre de détail ouverte : 530 px) : Fichiers
+// ne retire la taille et la date qu'en dessous de 512 px de contenu ; entre les deux, le nom n'avait que 43 px à côté de
+// la case, de « Partagé » et des deux colonnes (« l.csv »). Taille et date cèdent la place au nom (dès 600 px :
+// 44 + 160 + 88 + 121 px de colonnes laissent au nom 190 px au moins).
+$bp-liste-courte: 600px;
+// Carte de conversation du tableau de bord de Talk : sous cette largeur, l'image passe à 120 px.
+$bp-carte-talk: 480px;
+// Grille de Favoris (Signets) : une carte par rangée sous 2 × 260 px (Favoris : floor(largeur du défileur / 260)).
+$bp-grille-signets: 520px;
+// Grille de l'Agenda (conteneur « agenda ») : liste sans description, mois avec la bande des boutons au-dessus, semaine
+// aux dates abrégées.
+$bp-agenda-liste: 600px;
+$bp-agenda-mois: 680px;
+$bp-agenda-semaine: 1040px;
+// Message ouvert de Mail (carte .envelope de #mail-message) : en dessous, l'en-tête d'un message (expéditeur, date,
+// actions) passe sur deux rangées ; le volet du message n'a que 430 px à 1024 px d'écran (liste et navigation ouvertes)
+// comme au téléphone.
+$bp-message-mail: 560px;
+// Carte de formulaire seule au centre d'une page (accueil sans compte de Mail) : largeur de la carte de connexion
+// (login/_login.scss, 440 px).
+$az-carte-formulaire: 440px;
 
 @function css-module($local) {
 	@return '[class*="_#{$local}_"]:not(:where([class*="_#{$local}__"]))';
@@ -134,15 +195,15 @@ $contenu-reglages: ':is(.settings-content, #{css-module('settingsContent')})';
 }
 
 @mixin breadcrumb-crumbs($crumb: a) {
-	gap: 6px;
+	gap: 8px;
 	li{
 		#{$crumb}{
-			padding: 0 6px;
+			padding: 0 8px;
 			border: 0;
 			margin: 0;
 			background-color: transparent;
 			.button-vue__wrapper{
-				gap: 6px;
+				gap: 8px;
 				.button-vue__icon,
 				.icon-vue{
 					width: 16px;
@@ -157,12 +218,12 @@ $contenu-reglages: ':is(.settings-content, #{css-module('settingsContent')})';
 					}
 				}
 				.button-vue__text{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					padding: 0;
 					margin: 0;
 					color: $colour-forground;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 				}
 			}
 			&:hover,
@@ -201,122 +262,6 @@ $contenu-reglages: ':is(.settings-content, #{css-module('settingsContent')})';
 	}
 }
 
-// Le menu déroulant ci-dessous ne dépend pas du contexte d'appel (éclaté à la racine
-// par @at-root) : toutes ses émissions sont strictement identiques. Ne l'émettre
-// qu'une fois par feuille compilée pour ne pas dupliquer ses règles.
-$select-field-menu-emis: false !default;
-
-@mixin select-field($dropdown: true) {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	.select__label{
-		font-size: $text-heading-5;
-		line-height: $leading-20;
-		color: $colour-forground-1;
-		font-weight: $font-medium;
-		margin: 0;
-	}
-	.vs__dropdown-toggle:not(.nc-select.vs--single *){
-		border: 1px solid var(--color-border-maxcontrast);
-		border-radius: $rounded-6;
-		box-shadow: none;
-		min-height: 44px;
-		outline: 0 !important;
-		.vs__selected-options:not(.vs--multiple *){
-			padding-inline-start: 16px;
-			flex-wrap: wrap;
-			gap: 6px;
-		}
-		// Valeur d'une sélection à choix unique : texte simple sur toute la largeur.
-		.vs__selected:not(.vs--multiple *){
-			flex: 1 1 auto;
-			min-width: 0;
-			margin: 0;
-			padding: 0 !important;
-			border: 0 !important;
-			background-color: transparent !important;
-			font-size: $text-heading-5;
-			color: $colour-forground;
-		}
-		// Valeurs d'une sélection multiple (pastilles) : règle unique dans ui/_select.scss.
-		input:not(.vs--multiple *){
-			height: 100% !important;
-			display: flex;
-			padding: 0;
-			width: 100%;
-			border: 0;
-			&::placeholder{
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground-1;
-				font-weight: $font-medium;
-			}
-		}
-		// Chevron à 8 px du contour, dans le flux : un décalage « sticky » le faisait chevaucher la
-		// fin d'une valeur longue (« Déduit de vos paramètres régionaux (Lundi) » au téléphone).
-		.vs__actions{
-			padding-inline: 0 8px;
-			svg{
-				width: 16px;
-				height: 16px;
-			}
-		}
-	}
-	@if $dropdown and not $select-field-menu-emis {
-		@at-root body:has(.modal-container) .vs__dropdown-menu{
-			border: 1px solid $theme-divider !important;
-			box-shadow: none !important;
-			box-sizing: border-box !important;
-			margin-top: 5px;
-			border-radius: $rounded-6;
-			padding: 8px !important;
-			display: flex;
-			flex-direction: column;
-			gap: 6px;
-			max-height: 260px !important;
-			overflow-y: auto;
-			@include scrollbar($thumb-colour: $colour-scrollbar-main);
-			li{
-				padding: 6px 10px;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground;
-				span.option{
-					height: auto;
-					gap: 6px;
-					.avatardiv{
-						margin:0;
-						--avatar-size: 30px !important;
-						line-height: 30px !important;
-						font-size: $text-12 !important;
-					}
-					.option__lineone{
-						font-size: $text-12;
-						line-height: $leading-16;
-						font-weight: $font-medium;
-						color: $colour-forground;
-					}
-				}
-				&:hover,
-				&.vs__dropdown-option--highlight{
-					background-color: $colour-gray-100;
-				}
-				&.vs__no-options{
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-medium;
-					color: $colour-forground;
-					&:hover{
-						background-color: transparent;
-					}
-				}
-			}
-		}
-		$select-field-menu-emis: true !global;
-	}
-}
-
 // Toute fenêtre (NcModal / NcDialog) sauf la visionneuse : remplace la classe « general-popup »
 // que posait autrefois un script. Même poids qu'une classe.
 $fenetre: ':not(:has(.viewer__file-wrapper))';
@@ -339,8 +284,17 @@ $fenetre: ':not(:has(.viewer__file-wrapper))';
 	@return ':where(.app-settings:has(#{reglage-lien($id, $scope)}) *).app-content';
 }
 
+// Sous-condition d'une règle déjà posée sur <main>#{reglage($id)} : restreint à la page personnelle ou d'administration
+// (« &#{sur-page(theming, user)} »). Dans :where() : poids nul ; scripts/lower-has.js la résout par variante.
+@function sur-page($id, $scope) {
+	@return ':where(.app-settings:has(#{reglage-lien($id, $scope)}) *)';
+}
+
 // Fenêtres reconnues à leur contenu ou à la page qui les ouvre (autrefois des classes posées par
 // script). Les conditions de page sont dans :where() pour garder le poids d'une classe.
+// Les fenêtres propres à une page de réglages (AppAPI, lecteur de logs, chiffrement, comptes) portent la condition
+// de leur page : leurs règles sont dans la feuille des réglages, et scripts/lower-has.js ne les garde que dans la
+// variante de cette section (comptes : variante « aucune »).
 // Agenda : « Abandonner les modifications ? » (popup : classe posée sur le masque de la fenêtre ;
 // éditeur complet, au téléphone comme sur ordinateur : fenêtre à simple message sans classe, reconnue
 // à son .dialog__text sur une page de l'Agenda) et
@@ -362,8 +316,8 @@ $fenetres: (
 	delete-popup: '#{$sur-comptes}:has(.modal__header, .modal__button-row)',
 	account-mgt-popup: '#{$sur-comptes}:has(.app-settings__content)',
 	global-search: ':has(.unified-search-modal)',
-	app-api-popup: ':has(.register-daemon-config-body, .daemon-config-modal-details)',
-	log-reader-popup: ':has([id="settings-section_logreader-settings-levels"])',
+	app-api-popup: ':where(:root:has(#{reglage-lien(app_api)}) *):has(.register-daemon-config-body, .daemon-config-modal-details)',
+	log-reader-popup: ':where(:root:has(#{reglage-lien(logging)}) *):has([id="settings-section_logreader-settings-levels"])',
 	encryption-popup: ':where(:root:has(#{reglage-lien(security, admin)}) *):has(.dialog__content .notecard--warning)',
 	image-preview-popup: ':has(.preview-modal__content)',
 );

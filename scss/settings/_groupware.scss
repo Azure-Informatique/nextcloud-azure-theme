@@ -6,22 +6,26 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
 
 @mixin example-buttons{
     margin: 0;
     padding-block: 16px;
-    gap: 6px;
+    gap: 8px;
     @media (max-width: $bp-512) {
         flex-direction: column;
     }
+    // Le secondaire l'est déjà (composant bouton) : seul le tertiaire reçoit la forme et l'aspect secondaires.
+    .button-vue--tertiary{
+        @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+    }
     .button-vue--tertiary,
     .button-vue--secondary{
-        @include outline-button;
         .download-button{
-            gap: 6px;
+            gap: 8px;
             .download-button__label{
                 line-height: $leading-20;
-                font-weight: $font-medium;
+                font-weight: $font-semibold;
             }
             .download-button__icon{
                 margin: 0;
@@ -46,11 +50,18 @@
 
 @mixin groupware{
     &#{reglage(groupware)}{
+        // Serveur de calendrier, Contacts : chaque interrupteur est posé avec son aide dans un <p>, sans marge. En rangée
+        // compacte (alignée sur le bord du texte, settings/_reglages.scss), l'aide de l'un touchait l'interrupteur
+        // suivant : 8 px entre deux rangées. Posés sur l'interrupteur qui ouvre le paragraphe : un paragraphe de texte
+        // qui en suit un autre (introduction de la section Mail) garde sa marge (revue zones-2).
+        .settings-section > p:not(.settings-hint) + p:not(.settings-hint) > .checkbox-radio-switch:first-child{
+            margin-block-start: $az-s-2;
+        }
         .example-contact-settings,
         .example-event-settings{
             margin-top: 0;
             .checkbox-radio-switch{
-                @include checkbox-radio-switch;
+                --az-case-dense: 1;
             }
             // Même rangée de boutons pour le contact et l'événement d'exemple (seule celle du
             // contact était reprise : boutons de formes différentes d'une ligne à l'autre).
@@ -68,7 +79,7 @@
             .declarative-form-field{
                 padding-block: 0;
                 .checkbox-radio-switch{
-                    @include checkbox-radio-switch;
+                    --az-case-dense: 1;
                 }
             }
         }
@@ -85,7 +96,7 @@
                 input{
                     &.checkbox{
                         +label{
-                            font-size: $text-heading-5;
+                            font-size: $az-t-corps;
                             line-height: $leading-20;
                             color: $colour-forground;
                             &::before{
@@ -93,7 +104,7 @@
                                 width: 14px;
                                 height: 14px;
                                 border: 1px solid var(--color-border-maxcontrast);
-                                border-radius: $rounded-4;
+                                border-radius: $az-r-case-coeur;
                                 margin-bottom: 2px;
                             }
                             em{

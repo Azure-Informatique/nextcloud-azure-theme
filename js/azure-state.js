@@ -142,7 +142,6 @@
 			// Dossier d'apps quelconque : apps/, custom_apps/ (image Docker officielle, magasin d'apps)…
 			return link.href.indexOf('/azure_theme/css/azure-') !== -1
 				&& link.href.indexOf('/azure-login') === -1
-				&& link.href.indexOf('/azure-page') === -1
 				&& link.href.indexOf('/azure-settings') === -1
 		})
 	}
@@ -196,10 +195,10 @@
 			}).observe(document.body, { attributes: true, attributeFilter: HIGH_CONTRAST })
 		}
 
-		// NC33+ wraps the Appearance section in #settings-personal-theming. NC32 mounts it
-		// over <span id="theming">, which Vue 2 replaces, so watch the settings content instead.
+		// Nextcloud 34+ (minimum de l'app) place la section Apparence dans #settings-personal-theming. Rien à
+		// observer ailleurs : le repli sur #app-content (Nextcloud 32) relançait la recherche des thèmes à chaque
+		// modification du DOM de toute app qui a un #app-content (revue v2, socle).
 		const mount = document.getElementById('settings-personal-theming')
-			|| document.getElementById('app-content')
 		if (mount && window.MutationObserver) {
 			new MutationObserver(syncCoreThemeLock).observe(mount, { childList: true, subtree: true })
 		}
@@ -264,7 +263,8 @@
 	}
 
 	if (channel) {
-		// Other tabs send {variant, themes}; older pages send the variant name only.
+		// Other tabs send {variant, themes}; older pages send the variant name only. Any other message
+		// (a tab still open on an earlier version may send {cadre, sheets}) is ignored.
 		channel.onmessage = function(event) {
 			const data = event.data
 			const variant = data && typeof data === 'object' ? data.variant : data
@@ -428,39 +428,6 @@
 			})
 	}
 
-	/**
-	 * Saves the site-wide app menu switch (admins only). The menu changes on the next page load.
-	 *
-	 * @param {HTMLInputElement} input The app menu checkbox.
-	 */
-	function persistAppMenu(input) {
-		const shown = input.checked
-		input.disabled = true
-		fetch(OC.generateUrl('/apps/azure_theme/app-menu'), {
-			method: 'PUT',
-			headers: {
-				'Content-Type': 'application/json',
-				requesttoken: OC.requestToken,
-			},
-			body: JSON.stringify({ shown }),
-		})
-			.then(function(response) {
-				if (!response.ok) {
-					throw new Error('HTTP ' + response.status)
-				}
-				toast(shown
-					? t('azure_theme', 'Azure Theme is back in the app menu. Reload the page to see it.')
-					: t('azure_theme', 'Azure Theme is no longer in the app menu. Reload the page to see the change.'))
-			})
-			.catch(function() {
-				input.checked = !shown
-				toast(t('azure_theme', 'Could not save the app menu setting.'), 'error')
-			})
-			.finally(function() {
-				input.disabled = false
-			})
-	}
-
 	document.addEventListener('change', function(event) {
 		const input = event.target
 		if (!input) {
@@ -469,11 +436,6 @@
 
 		if (input.id === 'azure_theme-login-style-enabled' && input.type === 'checkbox') {
 			persistLoginStyle(input)
-			return
-		}
-
-		if (input.id === 'azure_theme-app-menu-shown' && input.type === 'checkbox') {
-			persistAppMenu(input)
 			return
 		}
 

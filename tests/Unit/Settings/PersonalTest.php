@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\AzureTheme\Tests\Unit\Settings;
 
-use OCA\AzureTheme\Service\AppMenuEntry;
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\Settings\Personal;
+use OCA\AzureTheme\ThemeConfig;
 use OCP\Config\IUserConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -25,24 +25,43 @@ final class PersonalTest extends TestCase {
 	}
 
 	#[DataProvider('switches')]
-	public function testPassesBothSiteWideSwitchesAndAdminFlag(bool $isAdmin, bool $menuShown): void {
+	public function testPassesTheVariantTheLoginSwitchAndTheAdminFlag(bool $isAdmin, bool $loginStyle): void {
 		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$userConfig = $this->createStub(IUserConfig::class);
-		$userConfig->method('getValueString')->willReturnArgument(3);
+		$userConfig->method('getValueString')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, string $fallback = ''): string => match ($key) {
+				ThemeConfig::CONFIG_KEY_VARIANT => 'dark',
+				// Préférence d'une version antérieure, restée en base : jamais lue.
+				'cadre' => 'papier',
+				default => $fallback,
+			},
+		);
 		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$loginStyle = $this->createStub(LoginStyle::class);
-		$loginStyle->method('isEnabled')->willReturn(true);
-		$appMenu = $this->createStub(AppMenuEntry::class);
-		$appMenu->method('isShown')->willReturn($menuShown);
+		$login = $this->createStub(LoginStyle::class);
+		$login->method('isEnabled')->willReturn($loginStyle);
 
-		$params = (new Personal($session, $userConfig, $groups, $loginStyle, $appMenu))->getForm()->getParams();
+		$params = (new Personal($session, $userConfig, $groups, $login))->getForm()->getParams();
 
-		self::assertSame($isAdmin, $params['isAdmin']);
-		self::assertSame($menuShown, $params['appMenuShown']);
-		self::assertTrue($params['loginStyleEnabled']);
+		// Rien d'autre : ni cadre, ni entrée du menu des applications.
+		self::assertSame([
+			'variant' => 'dark',
+			'lastVariant' => ThemeConfig::DEFAULT_LAST_VARIANT,
+			'isAdmin' => $isAdmin,
+			'loginStyleEnabled' => $loginStyle,
+		], $params);
+	}
+
+	public function testWithoutAccountTheThemeShowsAsOff(): void {
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$params = (new Personal($session, $this->createStub(IUserConfig::class), $this->createStub(IGroupManager::class), $this->createStub(LoginStyle::class)))->getForm()->getParams();
+
+		self::assertSame(ThemeConfig::VARIANT_OFF, $params['variant']);
+		self::assertFalse($params['isAdmin']);
 	}
 }

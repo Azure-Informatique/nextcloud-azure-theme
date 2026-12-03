@@ -27,23 +27,29 @@
 					border-top: 1px solid $theme-divider;
 				}
 				p{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
-					font-weight: $font-medium;
+					font-weight: $font-normal;
 					margin-bottom: 16px;
 					margin-top: 0;
-					@include secondary-checkbox;
 					&:has(input.checkbox){
 						margin-block: 16px;
+					}
+					// Libellé d'une case du cœur (dessin : scss/composants/_case.scss) : ink, précision atténuée.
+					input.checkbox + label{
+						color: $colour-forground;
+						em{
+							color: $colour-forground-1;
+						}
 					}
 				}
 				details{
 					summary{
 						list-style: none;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground;
 						cursor: pointer;
 						&::-webkit-details-marker{
@@ -52,8 +58,8 @@
 						&::before{
 							content: '';
 							display: inline-block;
-							margin-inline-end: 6px;
-							transition: transform 200ms ease;
+							margin-inline-end: 8px;
+							transition: transition-douce();
 							@include dash.chevron-down;
 						}
 					}
@@ -77,11 +83,11 @@
 					border: 1px solid $colour-brand;
 					background-color: $colour-brand;
 					border-radius: $rounded-full !important;
-					padding: 6px 12px;
-					font-size: $text-heading-5;
+					padding: 4px 12px;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-white;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 					transition: transition-douce();
 					box-shadow: none;
 					&:hover{

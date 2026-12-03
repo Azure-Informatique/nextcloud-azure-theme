@@ -7,8 +7,8 @@
  * (lib/Service/PageAssets.php). Rien ici ne doit pouvoir s'afficher ailleurs : ce qu'une app montre
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
-@use 'ui/sidebar' as side;
+@use 'maps/maps' as maps;
 
 :root {
-	@include side.sidebar-maps;
+	@include maps.maps;
 }

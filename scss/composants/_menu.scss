@@ -1,0 +1,246 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Menus et popovers (NcActions, NcPopover : .v-popper__popper, .action-item, li.action…) de toutes les apps :
+ * composant unique, posé sur les classes publiques. Inclus dans la feuille finale (azure-cadre.css, chargée après
+ * la feuille de l'app) : il l'emporte, à poids égal, sur les règles des apps. Modèle : menu déroulant du panel du
+ * site (paper, filet line, rayon 12 px, ombre float, entrées de 36 px à la souris et 40 px au doigt).
+ */
+@use 'sass:string';
+@use '../variables' as *;
+@use '../themes' as *;
+
+
+@mixin menu {
+	// ── Popovers et menus d'actions : paper, filet, rayon 12 px, ombre float ──
+	.v-popper__popper:not(.v-popper--theme-tooltip) .v-popper__inner {
+		background-color: $colour-background;
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-8;
+		box-shadow: $box-shadow-3;
+		color: $colour-forground;
+		// Menus d'actions (NcActions) de toutes les apps. Modèle : menu déroulant du panel
+		// (Dossiers.tsx) : entrées ≥ 40 px, 0,875 rem, icône dans une case de 28 px, survol canvas.
+		// Toutes les familles d'icônes (classe icon-*, .icon-vue, .material-design-icon) ont la même
+		// case : les libellés restent alignés d'une entrée à l'autre.
+		li.action {
+			> .action-button,
+			> .action-link,
+			> .action-router,
+			> .action-input,
+			> .action-text {
+				// 36 px à la souris (un menu de 13 entrées tient dans 900 px de haut) ; au doigt, 40 px, et la zone
+				// cliquable de Nextcloud quand elle est plus grande (44 px au téléphone : revue v2, T3).
+				min-height: 36px;
+				padding-inline: 8px 16px;
+				gap: 8px;
+				// Icône et libellé centrés sur la même ligne médiane (Nextcloud les cale en haut :
+				// sur une entrée de 40 px, l'icône restait 3,5 px au-dessus du texte).
+				align-items: center;
+				border-radius: $rounded-8;
+				color: $colour-forground;
+				@media (pointer: coarse) {
+					min-height: max(40px, var(--default-clickable-area));
+				}
+			}
+			.action-checkbox,
+			.action-radio {
+				min-height: max(40px, var(--default-clickable-area));
+				border-radius: $rounded-8;
+			}
+			&:hover,
+			&:focus-within {
+				background-color: transparent;
+			}
+			> .action-button:hover:not(:disabled),
+			> .action-button:focus-visible,
+			> .action-link:hover,
+			> .action-link:focus-visible,
+			> .action-router:hover,
+			> .action-router:focus-visible,
+			.action-checkbox:hover,
+			.action-radio:hover {
+				background-color: $main-page-bg-dashboard;
+				// :is() (même poids : une classe) : une seule liste au lieu du produit des huit états par les trois icônes.
+				:is(.action-button__icon, .icon-vue, .material-design-icon) {
+					color: $colour-forground;
+				}
+			}
+			// Entrée qui a le focus du menu (.active, posée par NcActions sur la première entrée dès l'ouverture,
+			// puis au clavier) : fond canvas, comme au survol ; la teinte de sélection (azure/10) est réservée à
+			// l'entrée enfoncée (--active) : la première entrée ne se lit plus comme sélectionnée (C1-22).
+			&.active > .action-button {
+				background-color: $main-page-bg-dashboard;
+			}
+			.action-button--active {
+				background-color: $colour-primary-50;
+			}
+			.action-button__icon,
+			.action-link__icon,
+			.action-router__icon,
+			.action-text__icon,
+			> .action-button > .icon-vue,
+			> .action-button > .material-design-icon,
+			> .action-link > .icon-vue,
+			> .action-link > .material-design-icon,
+			> .action-router > .icon-vue,
+			> .action-router > .material-design-icon {
+				flex: 0 0 28px;
+				width: 28px;
+				min-width: 28px;
+				height: 28px;
+				min-height: 28px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// Nextcloud cale l'icône en haut (align-self: flex-start) : réduite à 28 px, elle
+				// restait 4,5 px (8,5 au doigt) au-dessus du libellé, et sous le texte d'une entrée
+				// sur deux lignes. Centrée sur la ligne médiane de l'entrée.
+				align-self: center !important;
+				margin-block: 0 !important;
+				color: $colour-forground-1;
+			}
+			// Icône de fin d'entrée (chevron d'un sous-menu, coche d'une entrée enfoncée) : Nextcloud la tire vers le bord
+			// d'une demi-zone cliquable moins 8 px (-9 px à la souris, -14 px au doigt), prévu pour son propre retrait ;
+			// avec le retrait de fin de 16 px des entrées, le chevron de « Définir un rappel » tombait à 11 px du bord
+			// du menu au téléphone. Sa case est posée à 8 px du bord de l'entrée, comme l'icône de début : symétrique,
+			// identique à la souris et au doigt, pour toutes les entrées (bouton, lien, routeur, texte, case, radio).
+			.action-button__menu-icon,
+			.action-button__pressed-icon,
+			.action-link__menu-icon,
+			.action-router__menu-icon,
+			.action-text__menu-icon,
+			.action-checkbox__menu-icon,
+			.action-radio__menu-icon {
+				margin-inline: auto -8px;
+			}
+			.action-button__text,
+			.action-link__text,
+			.action-router__text,
+			.action-text__text,
+			.action-button__longtext,
+			.action-link__longtext {
+				padding: 0;
+				font-size: $az-t-meta;
+				line-height: 1.25rem;
+				font-weight: $font-normal;
+				color: $colour-forground;
+			}
+			.action-button__description,
+			.action-link__description {
+				font-size: $text-12;
+				color: $colour-forground-1;
+			}
+			// Action destructrice (supprimer) : rouge de la charte.
+			&.files-list__row-action--destructive > .action-button,
+			> .action-button--error {
+				:is(.action-button__icon, .icon-vue, .material-design-icon, .action-button__text) {
+					color: $colour-red-600;
+				}
+			}
+		}
+		// Titre de groupe : casse normale, 0,8125 rem, 600, muted (charte).
+		li:is(.action-caption, .app-navigation-caption) {
+			min-height: 0;
+			height: auto;
+			margin: 0;
+			padding: 8px 12px 4px;
+			font-size: $az-t-meta;
+			line-height: 1.25rem;
+			font-weight: $font-semibold;
+			color: $colour-forground-1;
+			opacity: 1;
+			text-transform: none;
+			letter-spacing: normal;
+			:is(.action-caption__name, .app-navigation-caption__name) {
+				margin: 0;
+				padding: 0;
+				font: inherit;
+				color: inherit;
+			}
+		}
+		li.action-separator {
+			margin-block: 4px;
+			border-color: $theme-divider;
+		}
+	}
+	.v-popper__popper .v-popper__wrapper {
+		box-shadow: none;
+		border-radius: $rounded-8;
+	}
+	.v-popper__arrow-container {
+		display: none;
+	}
+	// Menu plus haut que la place disponible : il défile au lieu de sortir de l'écran (la dernière
+	// entrée, souvent « Supprimer », restait inaccessible au bas d'une fenêtre basse).
+	// Indice de défilement : une ombre (encre à 30 %, comme les tableaux défilants) apparaît en haut ou en bas tant qu'il reste des
+	// entrées de ce côté (au téléphone, la coupe tombait pile entre deux entrées et « Supprimer le
+	// fichier » restait invisible) ; les deux caches « local » le masquent aux extrémités.
+	// Une seule définition de l'indice (variable), lue par la liste et par l'enveloppe ci-dessous ; la dernière couche
+	// porte le fond paper du menu.
+	.v-popper__popper {
+		--az-indice-menu:
+			linear-gradient(#{$colour-background} 40%, transparent) center top / 100% 28px no-repeat local,
+			linear-gradient(transparent, #{$colour-background} 60%) center bottom / 100% 28px no-repeat local,
+			radial-gradient(farthest-side at 50% 0, color-mix(in srgb, #{$colour-forground} 30%, transparent), transparent) center top / 100% 16px no-repeat scroll,
+			radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, #{$colour-forground} 30%, transparent), transparent) center bottom / 100% 16px no-repeat scroll #{$colour-background};
+	}
+	.v-popper__popper:not(.v-popper--theme-tooltip) .v-popper__inner ul[role="menu"] {
+		max-height: calc(100dvh - var(--header-height) - 32px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: var(--az-indice-menu);
+	}
+	// Menus de NcActions : Nextcloud borne déjà l'enveloppe (.v-popper__inner) à la place disponible
+	// (hauteur en ligne) et la fait défiler. La liste ne défile donc pas en plus : imbriquées, ses
+	// dernières entrées restaient hors de vue au doigt (son défilement s'arrêtait à elle) et son
+	// indice tombait sous le bord visible. Défilement et indice passent sur l'enveloppe.
+	// (.v-popper__wrapper : Nextcloud redéfinit le fond de l'enveloppe au même poids, après nous.)
+	.v-popper__popper.action-item__popper .v-popper__wrapper .v-popper__inner {
+		overscroll-behavior: contain;
+		background: var(--az-indice-menu);
+		ul[role="menu"] {
+			max-height: none;
+			overflow-y: visible;
+			background: none;
+		}
+	}
+
+	// ── Suggestions d'une zone de saisie riche (NcRichContenteditable : « @ » mention, « : » émoji, « / » lien) ──
+	// Commentaires de Fichiers, Talk, Deck, Text… : un menu comme les autres (paper, filet, rayon, ombre float),
+	// entrée en surbrillance au fond canvas comme une entrée de menu survolée. Nextcloud n'y pose qu'une ombre de
+	// 5 px sans filet : en clair, la liste se confondait avec le panneau qu'elle recouvre (aide de la saisie lue au
+	// travers). Classes de module de @nextcloud/vue 8 et 9 (css-module()). Une seule définition (la feuille de Talk
+	// en avait une copie, retirée).
+	// Le fond de l'entrée en surbrillance et son rayon passent par les variables que Nextcloud y lit.
+	#{css-module('tribute-container')} {
+		--color-background-hover: #{$main-page-bg-dashboard};
+		--border-radius-small: #{$rounded-8};
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-8;
+		box-shadow: $box-shadow-3;
+	}
+	// Nom (rôle « nom en liste », à l'encre : Nextcloud le laisse hériter du muted de l'entrée, comme la précision)
+	// et précision (statut, adresse) de chaque suggestion. Portée : le composant NcAutoCompleteResult (bloc et élément
+	// BEM, identiques en @nextcloud/vue 8 et 9, employé seulement dans ces listes), deux classes : au-dessus de sa règle
+	// de module (0,2,0) quel que soit l'ordre de chargement, sans sélecteur [class*=].
+	.autocomplete-result {
+		.autocomplete-result__title {
+			font-size: $az-t-corps;
+			font-weight: $az-g-liste;
+			color: $colour-forground;
+		}
+		.autocomplete-result__subline {
+			font-size: $az-t-meta;
+		}
+	}
+
+	// ── Menu de réglages du lecteur de la visionneuse (Plyr : vitesse, qualité, sous-titres) ──
+	// Plyr dessine son menu en blanc à 90 % de rayon 4 px, ombre grise : réglé par ses variables publiques, comme un
+	// menu du thème (le fond et le texte sont déjà ceux de Nextcloud, posés par la visionneuse).
+	.plyr {
+		--plyr-menu-radius: #{$rounded-8};
+		--plyr-menu-shadow: #{$box-shadow-3};
+	}
+}

@@ -7,14 +7,15 @@ import { recommended } from '@nextcloud/eslint-config'
 
 export default [
 	{
-		// js/page/ is the webpack bundle and js/azure-has.js is written by scripts/lower-has.js from
-		// src/azure-has.js (checked there); the other files in js/ are hand-written and are checked.
-		ignores: ['js/page/**', 'js/azure-has.js', 'css/**', 'l10n/**', 'vendor/**', 'build/**', 'node_modules/**'],
+		// js/azure-has.js is written by scripts/lower-has.js from src/azure-has.js (checked there); js/page/
+		// is the old webpack bundle of the removed overview page, left by earlier builds. The other files
+		// in js/ are hand-written and are checked.
+		ignores: ['js/azure-has.js', 'js/page/**', 'css/**', 'l10n/**', 'vendor/**', 'build/**', 'node_modules/**'],
 	},
 	...recommended,
 	{
-		// The Nextcloud preset ignores all of js/ (usually build output); here only js/page/ is built.
-		ignores: ['!js/', 'js/page/', 'js/azure-has.js'],
+		// The Nextcloud preset ignores all of js/ (usually build output); here only js/azure-has.js is built.
+		ignores: ['!js/', 'js/azure-has.js', 'js/page/'],
 	},
 	{
 		rules: {
@@ -24,17 +25,6 @@ export default [
 			'jsdoc/check-param-names': 'off',
 			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-property-description': 'off',
-			'vue/multi-word-component-names': 'off',
-		},
-	},
-	{
-		// Defined at build time by webpack's DefinePlugin.
-		files: ['src/**'],
-		languageOptions: {
-			globals: {
-				appName: 'readonly',
-				appVersion: 'readonly',
-			},
 		},
 	},
 	{
@@ -49,7 +39,7 @@ export default [
 		},
 	},
 	{
-		files: ['scripts/**/*.js', 'webpack.config.js'],
+		files: ['scripts/**/*.js'],
 		languageOptions: {
 			sourceType: 'commonjs',
 			globals: {

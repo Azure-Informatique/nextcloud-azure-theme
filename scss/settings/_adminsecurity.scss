@@ -6,6 +6,9 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
 
 @mixin adminsecurity{
     &#{reglage(security, admin)}{
@@ -16,18 +19,7 @@
         }
         .settings-section{
             h2{
-                gap: 6px;
-                .settings-section__info{
-                    width: 16px;
-                    height: 16px;
-                    display: block;
-                    margin: 0;
-                    svg{
-                        width: 16px;
-                        height: 16px;
-                        fill: $colour-forground;
-                    }
-                }
+                gap: 8px;
             }
             .whitelist-list{
                 &:empty{
@@ -54,15 +46,15 @@
                     flex-direction: column;
                     margin-top: 8px;
                     label{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground-1;
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                     }
                 }
             }
             .top-margin{
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
                 color: $colour-forground-1;
                 font-weight: $font-normal;
@@ -86,31 +78,43 @@
             }
             #{css-module("policyWrapper")}{
                 width: 100%;
-                gap: 0;
+                // 24 px entre TOUTES les cartes (deux ensembles de politiques côte à côte se touchaient : gap 0 et 50 %
+                // chacune, seule la carte « Ajouter » portait sa marge ; signalé en production le 03-12).
+                gap: 24px;
+                // Les politiques de connexion (champs à plat) et les cartes des politiques de mots de passe se
+                // touchaient presque (16 px, la marge du formulaire seule) : 32 px, l'écart d'un titre de sous-section
+                // à son contenu (h3 : 16 px de marge + 16 px de filet) ; 24 px entre les cartes, comme entre les cartes
+                // de la page.
+                margin-top: 16px;
                 @media (max-width: $bp-1199) {
                     flex-direction: column;
-                    gap: 16px;
+                    gap: 24px;
                 }
-                flex-wrap: unset;
+                // Trois cartes possibles (compte, partage, « Ajouter ») : deux par rangée, la suivante dessous.
+                flex-wrap: wrap;
                 form{
                     padding: 16px;
                     border: 1px solid $theme-divider;
                     border-radius: $rounded-6;
                     min-width: unset;
-                    width: 50%;
+                    width: calc(50% - 12px);
                     max-width: 100%;
                     @media (max-width: $bp-1199) {
                         width: 100%;
                     }
+                    // En-tête à hauteur fixe (celle du bouton de suppression) : une carte avec ce bouton et une sans
+                    // décalaient tout leur contenu de 16 px l'une par rapport à l'autre.
                     #{css-module("headingWrapper")}{
-                        margin-bottom: 16px;
+                        align-items: center;
+                        min-height: var(--default-clickable-area);
+                        margin-bottom: 20px;
                         h3{
                             padding-top: 0;
                             margin: 0;
                             border-top: 0;
                         }
                         .button-vue--tertiary{
-                            @include error-button;
+                            @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-danger;
                         }
                     }
                     .input-field{
@@ -119,12 +123,6 @@
                         margin-bottom: 16px;
                     }
                     .checkbox-radio-switch{
-                        .checkbox-radio-switch__content{
-                            align-items: start;
-                            .checkbox-content__icon{
-                                margin-top: 2px;
-                            }
-                        }
                         + .checkbox-radio-switch{
                             margin-top: 12px;
                         }
@@ -132,7 +130,7 @@
                     #{css-module("hint")}{
                         margin-top: 12px;
                         margin-inline-start: 0;
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground-1;
                         font-weight: $font-normal;
@@ -143,8 +141,8 @@
                     border: 1px solid $theme-divider;
                     border-radius: $rounded-6;
                     min-width: unset;
-                    width: 50%;
-                    margin-inline-start: 16px;
+                    width: calc(50% - 12px);
+                    margin-inline-start: 0;
                     max-width: 100%;
                     @media (max-width: $bp-1199) {
                         width: 100%;
@@ -157,7 +155,7 @@
             #{css-module("container")}{
                 .action-item--secondary{
                     button{
-                        @include outline-button;
+                        @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
                     }
                 }
             }
@@ -173,14 +171,14 @@
             }
         }
         .notecard{
-            @include notecard;
             &.notecard--warning,
             &.notecard--success{
                 margin-bottom: 0 !important;
             }
         }
         .input-field{
-            @include input;
+            @extend %az-champ-saisie;
+            @extend %az-champ-colle;
             input{
                 &::placeholder{
                     opacity: 0
@@ -193,8 +191,12 @@
                 width: 100% !important;
             }
             .button-vue--secondary{
-                @include primary-button;
+                @extend %az-aspect-primaire;
                 margin-top: 12px;
+            }
+            // Masque de sous-réseau : 168 px au lieu de 150, son libellé posé sur le contour y tient (A-18).
+            .whitelist__mask{
+                min-width: 168px;
             }
             .whitelist-form__ip-mask{
                 @media (max-width: $bp-576) {
@@ -216,7 +218,7 @@
             }
         }
         .textarea{
-            @include textarea-field;
+            @extend %az-zone-quatre-lignes;
             margin-top: 0;
             textarea{
                 @include noscrollbar;
@@ -226,11 +228,15 @@
             }
         }
         .checkbox-radio-switch{
-            @include checkbox-radio-switch;
+            --az-case-dense: 1;
         }
         .v-select{
-            @include select-field;
-            @include select-box;
+            @extend %az-liste-libelle;
+            @extend %az-liste-boite;
+            @extend %az-liste-valeur;
+            @extend %az-liste-sans-marge;
+            @extend %az-liste-boite;
+            @extend %az-liste-valeur;
             .vs__selected{
                 border: 0 !important;
                 background-color: transparent !important;
@@ -238,11 +244,8 @@
             // Choix multiple vide (groupes du chiffrement de bout en bout) : Nextcloud place le libellé
             // dans le champ, en guise d'indication ; il s'aligne sur le texte saisi au lieu du bord.
             &.vs--multiple > .select__label{
-                margin-inline-start: 15px;
+                margin-inline-start: 16px;
             }
-        }
-        .button-vue--vue-primary{
-            @include primary-button;
         }
         #oauth2{
             .settings-section{
@@ -266,7 +269,7 @@
                     }
                 }
                 .button-vue--secondary{
-                    @include primary-button;
+                    @extend %az-aspect-primaire;
                 }
             }
         }

@@ -1,0 +1,45 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * État DÉSACTIVÉ commun (charte, § Composants ; étude 2.0.0, § 4.6) : boutons, cases, boutons radio,
+ * interrupteurs, champs, zones de texte, listes déroulantes et choix segmentés le prennent tous, chacun dans son
+ * composant (scss/composants/_bouton.scss, _case.scss, _champ.scss, _selection.scss, _segment.scss), avec les
+ * jetons ci-dessous et eux seuls.
+ *
+ * Nextcloud éteint un élément désactivé par l'OPACITÉ (0,4 à 0,5, plus une désaturation) : un bouton principal restait
+ * bleu (blanc sur bleu pâle, 2,05:1) et une case cochée restait bleue. Ici, l'opacité reste à 1 et l'état se lit par
+ * des COULEURS « éteintes », comme chez Primer ou Apple : lisible, mais jamais pris pour un contrôle utilisable (les
+ * critères 1.4.3 et 1.4.11 du WCAG exemptent les contrôles inactifs ; le but n'est pas le contraste maximal) :
+ *   - surface : canvas (--color-background-hover), sans contour fort ;
+ *   - texte et icône : jeton --az-desactive (muted fondu dans le fond, une valeur par thème et par champ de couleur) —
+ *     3,1 à 3,5:1 en clair, 3,4 à 3,6:1 en sombre, 3,2 à 4,1:1 dans le champ profond (un texte actif : 7 à 19:1) ;
+ *   - contour d'un champ, d'une case, d'un pavé : contour des champs fondu à 45 % (1,7:1 en clair, 1,9:1 en sombre,
+ *     1,8:1 dans le champ profond ; actif : 3,6 / 4,8 / 3,5:1) ; d'un bouton en boîte : le filet de la page
+ *     (--color-border), jamais plus marqué que celui d'un bouton secondaire actif ;
+ *   - marque d'un élément coché ou choisi : remplissage gris (la couleur du texte éteint), coche, point ou bouton de
+ *     l'interrupteur à la couleur du fond — ni bleu de marque, ni encre ;
+ *   - curseur « interdit » ; ni survol, ni appui, ni focus (un élément désactivé ne le reçoit pas).
+ * Tout est dérivé des variables de Nextcloud et des jetons du thème : dans un champ de couleur (cadre Profond : en-tête, navigation), où
+ * elles sont redéfinies, l'état éteint suit le champ.
+ */
+
+$az-desactive-fond: var(--color-background-hover);
+$az-desactive-texte: var(--az-desactive);
+$az-desactive-contour: color-mix(in srgb, var(--color-border-maxcontrast) 45%, var(--color-main-background));
+$az-desactive-contour-bouton: var(--color-border);
+$az-desactive-plein: $az-desactive-texte;
+$az-desactive-sur-plein: var(--color-main-background);
+
+// Opacité et désaturation de Nextcloud neutralisées, curseur « interdit » sur l'élément et son contenu (Nextcloud
+// remet « default » sur chaque enfant). $force : curseur en !important (NcCheckboxRadioSwitch pose le sien en
+// !important). Un mixin et non un gabarit : les cases sont aussi incluses dans un bloc @media (connexion).
+@mixin eteint($force: false) {
+	$i: if($force, ' !important', '');
+	opacity: 1;
+	filter: none;
+	cursor: not-allowed#{$i};
+	*:not(a) {
+		cursor: not-allowed#{$i};
+	}
+}

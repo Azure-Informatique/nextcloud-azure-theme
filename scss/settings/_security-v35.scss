@@ -6,6 +6,8 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin security {
     &#{reglage(security)}{
@@ -26,21 +28,10 @@
                 border-bottom: 1px solid $theme-divider;
             }
         }
-        #two-factor-auth{
-            li{
-                > div{
-                    margin-inline-start: 0;
-                }
-            }
-        }
-        #twofactor-backupcodes-settings{
-            .button-vue--primary{
-                @include primary-button;
-            }
-        }
         #generate-app-token-section{
             .input-field{
-                @include input;
+                @extend %az-champ-saisie;
+                @extend %az-champ-colle;
                 input{
                     color: $colour-forground !important;
                     &::placeholder{
@@ -49,7 +40,7 @@
                 }
             }
             > button{
-                @include primary-button;
+                @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-primaire;
                 justify-content: center;
             }
         }

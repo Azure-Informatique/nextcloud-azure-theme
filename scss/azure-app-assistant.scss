@@ -8,7 +8,13 @@
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
 @use 'assistant/assistant' as assistant;
+@use 'composants/etat-vide' as vide;
 
 :root {
 	@include assistant.assistant-main;
+
+	// Accueil de l'Assistant : état vide d'une page (scss/composants/_etat-vide.scss).
+	.session-area__chat-area > .empty-content {
+		@include vide.etat-vide-page;
+	}
 }

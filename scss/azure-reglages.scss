@@ -1,0 +1,14 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Structure commune des pages de réglages (/settings/…), de la gestion des comptes et du magasin d'apps : colonne,
+ * cartes, titres, tableaux. Compilé en css/azure-reglages.css et chargé sur ces seules pages APRÈS css/azure-cadre.css
+ * (lib/Listener/BeforeTemplateRenderedListener.php) : la place qu'avaient ces règles dans azure-cadre.css, chargée
+ * sur toutes les pages.
+ */
+@use 'settings/reglages' as reglages;
+
+:root {
+	@include reglages.reglages;
+}

@@ -1,0 +1,1689 @@
+{
+	"_note": "Contrat de sélecteurs du thème (tests/browser/contrat.mjs). « variables » : variables de Nextcloud dont le thème dépend ; « ecrans » : pour chaque écran du parcours de référence (ecrans.mjs), les classes, identifiants et modules CSS cités par le thème qui doivent y exister, sur 34 et 35 (« tous ») ou sur une seule version. Généré depuis le DOM des deux versions, puis vérifié deux fois. « donnees » : sélecteurs présents seulement selon les données du compte ou la configuration (signalés sans échec). « conditions » : sélecteur → condition sur les données du compte lue hors de la page (contrat.mjs, CONDITIONS) ; exigé si elle est vraie, sans objet sinon.",
+	"variables": [
+		"--default-clickable-area",
+		"--clickable-area-small",
+		"--clickable-area-large",
+		"--default-grid-baseline",
+		"--default-font-size",
+		"--font-size-small",
+		"--default-line-height",
+		"--border-radius-small",
+		"--border-radius-element",
+		"--border-radius-container",
+		"--border-radius-container-large",
+		"--border-radius-pill",
+		"--header-height",
+		"--animation-quick",
+		"--animation-slow",
+		"--color-background-plain",
+		"--color-primary-element",
+		"--color-main-background",
+		"--font-face"
+	],
+	"ecrans": {
+		"dashboard": {
+			"34": [
+				".unified-search-input__button"
+			],
+			"35": [
+				".app-menu__trigger",
+				".unified-search-input__field",
+				".unified-search-input__resting",
+				".unified-search-input__shortcut"
+			],
+			"tous": [
+				"#app-dashboard",
+				"#body-user",
+				"#content",
+				"#header",
+				"#nextcloud",
+				"#profile",
+				"#recommendations",
+				"#skip-actions",
+				".account-menu-entry__icon",
+				".account-menu__list",
+				".action-item",
+				".action-item__menutoggle",
+				".app-dashboard",
+				".app-menu__current-app",
+				".app-menu__current-app-icon",
+				".app-menu__waffle",
+				".avatardiv",
+				".avatardiv__user-status",
+				".button",
+				".button-vue",
+				".button-vue--icon-and-text",
+				".button-vue--icon-only",
+				".button-vue--tertiary",
+				".button-vue--tertiary-no-background",
+				".button-vue--vue-secondary",
+				".button-vue--vue-tertiary",
+				".button-vue--vue-tertiary-no-background",
+				".button-vue__icon",
+				".button-vue__text",
+				".button-vue__wrapper",
+				".check-icon",
+				".contactsmenu__menu",
+				".contactsmenu__menu__input-wrapper",
+				".contactsmenu__menu__search",
+				".contactsmenu__menu__search-container",
+				".dashboard-widget",
+				".description",
+				".details",
+				".empty-content",
+				".empty-content__description",
+				".empty-content__icon",
+				".empty-content__name",
+				".extension",
+				".file-name",
+				".footer",
+				".half-screen",
+				".header-end",
+				".header-menu",
+				".header-menu__carret",
+				".header-menu__content",
+				".header-menu__trigger",
+				".header-menu__wrapper",
+				".hidden-visually",
+				".icon-vue",
+				".input-field",
+				".input-field__icon",
+				".input-field__icon--leading",
+				".input-field__input",
+				".input-field__label",
+				".input-field__main-wrapper",
+				".item-list__entry",
+				".item__details",
+				".list-item",
+				".list-item--compact",
+				".list-item-content",
+				".list-item-content__details",
+				".list-item-content__extra-actions",
+				".list-item-content__main",
+				".list-item-content__name",
+				".list-item-content__subname",
+				".list-item__anchor",
+				".list-item__wrapper",
+				".magnify-icon",
+				".material-design-icon",
+				".material-design-icon__svg",
+				".message",
+				".name",
+				".notification-container",
+				".panel",
+				".panel--content",
+				".panel--header",
+				".panels",
+				".primary",
+				".recommendation",
+				".thumbnail",
+				".unified-search-input",
+				".unified-search-input__label",
+				".unified-search-menu",
+				".user-status-icon",
+				".v-popper",
+				"[class*=\"_userStatusMenuItem_\"]"
+			]
+		},
+		"files": {
+			"34": [
+				".is-active"
+			],
+			"tous": [
+				"#app-content-vue",
+				"#content-vue",
+				".ProseMirror",
+				".action-item--single",
+				".action-items",
+				".active",
+				".app-content",
+				".app-files",
+				".app-navigation",
+				".app-navigation-entry",
+				".app-navigation-entry--collapsible",
+				".app-navigation-entry-icon",
+				".app-navigation-entry-link",
+				".app-navigation-entry-wrapper",
+				".app-navigation-entry__children",
+				".app-navigation-entry__name",
+				".app-navigation-entry__settings",
+				".app-navigation-list",
+				".app-navigation-search",
+				".app-navigation-search__actions",
+				".app-navigation-toggle",
+				".app-navigation-toggle-wrapper",
+				".app-navigation__body",
+				".app-navigation__content",
+				".app-navigation__search",
+				".app-sidebar",
+				".app-sidebar-header",
+				".app-sidebar-tabs",
+				".app-sidebar-tabs__content",
+				".app-sidebar__close",
+				".avatar-list",
+				".breadcrumb",
+				".breadcrumb__crumbs",
+				".button-vue--start",
+				".button-vue--vue-primary",
+				".checkbox-blank-outline-icon",
+				".checkbox-content",
+				".checkbox-content__icon",
+				".checkbox-radio-switch",
+				".checkbox-radio-switch-checkbox",
+				".checkbox-radio-switch__content",
+				".checkbox-radio-switch__icon",
+				".checkbox-radio-switch__input",
+				".close-icon",
+				".content",
+				".entry-action",
+				".entry-action__button",
+				".files-list",
+				".files-list__breadcrumbs",
+				".files-list__column-sort-button",
+				".files-list__column-sort-button--active",
+				".files-list__column-sort-button-text",
+				".files-list__drag-drop-notice",
+				".files-list__drag-drop-notice-wrapper",
+				".files-list__filters",
+				".files-list__header",
+				".files-list__header-grid-button",
+				".files-list__header-upload-button",
+				".files-list__header-workspace",
+				".files-list__row",
+				".files-list__row-action-sharing-status",
+				".files-list__row-action-system-tags",
+				".files-list__row-actions",
+				".files-list__row-checkbox",
+				".files-list__row-icon",
+				".files-list__row-icon-preview",
+				".files-list__row-icon-preview--loaded",
+				".files-list__row-icon-preview-container",
+				".files-list__row-mtime",
+				".files-list__row-name-ext",
+				".files-list__row-name-text",
+				".files-list__row-size",
+				".files-list__table",
+				".files-list__tbody",
+				".files-list__tfoot",
+				".files-list__thead",
+				".files-navigation",
+				".folder-icon",
+				".heading-anchor",
+				".input-field--label-outside",
+				".input-field--trailing-icon",
+				".input-field__trailing-button",
+				".link-icon",
+				".loading-icon",
+				".nc-datetime",
+				".notifications-button",
+				".plus-icon",
+				".progress-bar",
+				".recommendation-item",
+				".text-editor__content",
+				".text-editor__session-list",
+				".text-menubar",
+				".text-menubar__entries",
+				".text-menubar__slot",
+				".upload-picker",
+				".vue-crumb",
+				".vue-crumb__separator",
+				"[class*=\"_fileListFilters_\"]"
+			]
+		},
+		"files-favoris": {
+			"tous": [
+				".checkbox-content__icon--checked",
+				".checkbox-marked-icon",
+				".checkbox-radio-switch--checked",
+				".files-list__empty"
+			]
+		},
+		"files-corbeille": {
+			"tous": [
+				".files-list__row-column-custom"
+			]
+		},
+		"files-tags": {
+			"tous": [
+				".tag-icon"
+			]
+		},
+		"photos": {
+			"35": [
+				".date-scrubber",
+				".date-scrubber__thumb__date",
+				".date-scrubber__thumb__pill",
+				".date-scrubber__tick",
+				".date-scrubber__track",
+				".date-scrubber__year-label",
+				".date-scrubber__year-label--active",
+				".photo-actions"
+			],
+			"tous": [
+				".app-navigation__list",
+				".app-photos",
+				".button-vue--wide",
+				".file-container",
+				".file__images",
+				".files-list-viewer",
+				".photos-filters-display",
+				".photos-filters-input",
+				".photos-navigation",
+				".photos-navigation__content",
+				".photos-navigation__content__left",
+				".photos-navigation__content__right",
+				".photos-navigation__title",
+				".photos-navigation__title__main",
+				".photos-navigation__title__sub",
+				".section-header",
+				".select",
+				".timeline__header__left",
+				".v-select",
+				".vs--multiple",
+				".vs-rows-container",
+				".vs__actions",
+				".vs__clear",
+				".vs__dropdown-toggle",
+				".vs__open-indicator",
+				".vs__open-indicator-button",
+				".vs__search",
+				".vs__selected-options",
+				"[class*=\"_content_\"]",
+				"[class*=\"_header_\"]"
+			]
+		},
+		"photos-albums": {
+			"tous": [
+				".albums-list",
+				".collections"
+			]
+		},
+		"activity": {
+			"35": [
+				".activity-app__content",
+				".activity-app__filter",
+				".activity-filter",
+				".activity-filter__actor",
+				".activity-filter__controls",
+				".activity-filter__range",
+				".activity-filter__search"
+			],
+			"tous": [
+				".activity-app",
+				".activity-app__container",
+				".activity-app__heading",
+				".activity-app__loading-indicator",
+				".activity-entry",
+				".activity-entry__content",
+				".activity-entry__content__subject",
+				".activity-entry__date",
+				".activity-entry__icon",
+				".activity-entry__preview",
+				".activity-entry__preview-image",
+				".activity-entry__preview-wrapper",
+				".activity-group__heading",
+				".app-activity",
+				".checkbox-content--has-text",
+				".checkbox-content-switch",
+				".checkbox-content__text",
+				".checkbox-content__wrapper",
+				".checkbox-radio-switch-switch",
+				".checkbox-radio-switch__text",
+				".rich-text--component",
+				".rich-text--wrapper",
+				".user-bubble__content",
+				".user-bubble__name",
+				".user-bubble__wrapper",
+				"[class*=\"_container_\"]",
+				"[class*=\"_iconToggleSwitch_\"]"
+			]
+		},
+		"calendar-mois": {
+			"tous": [
+				".app-calendar",
+				".app-navigation-caption",
+				".app-navigation-caption__actions",
+				".app-navigation-caption__name",
+				".app-navigation-entry__actions",
+				".app-navigation-entry__counter-wrapper",
+				".app-navigation-entry__utils",
+				".app-navigation-header",
+				".app-navigation-spacer",
+				".app-sidebar-header__desc",
+				".app-sidebar-header__info",
+				".app-sidebar-header__mainname",
+				".app-sidebar-header__mainname-container",
+				".app-sidebar__tab",
+				".app-sidebar__tab--active",
+				".appointment-config-list",
+				".button-vue--primary",
+				".button-vue--secondary",
+				".calendar-list-wrapper",
+				".calendar-wrapper",
+				".datepicker-button-section",
+				".datepicker-button-section__datepicker",
+				".datepicker-button-section__left",
+				".datepicker-button-section__right",
+				".dp__input",
+				".dp__input_icon",
+				".dp__input_wrap",
+				".fc",
+				".fc-col-header-cell",
+				".fc-col-header-cell-cushion",
+				".fc-day-other",
+				".fc-day-today",
+				".fc-dayGridMonth-view",
+				".fc-daygrid-day",
+				".fc-daygrid-day-frame",
+				".fc-daygrid-day-number",
+				".fc-daygrid-day-top",
+				".fc-daygrid-dot-event",
+				".fc-daygrid-event",
+				".fc-event-time",
+				".fc-event-title",
+				".fc-scrollgrid-sync-inner",
+				".navigation-calendar-settings",
+				".new-event-today-view-section",
+				".toggle-button",
+				".trash-can-outline-icon",
+				".unscheduled-tasks-list",
+				"[class*=\"_icon_\"]"
+			]
+		},
+		"calendar-semaine": {
+			"tous": [
+				".fc-timeGridWeek-view",
+				".fc-timegrid-axis-cushion",
+				".fc-timegrid-col",
+				".fc-timegrid-divider",
+				".fc-timegrid-now-indicator-arrow",
+				".fc-timegrid-now-indicator-line",
+				".fc-timegrid-slot-label-cushion"
+			]
+		},
+		"calendar-liste": {
+			"tous": [
+				".fc-list"
+			],
+			"donnees": [
+				".fc-list-empty"
+			]
+		},
+		"contacts": {
+			"35": [
+				".avatar-profile-popover__trigger"
+			],
+			"tous": [
+				".app-contacts",
+				".app-content-details",
+				".app-content-list",
+				".avatardiv__initials",
+				".avatardiv__initials-wrapper",
+				".contact-details",
+				".contact-details-wrapper",
+				".contact-details-wrapper-read-only",
+				".contact-header",
+				".contact-header__actions",
+				".contact-header__avatar",
+				".contact-header__infos",
+				".contact-header__infos-subtitle",
+				".contact-header__infos-title",
+				".contact-header__no-wrap",
+				".contact-header__quick-actions",
+				".contacts-list",
+				".contacts-list__header",
+				".contacts-list__item-icon",
+				".contacts-settings",
+				".counter-bubble__counter",
+				".envelope",
+				".envelope__subtitle",
+				".favorite-star",
+				".header",
+				".hidden",
+				".import-and-new-contact-buttons",
+				".list-item__anchor",
+				".list-item__wrapper--active",
+				".property",
+				".property--rev",
+				".property--title",
+				".property__actions",
+				".property__ext",
+				".property__label",
+				".property__row",
+				".property__value",
+				".quick-action",
+				".quick-actions",
+				".related-resources",
+				".search-contacts-field",
+				".splitpanes__splitter"
+			]
+		},
+		"talk": {
+			"34": [
+				".dashboard-section__bar",
+				".image-container",
+				".overlap-icon"
+			],
+			"35": [
+				".dashboard-section--background",
+				".list-item-details__details",
+				".tag-header"
+			],
+			"tous": [
+				".actions",
+				".app-spreed",
+				".avatar",
+				".conversation",
+				".conversation-icon",
+				".dashboard-section",
+				".dashboard-section--wide",
+				".dashboard-section__action",
+				".dashboard-section__content",
+				".dashboard-section__description",
+				".dashboard-section__subtitle",
+				".dashboard-section__title",
+				".dialogs",
+				".event-section",
+				".event-section--empty",
+				".icon",
+				".input-field--leading-icon",
+				".left-sidebar-button",
+				".left-sidebar-button--active",
+				".list-item-details__counter",
+				".list-item-details__extra",
+				".navigation-bottom",
+				".navigation-buttons-container",
+				".navigation-top",
+				".scroller",
+				".search-box",
+				".star-icon",
+				".talk-dashboard-wrapper",
+				".talk-dashboard__actions",
+				".talk-dashboard__chats",
+				".talk-dashboard__header",
+				".talk-dashboard__menu",
+				".talk-dashboard__unread-mentions",
+				".text",
+				".toast-close",
+				".toast-error",
+				".toastify",
+				".toastify-right"
+			]
+		},
+		"notes": {
+			"tous": [
+				"#tab-sharing",
+				".app-notes",
+				".app-sidebar-tabs__highlight",
+				".app-sidebar-tabs__nav",
+				".app-sidebar-tabs__tab",
+				".appstore-badge",
+				".badge",
+				".badge-playstore-fix",
+				".badge-wrapper",
+				".feature",
+				".help-mobile",
+				".icon-add",
+				".welcome-content",
+				"[class*=\"_formGroup_\"]",
+				"[class*=\"_sidebarTabsButton_\"]"
+			]
+		},
+		"tasks": {
+			"tous": [
+				".app-navigation-entry-edit",
+				".app-tasks",
+				".color-selector",
+				".color-selector__icon",
+				".color-selector__input",
+				".colorpicker",
+				".colorpicker__list",
+				".filter",
+				".header__input",
+				".headline",
+				".label-container",
+				".sort-direction",
+				".sortorder",
+				".task-list"
+			],
+			"donnees": [
+				".app-navigation-entry__icon-bullet"
+			],
+			"conditions": {
+				".header__input": "liste-de-taches-modifiable"
+			}
+		},
+		"forms": {
+			"tous": [
+				".app-forms",
+				".app-navigation-new",
+				".empty-content__action"
+			]
+		},
+		"bookmarks": {
+			"tous": [
+				".app-bookmarks",
+				".app-navigation-entry-button",
+				".controls",
+				".controls__right",
+				".inline-search",
+				".modal-container",
+				".modal-container__close",
+				".modal-container__content",
+				".modal-header",
+				".modal-header__name",
+				".modal-mask",
+				".modal-mask--opaque",
+				".modal-wrapper",
+				".next",
+				".prev"
+			],
+			"donnees": [
+				".bookmarkslist__emptyBookmarks"
+			]
+		},
+		"music": {
+			"tous": [
+				"#app",
+				"#app-navigation",
+				".action",
+				".app-music",
+				".disabled",
+				".emptycontent",
+				".icon-loading",
+				".icon-reload",
+				".label",
+				".music-navigation-item",
+				".title"
+			]
+		},
+		"libresign": {
+			"tous": [
+				".app-libresign",
+				".container"
+			]
+		},
+		"assistant": {
+			"tous": [
+				".action-item--secondary",
+				".app-assistant",
+				".categorySelected",
+				".chatty-inputs",
+				".form",
+				".rich-contenteditable__input",
+				".session-area__chat-area",
+				".task-type-select",
+				".unloaded-sessions"
+			]
+		},
+		"profil": {
+			"35": [
+				".profile__header__container__controls"
+			],
+			"tous": [
+				".app-profile",
+				".profile__blocks",
+				".profile__blocks-empty-info",
+				".profile__content",
+				".profile__header",
+				".profile__header__container",
+				".profile__header__container__displayname",
+				".profile__sidebar",
+				".profile__wrapper",
+				".user-actions",
+				".user-actions__other",
+				".user-actions__other__icon",
+				".user-actions__primary",
+				".user-actions__primary__icon"
+			]
+		},
+		"e-menu-apps": {
+			"34": [
+				".app-item__circle",
+				".app-item__icon"
+			],
+			"35": [
+				".app-action-icon",
+				".app-action-icon__img",
+				".app-icon",
+				".app-icon__img",
+				".app-menu-actions",
+				".app-menu__trigger--open"
+			],
+			"tous": [
+				".app-item",
+				".app-item--active",
+				".app-item--outlined",
+				".app-item__label",
+				".app-menu__grid",
+				".app-menu__popover",
+				".app-menu__popover-base",
+				".v-popper__arrow-container",
+				".v-popper__inner",
+				".v-popper__popper",
+				".v-popper__wrapper"
+			]
+		},
+		"e-menu-contacts": {
+			"tous": [
+				".contact",
+				".contact__action__icon",
+				".contact__body",
+				".contact__body__email-address",
+				".contact__body__full-name",
+				".contact__body__status-message",
+				".contactsmenu__menu__content",
+				".contactsmenu__menu__content__footer"
+			]
+		},
+		"e-recherche": {
+			"34": [
+				".unified-search-modal__search-external-resources"
+			],
+			"35": [
+				".button-vue--size-small",
+				".unified-search-input__clear",
+				".unified-search-modal__container"
+			],
+			"tous": [
+				".unified-search-modal-root",
+				".unified-search-modal__filters",
+				".unified-search-modal__filters-applied",
+				".unified-search-modal__header",
+				".unified-search-modal__no-content"
+			],
+			"donnees": [
+				".unified-search-modal__no-content"
+			]
+		},
+		"e-files-nouveau": {
+			"tous": [
+				".action-button",
+				".action-button__longtext",
+				".action-button__longtext-wrapper",
+				".action-button__text",
+				".action-item--open",
+				".action-item__popper",
+				".action-separator"
+			]
+		},
+		"e-files-actions": {
+			"tous": [
+				".files-list__row-action--destructive"
+			]
+		},
+		"e-files-selection": {
+			"tous": [
+				".checkbox-radio-switch--indeterminate",
+				".files-list__row-actions-batch",
+				".files-list__row-head--selected",
+				".files-list__selected",
+				".minus-box-icon"
+			]
+		},
+		"e-files-deplacer": {
+			"tous": [
+				".breadcrumb__actions",
+				".dialog",
+				".dialog__actions",
+				".dialog__content",
+				".dialog__modal",
+				".dialog__name",
+				".dialog__navigation",
+				".dialog__wrapper",
+				".file-picker",
+				".file-picker__breadcrumbs",
+				".file-picker__content",
+				".file-picker__file-extension",
+				".file-picker__file-name",
+				".file-picker__files",
+				".file-picker__filter-input",
+				".file-picker__header-preview",
+				".file-picker__main",
+				".file-picker__name-container",
+				".file-picker__navigation",
+				".file-picker__row",
+				".file-picker__side",
+				".files-list__row--active",
+				".row-modified",
+				".row-name",
+				".row-size"
+			]
+		},
+		"e-files-reglages": {
+			"tous": [
+				".app-settings",
+				".app-settings-section",
+				".app-settings-section__content",
+				".app-settings-section__description",
+				".app-settings-section__name",
+				".app-settings__content",
+				".app-settings__navigation",
+				".app-settings__title",
+				".navigation-list",
+				".navigation-list__link--active",
+				".navigation-list__link-text",
+				"[class*=\"_appSettingsSectionShortcuts_\"]",
+				"[class*=\"_formBoxButton_\"]",
+				"[class*=\"_formBoxItem_\"]",
+				"[class*=\"_hotkeyList_\"]",
+				"[class*=\"_ncFormBox_\"]",
+				"[class*=\"_ncFormBox__item_\"]",
+				"[class*=\"_ncFormBox_row_\"]",
+				"[class*=\"_radioGroupButton_\"]"
+			]
+		},
+		"e-files-lateral": {
+			"tous": [
+				"#tab-activity",
+				".app-sidebar-header__menu",
+				".app-sidebar-header__subname",
+				".app-sidebar-tabs__tab-caption",
+				".avatar-external",
+				".avatar-link-share",
+				".checkbox-radio-switch--button-variant",
+				".checkbox-radio-switch-button",
+				".sharing-entry",
+				".sharing-entry__actions",
+				".sharing-entry__avatar",
+				".sharing-entry__desc",
+				".sharing-entry__title",
+				".sharing-search",
+				".sharingTab",
+				".user-select",
+				".vs--single"
+			]
+		},
+		"e-files-lateral-onglet": {
+			"tous": [
+				".activity",
+				".activity__list",
+				".comment",
+				".comment__editor"
+			]
+		},
+		"e-visionneuse": {
+			"tous": [
+				"#viewer",
+				".modal-wrapper--full",
+				".viewer",
+				".viewer__file-wrapper"
+			]
+		},
+		"e-agenda-nouveau": {
+			"tous": [
+				".calendar-picker-header",
+				".calendar-picker-header__icon",
+				".datepicker-label",
+				".event-popover",
+				".event-popover__buttons",
+				".event-popover__footer",
+				".event-popover__inner",
+				".event-popover__location-row",
+				".event-popover__top-actions",
+				".invitees-list__header",
+				".invitees-list__header__title",
+				".invitees-list__header__title__text",
+				".property-repeat__summary",
+				".property-repeat__summary__content",
+				".property-repeat__summary__icon",
+				".property-text",
+				".property-text__icon",
+				".property-text__input",
+				".property-title",
+				".property-title-time-picker__time-pickers",
+				".property-title-time-picker__time-pickers-from",
+				".property-title-time-picker__time-pickers-to",
+				".property-title-time-picker__time-pickers__inner",
+				".property-title__input",
+				".save-buttons"
+			]
+		},
+		"e-agenda-complet": {
+			"tous": [
+				".app-full",
+				".app-full-footer",
+				".app-full__actions",
+				".app-full__actions__inner",
+				".app-full__header__details",
+				".app-full__header__details-calendar",
+				".app-full__header__details-time",
+				".app-full__header__top",
+				".app-full__header__top-close-icon",
+				".app-full__header__top__first",
+				".attachments-summary",
+				".attachments-summary-inner",
+				".attachments-summary-inner-label",
+				".calendar-edit-full",
+				".calendar-edit-full__default-close",
+				".editor-invitee-list-no-email-configured-message",
+				".editor-invitee-list-no-email-configured-message__caption",
+				".name-parts",
+				".name-parts__first",
+				".name-parts__last",
+				".nc-select",
+				".property-add-talk",
+				".property-add-talk__button",
+				".property-color",
+				".property-color__color-preview",
+				".property-select",
+				".property-select-multiple",
+				".property-select-multiple__input",
+				".property-select__input",
+				".select__label",
+				".vs__selected",
+				"[class*=\"_actions_\"]"
+			],
+			"donnees": [
+				".editor-invitee-list-no-email-configured-message",
+				".editor-invitee-list-no-email-configured-message__caption"
+			]
+		},
+		"e-contacts-fiche": {
+			"tous": [
+				".list-item-content__actions"
+			]
+		},
+		"e-talk-conversation": {
+			"34": [
+				".content__actions",
+				".top-bar__wrapper"
+			],
+			"35": [
+				".join-call-actions--split",
+				".mention-chip",
+				".nc-chip--primary",
+				".quote",
+				".quote__main-author-name",
+				".quote__main-text",
+				".reaction-button--trigger",
+				".reactions-wrapper",
+				".search-form__input",
+				".start-call-button--split",
+				".toggle-interactive--button",
+				".top-bar__controls",
+				".widget-custom",
+				".widget-file",
+				".widget-file__description",
+				".widget-file__link",
+				".widget-file__title"
+			],
+			"tous": [
+				".app-sidebar-header__description",
+				".audio-recorder",
+				".avatar-wrapper",
+				".content__header",
+				".content__image",
+				".content__image-wrapper",
+				".content__name",
+				".content__scroller",
+				".conversation-header__text",
+				".date",
+				".external",
+				".indicator__main",
+				".message--sided",
+				".message-body",
+				".message-main__info",
+				".message-main__text",
+				".messages-date__text",
+				".messages-group__system",
+				".messages__author",
+				".new-message-form",
+				".new-message-form__emoji-picker",
+				".new-message-form__input",
+				".notecard",
+				".notecard--warning",
+				".participant",
+				".rich-text--reference-widget",
+				".scroll-to-bottom__button",
+				".search-form",
+				".shared-items-tab",
+				".top-bar",
+				".top-bar__icon-wrapper",
+				".wrapper"
+			],
+			"donnees": [
+				".quote",
+				".quote__main-author-name",
+				".quote__main-text",
+				".toggle-interactive--button",
+				".widget-custom",
+				".widget-file",
+				".widget-file__description",
+				".widget-file__link",
+				".widget-file__title"
+			]
+		},
+		"e-dashboard-personnaliser": {
+			"tous": [
+				".checkbox",
+				".modal__content"
+			]
+		},
+		"e-dashboard-statut": {
+			"tous": [
+				".set-status-modal",
+				".set-status-modal__header",
+				".set-status-modal__online-status",
+				".user-status-online-select__input",
+				".user-status-online-select__label",
+				".user-status-online-select__icon-wrapper",
+				".user-status-online-select__subline",
+				".set-status-modal__custom-input",
+				".custom-input",
+				".custom-input__container",
+				".clear-at-select",
+				".clear-at-select__label",
+				".clear-at-select__select",
+				".predefined-statuses-list",
+				".predefined-status",
+				".predefined-status__input",
+				".predefined-status__label",
+				".predefined-status__label--icon",
+				".predefined-status__label--message",
+				".predefined-status__label--clear-at",
+				".status-buttons"
+			]
+		},
+		"p-personal-info": {
+			"34": [
+				"#personal-settings",
+				"#personal-settings-group-container",
+				"#vue-avatar-section",
+				".avatar__buttons",
+				".avatar__container",
+				".avatar__cropper-buttons",
+				".avatar__preview",
+				".details__groups",
+				".details__groups-info",
+				".details__groups-list",
+				".details__quota",
+				".details__quota-info",
+				".details__quota-text",
+				".development-notice",
+				".example",
+				".example__text",
+				".fdow-section",
+				".federation-actions",
+				".headerbar-label",
+				".headerbar__heading",
+				".icon-file-text",
+				".msg",
+				".native-datetime-picker--label",
+				".personal-settings-section",
+				".personal-settings-setting-box",
+				".personal-settings-setting-box-detail",
+				".personal-settings-setting-box-profile",
+				".preview-card",
+				".preview-card__avatar",
+				".preview-card__footer",
+				".preview-card__header",
+				".property__helper-text-message",
+				".timezone-section",
+				".visibility-container",
+				".visibility-container__select",
+				".visibility-dropdowns"
+			]
+		},
+		"p-security": {
+			"tous": [
+				"#app-tokens-table",
+				"#body-settings",
+				"#generate-app-token-section",
+				"#security-end-to-end",
+				"#two-factor-auth",
+				"#twofactor-backupcodes-settings",
+				".app-navigation-caption--heading",
+				".auth-token",
+				".auth-token__actions",
+				".icon-info",
+				".margin-bottom",
+				".notecard--info",
+				".notecard__icon",
+				".section",
+				".settings-content",
+				".settings-hint",
+				".settings-section",
+				".settings-section__desc",
+				".settings-section__name",
+				".webauthn-warning",
+				"[class*=\"_backupcodesSettings_\"]",
+				"[class*=\"_form_\"]"
+			]
+		},
+		"p-notifications": {
+			"tous": [
+				"#activity-digest-user-settings",
+				"#activity-user-settings",
+				"#notifications-user-settings",
+				".activity-frequency__label",
+				".activity_select_group",
+				".activitysettings",
+				".checkbox-radio-switch--disabled",
+				".checkbox-radio-switch__label",
+				".grid",
+				".group-header",
+				".group-header-section",
+				".notification-frequency__warning",
+				".notification-frequency__wrapper"
+			]
+		},
+		"p-sharing": {
+			"tous": [
+				"#files-sharing-personal-settings",
+				"#vue-personal-federated",
+				".settings-section__info",
+				".share-folder",
+				".social-button"
+			]
+		},
+		"p-theming": {
+			"34": [
+				".theming__preview-list"
+			],
+			"tous": [
+				"#settings-personal-theming",
+				".account-menu-entry__icon--active",
+				".app-menu__current-app-cog",
+				".background",
+				".order-selector-element__icon",
+				".order-selector-element__label",
+				".order-selector-element__placeholder",
+				".radio",
+				".theming",
+				".theming__preview",
+				".theming__preview--dark",
+				".theming__preview--default",
+				".theming__preview--light",
+				".theming__preview-description",
+				".theming__preview-image",
+				"[class*=\"_appOrderSelector_\"]",
+				"[class*=\"_backgroundSelect_\"]",
+				"[class*=\"_userPrimaryColor_\"]"
+			]
+		},
+		"p-ai": {
+			"tous": [
+				"#assistant-content",
+				"#assistant_prefs",
+				"#openai-content",
+				"#openai_prefs",
+				".input",
+				".line",
+				".notecard--success",
+				".quota-table"
+			]
+		},
+		"p-availability": {
+			"tous": [
+				".add-another",
+				".availability-slot-group",
+				".availability-slots",
+				".button-vue--error",
+				".label-weekday",
+				".native-datetime-picker",
+				".textarea",
+				".textarea__input",
+				".textarea__label",
+				".textarea__main-wrapper",
+				".week-day-container",
+				"[class*=\"_absenceForm_\"]"
+			]
+		},
+		"p-workflow": {
+			"tous": [
+				"#workflowengine",
+				".actions__item",
+				".actions__item__description",
+				".actions__item_options",
+				".colored",
+				".more"
+			]
+		},
+		"p-privacy": {
+			"tous": [
+				".access",
+				".access__section",
+				".admin__add",
+				".admin__controls",
+				".admin__displayname",
+				".admin__list",
+				".admin__user",
+				".encryption",
+				".encryption__list",
+				".location",
+				".location__description",
+				".location__map",
+				".location__select",
+				".manifesto",
+				".manifesto__container",
+				".manifesto__link",
+				".manifesto__section",
+				".shared"
+			]
+		},
+		"p-share_audit_dashboard": {
+			"tous": [
+				"#share-audit-personal",
+				".sad-card",
+				".sad-card--total",
+				".sad-card__icon",
+				".sad-header__sep"
+			]
+		},
+		"p-whiteboard": {
+			"tous": [
+				".checkbox-content__description"
+			]
+		},
+		"p-connected-accounts": {
+			"tous": [
+				"#github-content"
+			]
+		},
+		"p-migration": {
+			"tous": [
+				".error",
+				".section__checkbox",
+				".section__description",
+				".section__grid",
+				".section__picker-error",
+				".section__status"
+			]
+		},
+		"p-integration_immich": {
+			"tous": [
+				".immich-settings-form"
+			]
+		},
+		"p-oidc_provider_personal": {
+			"tous": [
+				"#oidc-personal"
+			]
+		},
+		"a-overview": {
+			"tous": [
+				".settings-security-warnings__footer",
+				".settings-security-warnings__hint",
+				".settings-security-warnings__result-hint",
+				".settings-setup-checks-item__description",
+				".settings-setup-checks-item__name",
+				".settings-setup-checks-item__wrapper",
+				".settings-setup-checks-list",
+				".update",
+				".update-channel-selector",
+				".vs__deselect"
+			]
+		},
+		"a-presets": {
+			"tous": [
+				".presets",
+				".presets-form",
+				".presets-form__option__name",
+				".presets__config-list",
+				".presets__config-list__item",
+				".presets__config-list__subtitle"
+			]
+		},
+		"a-support": {
+			"tous": [
+				"#report-status",
+				".columns",
+				".generate-report-button",
+				".link-button",
+				".system-information"
+			]
+		},
+		"a-server": {
+			"tous": [
+				"#profile-settings",
+				"#system-tags-creation-control",
+				"#vue-admin-systemtags",
+				".button-vue--vue-success",
+				".declarative-form-field",
+				".declarative-settings-section",
+				".hint",
+				".system-tag-form",
+				".system-tag-form__group",
+				".system-tag-form__row"
+			]
+		},
+		"a-sharing": {
+			"tous": [
+				"#admin-download-limit",
+				"#federation-admin-settings",
+				"#settings-sharing-default-permissions",
+				"#settings-sharing-privacy-related",
+				"#vue-admin-federated",
+				"#vue-admin-federated-teams",
+				"#vue-admin-sharebymail",
+				".federated-teams__hint",
+				".federated-teams__sub-section",
+				".permissions-select",
+				".settings-subsection",
+				".sharing__labeled-entry",
+				".sharing__section",
+				".sharing__sub-section",
+				".vs--disabled"
+			]
+		},
+		"a-security": {
+			"35": [
+				"#password_policy-settings"
+			],
+			"tous": [
+				"#oauth2",
+				".input-field__helper-text-message",
+				".notecard__heading",
+				".notecard__text",
+				".top-margin",
+				".whitelist-form",
+				".whitelist-form__ip-mask",
+				".whitelist-list",
+				".whitelist__comment",
+				"[class*=\"_headingWrapper_\"]",
+				"[class*=\"_hint_\"]",
+				"[class*=\"_inputField_\"]",
+				"[class*=\"_policyWrapper_\"]"
+			]
+		},
+		"a-music": {
+			"tous": [
+				"#admin-music",
+				".scrobbler-intro"
+			]
+		},
+		"a-oidc_provider": {
+			"tous": [
+				"#groupScopesGroup",
+				"#oidc",
+				"#oidc_clients",
+				"#oidc_edit_client",
+				".container-inner",
+				".grid-inner-2",
+				".nc-chip",
+				".nc-chip__icon",
+				".nc-chip__text",
+				".select--no-wrap"
+			]
+		},
+		"a-theming": {
+			"tous": [
+				".info-note",
+				"[class*=\"_adminSectionThemingAdvanced_\"]",
+				"[class*=\"_adminSectionTheming_\"]",
+				"[class*=\"_colorPickerField_\"]",
+				"[class*=\"_fileInputField_\"]"
+			]
+		},
+		"a-ai": {
+			"tous": [
+				"#context_chat",
+				".ai-settings",
+				".download-button",
+				".line-gap",
+				".native-datetime-picker__input",
+				".native-datetime-picker__label",
+				".provider-select",
+				".services",
+				".tasktype-item",
+				".text-cell"
+			]
+		},
+		"a-groupware": {
+			"tous": [
+				".download-button__icon",
+				".download-button__label",
+				".example-contact-settings",
+				".example-contact-settings__buttons",
+				".example-event-settings",
+				".example-event-settings__buttons"
+			]
+		},
+		"a-app_api": {
+			"tous": [
+				".additional-options",
+				".daemon-config",
+				".daemon-config-list",
+				".deploy-config",
+				".harp-options",
+				".register-daemon-config-body",
+				".row",
+				".row-switch",
+				".templates"
+			]
+		},
+		"a-onlyoffice": {
+			"tous": [
+				".tab-list",
+				".tab-list__tab",
+				".tab-list__tab--active",
+				".tab-list__tabs"
+			]
+		},
+		"a-admindelegation": {
+			"tous": [
+				".setting-list"
+			]
+		},
+		"a-activity": {
+			"tous": [
+				"#activity-admin-settings"
+			]
+		},
+		"a-external": {
+			"tous": [
+				".upload-button"
+			]
+		},
+		"a-notifications": {
+			"tous": [
+				"#notifications-admin-settings"
+			]
+		},
+		"a-libresign": {
+			"34": [
+				".cm-content",
+				".cm-editor",
+				".cm-gutters",
+				".settings-section__preview",
+				".settings-section__row",
+				".signature-flow-toggle"
+			],
+			"tous": [
+				"#libresign-admin-settings",
+				".form-libresign",
+				".info",
+				".success",
+				".tip-cell"
+			]
+		},
+		"a-talk": {
+			"tous": [
+				"#admin_settings",
+				"#allowed_groups",
+				".additional-top-margin",
+				".form__select",
+				".form__textfield",
+				".hosted-signaling",
+				".stun-server",
+				".stun-server__alert",
+				".stun-server__wrapper",
+				".transition-group",
+				".web-server-setup-checks"
+			]
+		},
+		"a-share_audit_dashboard": {
+			"tous": [
+				"#share-audit-dashboard",
+				".sad-alert-row",
+				".sad-alert-row--error",
+				".sad-alert-row__msg",
+				".sad-panel__head",
+				".sad-panel__sub",
+				".sad-section-title",
+				".sad-tab-wrap",
+				".sad-tab-wrap--active",
+				".sad-tabs",
+				".sad-trend__xlabels"
+			]
+		},
+		"a-whiteboard": {
+			"tous": [
+				".notecard--error"
+			]
+		},
+		"a-ownershiptransfer": {
+			"tous": [
+				"#transfer_settings",
+				".app-pickers",
+				".dir-picker-box",
+				".transfer-arrow",
+				".user-selects"
+			]
+		},
+		"a-logging": {
+			"tous": [
+				"#logreader-root",
+				".log-table",
+				".log-table-header__text",
+				".log-table-header__wrapper",
+				".log-table__load-more",
+				".logging-level",
+				".logging-level--error",
+				".logreader-container",
+				".logreader-container__header",
+				".row-message",
+				".row-message__text",
+				".settings-toggle"
+			]
+		},
+		"a-serverinfo": {
+			"34": [
+				".clipboardButton",
+				".col",
+				".col-12",
+				".cpubox",
+				".monitoring-url-param",
+				".monitoring-url-params",
+				".monitoring-wrapper",
+				".php-database",
+				".rambox",
+				".server-info__php-extension-tag",
+				".server-info__tag-wrapper",
+				".swapbox",
+				".table-wrapper",
+				".update-monitoring-endpoint-url"
+			],
+			"35": [
+				".background-jobs",
+				".db-live",
+				".db-live__box",
+				".db-live__label",
+				".db-live__value",
+				".opcache-meters",
+				".progress-bar--error",
+				".resource-usage",
+				".row--cards",
+				".row--tiles",
+				".settings-navigation",
+				".stat-tile",
+				".stat-tile__label",
+				".stat-tile__value",
+				".stat-tile__value--warning",
+				".usage-meter-bar__header"
+			],
+			"tous": [
+				".active-users-box",
+				".disk-status",
+				".infobox",
+				".interface-wrapper",
+				".monitoring",
+				".network-infos",
+				".server-info-table"
+			]
+		},
+		"x-comptes": {
+			"tous": [
+				".account-management__group-list",
+				".account-management__navigation",
+				".account-management__settings-toggle",
+				".counter-bubble__counter--highlighted",
+				".header__cell--actions",
+				".row__cell--actions",
+				".row__cell--displayname",
+				".user-list"
+			]
+		},
+		"x-comptes-nouveau": {
+			"tous": [
+				".dialog__wrapper--collapsed",
+				".modal-wrapper--small",
+				".user-form-fields",
+				".user-form-fields__hint",
+				".user-form-fields__item",
+				".user-form__item"
+			]
+		},
+		"x-apps-decouvrir": {
+			"tous": [
+				".app-appstore",
+				".app-discover",
+				".app-discover-app__image",
+				".app-discover-app__wrapper",
+				".app-discover-carousel__button",
+				".app-discover-carousel__tabs",
+				".app-discover-carousel__wrapper",
+				".app-discover-post--reverse",
+				".app-discover-post__media",
+				".app-discover-post__text",
+				".app-discover-showcase__list",
+				"[class*=\"_appImage_\"]",
+				"[class*=\"_badgeAppScore_\"]"
+			]
+		},
+		"x-apps-installees": {
+			"tous": [
+				"[class*=\"_appActions_\"]",
+				"[class*=\"_appLevelBadge_\"]",
+				"[class*=\"_appToolbar_\"]"
+			]
+		},
+		"x-apps-vedette": {
+			"tous": [
+				"[class*=\"_appGrid_\"]"
+			]
+		},
+		"x-apps-fiche": {
+			"tous": [
+				"#tab-details",
+				".app-sidebar-header--with-figure",
+				".app-sidebar-header__figure"
+			]
+		},
+		"p-profile-contact": {
+			"35": [
+				".avatar-section",
+				".avatar-section__actions",
+				".avatar-section__buttons",
+				".avatar-section__cropper-buttons",
+				".avatar-section__hint",
+				".avatar-section__scope",
+				".details-section__block",
+				".details-section__heading",
+				".details-section__quota",
+				".development-notice",
+				".federation-actions",
+				".icon-file-text",
+				".native-datetime-picker--label",
+				".preview-card",
+				".preview-card__avatar",
+				".preview-card__banner",
+				".preview-card__body",
+				".preview-card__name",
+				".preview-card__secondary",
+				".preview-card__text",
+				".profile-contact-settings",
+				".profile-contact-settings__hint",
+				".profile-contact-settings__subheading",
+				".profile-section",
+				".property-section",
+				".property__field",
+				".property__scope",
+				".section-emails__add",
+				".settings-column"
+			]
+		},
+		"p-language-locale": {
+			"35": [
+				".fdow-section",
+				".language-locale-settings",
+				".language-section",
+				".locale-section",
+				".timezone-section"
+			]
+		},
+		"a-teams": {
+			"35": [
+				"#vue-admin-team-folders",
+				".team-folders__empty",
+				".team-folders__hint",
+				".team-folders__input",
+				".team-folders__input-row",
+				".team-folders__list",
+				".team-folders__list-title",
+				".team-folders__scroll",
+				".team-folders__sort-header",
+				".team-folders__table"
+			]
+		},
+		"deck": {
+			"app": "deck",
+			"tous": [
+				".app-deck",
+				".board-actions",
+				".board-title",
+				".card",
+				".card-menu",
+				".controls"
+			]
+		},
+		"mail-accueil": {
+			"app": "mail",
+			"tous": [
+				"#content-vue",
+				".setup",
+				".setup__form-content"
+			]
+		},
+		"news": {
+			"app": "news",
+			"tous": [
+				".app-content-list",
+				".app-navigation-entry-button",
+				".app-news",
+				".new-folder-container"
+			]
+		},
+		"cookbook": {
+			"app": "cookbook",
+			"tous": [
+				".app-cookbook",
+				".recipe-card",
+				".recipe-info-container-bottom",
+				".recipe-title"
+			],
+			"donnees": [
+				".recipe-card",
+				".recipe-info-container-bottom",
+				".recipe-title"
+			]
+		},
+		"cospend": {
+			"app": "cospend",
+			"tous": [
+				".app-cospend",
+				".balanceNegative",
+				".balancePositive"
+			],
+			"donnees": [
+				".balanceNegative",
+				".balancePositive"
+			]
+		},
+		"e-deck-nouvelle-carte": {
+			"app": "deck",
+			"tous": [
+				"#modal-inner",
+				".card-selector",
+				".modal-buttons",
+				".modal-scroller",
+				".row",
+				".selector-wrapper",
+				".selector-wrapper--content",
+				".selector-wrapper--selector"
+			]
+		}
+	}
+}

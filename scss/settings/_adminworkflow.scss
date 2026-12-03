@@ -6,32 +6,23 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/selection';
 
 @mixin adminworkflow {
 	&#{reglage(workflow, admin)}{
 		.settings-section{
 			h2{
-                gap: 6px;
-                .settings-section__info{
-                    width: 16px;
-                    height: 16px;
-                    display: block;
-                    margin: 0;
-                    svg{
-                        width: 16px;
-                        height: 16px;
-                        fill: $colour-forground;
-                    }
-                }
+                gap: 8px;
             }
 			p{
 				margin: 0;
 				display: flex;
 				a{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground;
-					font-weight: $font-medium;
+					font-weight: $font-normal;
 					text-decoration: underline;
 					transition: transition-douce();
 					&:hover{
@@ -92,7 +83,7 @@
 							flex-grow: 0;
 						}
 						.button-vue--vue-secondary{
-							@include primary-button;
+							@extend %az-aspect-primaire;
 						}
 					}
 				}
@@ -132,7 +123,7 @@
 							min-height: unset;
 							p{
 								align-items: center;
-								gap: 6px;
+								gap: 8px;
 								min-height: unset;
 								height: auto;
 								// « Quand » / « et » : un mot qui ne se coupe jamais (« Quan/d » au téléphone).
@@ -157,7 +148,7 @@
 								span{
 									padding: 0;
 									display: flex;
-									font-size: $text-heading-5;
+									font-size: $az-t-corps;
 									line-height: $leading-20;
 									font-weight: $font-normal;
 									color: $colour-forground-1;
@@ -175,11 +166,15 @@
 									}
 								}
 								.check{
-									gap: 6px;
+									gap: 8px;
 									padding-inline-end: 0;
 									.v-select{
-										@include select-field;
-										@include select-box;
+										@extend %az-liste-libelle;
+										@extend %az-liste-boite;
+										@extend %az-liste-valeur;
+										@extend %az-liste-sans-marge;
+										@extend %az-liste-boite;
+										@extend %az-liste-valeur;
 										width: 100%;
 										.vs__selected{
 											border: 0 !important;
@@ -195,7 +190,7 @@
 										margin: 0;
 									}
 									.button-vue--vue-tertiary{
-										@include error-button;
+										@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-danger;
 										margin: 0;
 									}
 									.option{
@@ -205,7 +200,7 @@
 											gap: 4px;
 											input{
 												&:first-child{
-													margin-inline-end: 6px;
+													margin-inline-end: 8px;
 												}
 											}
 											.invalid-hint{
@@ -268,7 +263,7 @@
 								flex-direction: column;
 								align-items: start;
 								margin: 0;
-								gap: 6px;
+								gap: 8px;
 								padding: 0;
 								.icon{
 									margin: 0;
@@ -283,7 +278,7 @@
 										font-size: $text-heading-3;
 										line-height: $leading-22;
 										color: $colour-forground;
-										margin-bottom: 6px;
+										margin-bottom: 8px;
 										font-weight: $font-semibold;
 									}
 									small{
@@ -303,15 +298,12 @@
 							.buttons{
 								justify-content: start;
 								margin-top: 16px;
-								.button-vue--vue-secondary{
-									@include outline-button;
-								}
 								.button-vue--vue-primary,
 								.button-vue--vue-success{
-									@include primary-button;
+									@extend %az-aspect-primaire;
 								}
 								.button-vue--vue-warning{
-									@include warning-button;
+									@extend %az-aspect-attention-contour;
 								}
 							}
 						}

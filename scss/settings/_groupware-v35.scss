@@ -6,12 +6,13 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
 
 @mixin groupware {
     &#{reglage(groupware)}{
         .button-vue--tertiary,
         .button-vue--secondary{
-            @include outline-button;
+            @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
         }
     }
 }
@@ -28,19 +29,19 @@
             background-color: transparent;
             box-shadow: none;
             outline: 0;
-            font-size: $text-heading-5;
+            font-size: $az-t-corps;
             line-height: $leading-20;
             color: $colour-forground-1;
             cursor: pointer;
             &::file-selector-button{
-                margin-inline-end: 10px;
+                margin-inline-end: 8px;
                 padding: 4px 12px;
                 border: 1px solid $theme-divider;
                 border-radius: $rounded-6;
                 background-color: $colour-gray-100;
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 color: $colour-forground;
                 cursor: pointer;
                 transition: transition-douce();
@@ -53,8 +54,11 @@
                     color: $colour-blue-600;
                 }
             }
+            // Focus clavier distinct du survol : l'anneau de la charte (revue de v2).
             &:focus-visible{
                 border-color: $colour-blue-600;
+                outline: 2px solid var(--az-focus);
+                outline-offset: 2px;
             }
         }
         .dialog__actions{
@@ -66,14 +70,10 @@
         .import-event-modal{
             padding: 0;
             p{
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
                 color: $colour-forground-1;
-                font-weight: $font-medium;
-            }
-            .button-vue--primary{
-                @include primary-button;
-                
+                font-weight: $font-normal;
             }
         }
     }

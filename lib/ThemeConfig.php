@@ -44,7 +44,8 @@ class ThemeConfig {
 
 	/**
 	 * Scripts chargés sur les pages connectées (fichiers js/, avec leurs variantes -ncNN par version).
-	 * Un seul : l'état de la variante (bascule sans rechargement, marqueurs de thème du <body>).
+	 * Un seul : l'état de la variante (bascule sans rechargement, marqueurs de thème du <body>) et les
+	 * réglages du thème.
 	 * Toute l'apparence est en CSS ; aucun script ne modifie le DOM des apps.
 	 */
 	public const SCRIPTS = ['azure-state'];
@@ -59,11 +60,15 @@ class ThemeConfig {
 	/** On by default, so existing installs keep the styled login page. */
 	public const DEFAULT_LOGIN_STYLE = self::LOGIN_STYLE_ON;
 
-	/** Whether "Azure Theme" is listed in the app menu, for the whole instance. */
-	public const APP_CONFIG_KEY_APP_MENU = 'app_menu';
-	public const APP_MENU_SHOWN = 'yes';
-	public const APP_MENU_HIDDEN = 'no';
-	public const DEFAULT_APP_MENU = self::APP_MENU_SHOWN;
+	/**
+	 * Réglages des versions antérieures, qui n'existent plus : l'entrée « Thème Azure » du menu des
+	 * applications (« app_menu », 1.1.x) et le choix du cadre des versions de test de la 2.0 (cadre par
+	 * défaut de l'instance, cadre imposé, cadre de chaque compte). Le thème n'a plus qu'un cadre, Profond.
+	 * Personne ne les lit plus ; la mise à jour les efface (Migration\RemoveObsoleteSettings), et
+	 * `occ azure_theme:purge-settings` aussi s'il en reste.
+	 */
+	public const OBSOLETE_APP_CONFIG_KEYS = ['app_menu', 'cadre_default', 'cadre_enforced'];
+	public const OBSOLETE_USER_CONFIG_KEYS = ['cadre'];
 
 	/** Initial state with the user's own Nextcloud theme ids, so the browser can switch to "off" without waiting for the server. */
 	public const INITIAL_STATE_USER_THEMES = 'user-themes';

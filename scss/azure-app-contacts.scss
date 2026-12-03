@@ -9,8 +9,11 @@
  */
 @use 'ui/sidebar' as side;
 @use 'contacts/contacts' as contacts;
+@use 'contacts/contacts-fenetres' as contacts-fen;
 
 :root {
+	// Fenêtres de Contacts, en tête : elles étaient dans la feuille commune, chargée avant celle de l'app.
+	@include contacts-fen.contacts-fenetres;
 	@include side.sidebar-contacts;
 	@include contacts.contacts-settings;
 	@include contacts.contacts-main;

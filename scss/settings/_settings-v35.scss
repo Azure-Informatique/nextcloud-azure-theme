@@ -31,12 +31,8 @@
 		padding-inline: 0 !important;
 	}
 	@include personal-contact-popover;
-	@include language-locale-dropdown;
-	@include notifications-dropdown;
-	@include server-dropdown;
 	@include groupware-popup;
 	@include teams-popup;
-	@include availability-dropdown;
 }
 
 // Pages des réglages : feuille css/azure-app-settings-nc35.css (seulement sur ces pages).

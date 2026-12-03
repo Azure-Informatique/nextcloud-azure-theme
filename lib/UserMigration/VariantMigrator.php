@@ -69,6 +69,7 @@ class VariantMigrator implements IMigrator {
 		if (\is_string($lastVariant) && \in_array($lastVariant, ThemeConfig::ENABLED_VARIANTS, true)) {
 			$this->userConfig->setValueString($userId, ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_LAST_VARIANT, $lastVariant);
 		}
+		// Les archives des versions de test de la 2.0 portaient aussi un « cadre » : ignoré, il n'y a plus qu'un cadre.
 	}
 
 	public function getId(): string {
@@ -84,6 +85,10 @@ class VariantMigrator implements IMigrator {
 		return $this->l->t('Your selected Azure theme variant (system/light/dark/off).');
 	}
 
+	/**
+	 * Format de la 1.x (variante et dernière variante active). Les archives des versions de test de la 2.0
+	 * (format 2, avec un « cadre ») s'importent aussi : canImport() accepte tout, le cadre est ignoré.
+	 */
 	public function getVersion(): int {
 		return 1;
 	}

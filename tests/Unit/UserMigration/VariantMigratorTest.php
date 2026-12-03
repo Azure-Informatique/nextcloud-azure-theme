@@ -29,12 +29,19 @@ final class VariantMigratorTest extends TestCase {
 		return $user;
 	}
 
-	private function storedSettings(string $variant, string $lastVariant): IUserConfig {
+	/**
+	 * @param string $cadre Préférence « cadre » d'une version de test de la 2.0, restée en base : jamais exportée.
+	 */
+	private function storedSettings(string $variant, string $lastVariant, string $cadre = ''): IUserConfig {
 		$config = $this->createStub(IUserConfig::class);
-		$config->method('getValueString')->willReturnMap([
-			['alice', ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_VARIANT, ThemeConfig::DEFAULT_VARIANT, false, $variant],
-			['alice', ThemeConfig::APP_ID, ThemeConfig::CONFIG_KEY_LAST_VARIANT, 'system', false, $lastVariant],
-		]);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, string $fallback = ''): string => match ($key) {
+				ThemeConfig::CONFIG_KEY_VARIANT => $variant,
+				ThemeConfig::CONFIG_KEY_LAST_VARIANT => $lastVariant,
+				'cadre' => $cadre,
+				default => $fallback,
+			},
+		);
 		return $config;
 	}
 
@@ -153,5 +160,67 @@ final class VariantMigratorTest extends TestCase {
 			self::assertNotSame($key, $json['translations'][$key]);
 			self::assertStringContainsString(json_encode($key, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ': ' . json_encode($json['translations'][$key], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $js);
 		}
+	}
+
+	public function testExportNeverWritesAFrame(): void {
+		$destination = $this->createMock(IExportDestination::class);
+		$destination->expects(self::once())->method('addFileContents')
+			->with(self::PATH, '{"variant":"light","last_variant":"system"}');
+
+		(new VariantMigrator($this->storedSettings('light', 'system', 'bandeau'), $this->l10n()))
+			->export($this->user(), $destination, $this->createStub(OutputInterface::class));
+	}
+
+	public function testExportSkipsDefaultSettingsEvenWithAnObsoleteFrame(): void {
+		$destination = $this->createMock(IExportDestination::class);
+		$destination->expects(self::never())->method('addFileContents');
+
+		(new VariantMigrator($this->storedSettings('system', 'system', 'papier'), $this->l10n()))
+			->export($this->user(), $destination, $this->createStub(OutputInterface::class));
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	private function importInto(string $json): array {
+		$saved = [];
+		$config = $this->createStub(IUserConfig::class);
+		$config->method('setValueString')->willReturnCallback(
+			static function (string $user, string $app, string $key, string $value) use (&$saved): bool {
+				$saved[$key] = $value;
+				return true;
+			},
+		);
+		(new VariantMigrator($config, $this->l10n()))->import($this->user(), $this->source($json), $this->createStub(OutputInterface::class));
+		return $saved;
+	}
+
+	public static function archivesWithAFrame(): array {
+		return [
+			'cadre seul' => ['{"cadre":"papier"}', []],
+			'variante et cadre' => ['{"variant":"dark","last_variant":"dark","cadre":"bandeau"}', [ThemeConfig::CONFIG_KEY_VARIANT => 'dark', ThemeConfig::CONFIG_KEY_LAST_VARIANT => 'dark']],
+			'cadre hors liste' => ['{"variant":"dark","cadre":"../papier"}', [ThemeConfig::CONFIG_KEY_VARIANT => 'dark']],
+			'cadre d\'un type inattendu' => ['{"variant":"dark","cadre":["papier"]}', [ThemeConfig::CONFIG_KEY_VARIANT => 'dark']],
+		];
+	}
+
+	/**
+	 * Archive d'une version de test de la 2.0 (format 2, clé « cadre ») : elle s'importe, le cadre est ignoré
+	 * (il n'y a plus qu'un cadre).
+	 *
+	 * @param array<string, string> $expected
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('archivesWithAFrame')]
+	public function testImportIgnoresTheFrameOfTestVersions(string $json, array $expected): void {
+		self::assertSame($expected, $this->importInto($json));
+	}
+
+	public function testFormatIsTheOneOfVersionOne(): void {
+		$migrator = new VariantMigrator($this->createStub(IUserConfig::class), $this->l10n());
+		self::assertSame(1, $migrator->getVersion());
+		self::assertSame([
+			ThemeConfig::CONFIG_KEY_VARIANT => 'light',
+			ThemeConfig::CONFIG_KEY_LAST_VARIANT => 'light',
+		], $this->importInto('{"variant":"light","last_variant":"light"}'));
 	}
 }

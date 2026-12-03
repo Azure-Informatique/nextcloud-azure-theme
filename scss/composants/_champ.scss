@@ -1,0 +1,428 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Champ (charte, § Composants ; étude 2.0.0, § 4.6 et § 5.3) : stylé UNE fois, sur les classes publiques de
+ * @nextcloud/vue 8 et 9 et sur les champs natifs des gabarits PHP. Une « boîte de champ » est :
+ *   - la saisie de NcInputField / NcTextField / NcPasswordField (.input-field__input), y compris celle
+ *     d'une liste NcSelect à valeur unique de @nextcloud/vue 9 (le champ y est la saisie) ;
+ *   - la zone de texte de NcTextArea (.textarea__input) ;
+ *   - le champ d'une liste vue-select (.vs__dropdown-toggle : @nextcloud/vue 8, et sélection multiple de la 9) ;
+ *   - les dates : NcDateTimePicker 8 (.mx-input), 8.x tardif et 9 (.dp__input), NcDateTimePickerNative ;
+ *   - les champs natifs (saisies, <select>, <textarea>) des pages de Nextcloud (#content), des fenêtres et des
+ *     popovers montés sur <body> (NcModal, v-popper, popover d'événement de l'Agenda) : $c-portee.
+ *
+ * - Aspect = variables --az-champ-* (contour, contour au survol, focus, fond, texte), posées sur la boîte avec
+ *   une spécificité NULLE (:where) ; un état (erreur, succès) ou un contexte en change par une déclaration de
+ *   variable, jamais en recopiant le style.
+ * - Une règle de forme (filet de 1 px, rayon 12 px, hauteur de la zone cliquable : 34 px à la souris, 44 px au
+ *   doigt, comme les boutons ; marge intérieure de 12 px ; texte 15 px, 16 px au doigt) et une règle de
+ *   couleurs (repos, survol, focus). Focus : contour de 2 px --az-focus (filet + ombre de 1 px), le même pour
+ *   toutes les boîtes ; en erreur, le contour reste rouge, focus compris.
+ * - Spécificité : (0,3,0) pour la forme et le repos, (0,5,0) au survol et au focus : au-dessus des règles du
+ *   composant de Nextcloud (injectées après nos feuilles, (0,4,0) au plus), au-dessous des règles de contexte
+ *   d'une feuille d'app.
+ *
+ * Les gabarits (%…) n'émettent rien par eux-mêmes ; `champs()` est incluse une seule fois, en tête de la
+ * feuille commune. Les listes déroulantes (valeur, chevron, croix, pastilles, menu ouvert) : _selection.scss.
+ */
+@use '../variables' as *;
+@use 'desactive' as *;
+
+// Boîtes de champ, par famille.
+$c-saisie: '.input-field__main-wrapper .input-field__input';
+$c-zone: '.textarea__main-wrapper .textarea__input';
+// Liste vue-select dont le champ est le conteneur (pas la valeur unique de @nextcloud/vue 9).
+// :where dans :not : la valeur unique de la 9 est exclue sans poids (la règle reste à (0,4,0) avec :root).
+$c-liste: '.v-select.select:not(:where(.nc-select.vs--single)) .vs__dropdown-toggle';
+// Liste désactivée (vue-select : classe sur la liste, pas d'attribut disabled sur le champ).
+$c-liste-desactivee: '.v-select.select.vs--disabled .vs__dropdown-toggle';
+$c-date: ':is(.mx-input, .dp__input, .native-datetime-picker--input, .native-datetime-picker__input)';
+// Date native de @nextcloud/vue 9 (NcDateTimePickerNative) pour ses états : ceux du composant pèsent (0,5,0) (structure
+// du composant + attribut de portée + état) et posent en !important un halo de la couleur du fond ; à (0,4,0), le
+// focus du thème perdait (date au focus sans contour du thème : filet de 2 px et halo). Structure publique du composant,
+// classe de la saisie répétée : (0,6,0) avec l'état.
+$c-date-natif: '.native-datetime-picker .native-datetime-picker__input.native-datetime-picker__input';
+$c-natif-saisie: "input:is([type='text'], [type='password'], [type='email'], [type='url'], [type='number'], [type='search'], [type='tel'], [type='date'], [type='time'], [type='datetime-local'], :not([type])):not(.input-field__input, .vs__search, .mx-input, .dp__input, .native-datetime-picker--input, .native-datetime-picker__input)";
+// Portée des champs natifs : le contenu des pages (#content) ET ce que les apps montent sur <body> — fenêtres
+// (NcModal), popovers (v-popper), popover d'événement de l'Agenda. Avant la 2.0.0 (revue v2, T2), seul #content
+// était couvert : les apps redessinaient à la main les champs de leurs fenêtres (Mail, Cospend, Équipes, Agenda,
+// Tâches, fenêtres secondaires), sans survol, sans contour rouge d'erreur, texte en muted, focus invisible, 15 px
+// au doigt. :is() prend le poids de l'identifiant pour tous : (1,0,0), comme #content seul en 1.x.
+// Sauf la visionneuse (#viewer, .viewer) : elle héberge des éditeurs tiers (éditeur d'images) qui dessinent leurs
+// propres champs ; :where() dans :not() : exclusion sans poids.
+$c-portee: ':is(#content, .modal-container:not(:where(#viewer *, .viewer *)), .v-popper__popper, .event-popover)';
+$c-natif: '#{$c-portee} :is(#{$c-natif-saisie}, select, textarea:not(.textarea__input))';
+// Les natifs (identifiant #content, comme en 1.x) restent à part : dans une même liste :is(), toutes les
+// boîtes prendraient le poids de l'identifiant.
+// Variables (spécificité nulle) : toutes les boîtes, où qu'elles soient.
+$c-vars: '.input-field__input, .textarea__input, .vs__dropdown-toggle, .mx-input, .dp__input, .native-datetime-picker--input, .native-datetime-picker__input, input, select, textarea';
+$c-erreur: '.input-field__input--error, .textarea__input--error, .dp__input_invalid';
+$c-succes: '.input-field__input--success, .textarea__input--success, .dp__input_valid';
+
+// Couleurs : repos, survol, focus clavier ou souris (une saisie focalisée reçoit le texte : même contour).
+%az-champ-couleurs {
+	border-color: var(--az-champ-contour);
+	background-color: var(--az-champ-fond);
+	color: var(--az-champ-texte);
+}
+// Survol : la variable du contour change (la règle de couleurs la lit, quel que soit son poids : un contexte
+// qui étend une boîte garde le survol).
+%az-champ-survol {
+	--az-champ-contour: var(--az-champ-contour-survol);
+	// Nextcloud 9 double le contour au survol par une ombre : un seul filet.
+	box-shadow: var(--az-champ-anneau, none);
+}
+// Focus : contour de 2 px (filet + ombre de 1 px), par variables comme le survol : une boîte étendue par un
+// contexte plus lourd le garde. !important : @nextcloud/vue 9 pose son anneau de focus (ombre de 2 + 4 px) en
+// !important.
+%az-champ-focus {
+	--az-champ-contour: var(--az-champ-focus);
+	--az-champ-anneau: 0 0 0 1px var(--az-champ-focus);
+	border-color: var(--az-champ-focus) !important;
+	box-shadow: var(--az-champ-anneau) !important;
+	outline: 0;
+}
+
+// Forme commune : filet de 1 px (Nextcloud 9 : ombre ; natifs du cœur : 2 px), rayon 12 px.
+%az-champ-forme {
+	box-sizing: border-box;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: $az-r-md;
+	box-shadow: var(--az-champ-anneau, none);
+	outline: 0;
+	transition: transition-douce();
+}
+
+// ── Boîtes (gabarits) : la forme et les couleurs d'une famille de champs, y compris ce qu'elle contient. Le
+// composant les pose sur les classes publiques ; un contexte de la 1.x où une app redessine le champ (ses
+// propres filets, fonds ou hauteurs) les étend aussi (`@extend %…`), avec SA spécificité, comme le faisaient
+// les mixins. Chaque gabarit n'est écrit qu'une fois par feuille, avec la liste des sélecteurs qui l'étendent.
+
+// NcInputField (et NcTextField, NcPasswordField, saisie d'une NcSelect 9 à valeur unique) : la saisie remplit
+// son enveloppe, haute de la zone cliquable (@nextcloud/vue 9 y laissait 2 px pour son anneau : champ de 30 px
+// à côté de boutons de 34). !important : la règle du composant l'est.
+%az-champ-saisie {
+	.input-field__main-wrapper {
+		height: var(--default-clickable-area);
+		padding: 0;
+		.input-field__input {
+			@extend %az-champ-forme;
+			@extend %az-champ-couleurs;
+			height: 100% !important;
+			// Enveloppe sans hauteur dans un contexte (fenêtre de statut) : la saisie garde la zone cliquable.
+			min-height: var(--default-clickable-area);
+			padding-block: 0;
+			font-size: var(--az-champ-police, #{$az-t-corps});
+			font-weight: $font-normal;
+			line-height: $leading-20;
+		}
+	}
+}
+// NcTextArea.
+%az-champ-zone {
+	.textarea__main-wrapper .textarea__input {
+		@extend %az-champ-forme;
+		@extend %az-champ-couleurs;
+		padding-inline: 12px;
+		font-size: var(--az-champ-police, #{$az-t-corps});
+	}
+}
+// Dates : NcDateTimePicker 8 (.mx-input), 8.x tardif et 9 (.dp__input), NcDateTimePickerNative. Posé sur la saisie.
+%az-champ-date {
+	@extend %az-champ-forme;
+	@extend %az-champ-couleurs;
+	height: var(--default-clickable-area);
+	min-height: var(--default-clickable-area);
+	font-size: var(--az-champ-police, #{$az-t-corps});
+	line-height: $leading-20;
+}
+
+// ── Gabarits de contexte : mise en page propre à un contexte de la 1.x (mixins input et textarea-field) ──
+// Champ collé à ce qui le précède : sans les 6 px que @nextcloud/vue 9 réserve au libellé flottant.
+%az-champ-colle {
+	margin-top: 0;
+}
+// Zone de texte de quatre lignes entières (4lh + 2 × 8 px de marge + 2 × 1 px de filet + 4 px, en border-box),
+// libellé flottant calé sur cette marge, 16 px au-dessus. L'app Agenda pose « textarea { padding: 5px 12px
+// !important } » sur toutes les pages : sans ces !important, il restait 68 px utiles (4e ligne coupée en
+// pleine lettre, 1re ligne sous le libellé flottant).
+%az-zone-quatre-lignes {
+	@extend %az-champ-zone;
+	margin-top: 16px;
+	.textarea__main-wrapper {
+		padding: 0;
+		.textarea__input {
+			box-sizing: border-box !important;
+			height: calc(4lh + 22px) !important;
+			padding: 8px 12px !important;
+			line-height: $leading-20;
+			& + label {
+				top: 7px;
+			}
+			&:is(:focus, :not(:placeholder-shown)) + label {
+				top: -8px;
+			}
+		}
+	}
+}
+
+// Le composant : à inclure UNE fois, en tête de la feuille commune (dans `:root { … }`).
+@mixin champs {
+	@at-root {
+		:where(#{$c-vars}) {
+			--az-champ-contour: var(--color-border-maxcontrast);
+			--az-champ-contour-survol: var(--color-main-text);
+			--az-champ-focus: var(--az-focus);
+			--az-champ-fond: var(--az-paper);
+			--az-champ-texte: var(--az-ink);
+		}
+		// Erreur (nom de dossier invalide…) : le contour reste rouge au survol et au focus (C1-14).
+		:where(#{$c-erreur}) {
+			--az-champ-contour: var(--az-err);
+			--az-champ-contour-survol: var(--az-err);
+			--az-champ-focus: var(--az-err);
+		}
+		:where(#{$c-succes}) {
+			--az-champ-contour: var(--az-ok);
+			--az-champ-contour-survol: var(--az-ok);
+		}
+		// Date native de @nextcloud/vue 9 : Nextcloud trace son filet (repos et états) à l'épaisseur de ses variables
+		// officielles, 2 px par défaut ; 1 px, comme toutes les boîtes (le focus ajoute l'ombre de 1 px du composant).
+		:where(.native-datetime-picker__input) {
+			--border-width-input: 1px;
+			--border-width-input-focused: 1px;
+		}
+	}
+
+	// ── Boîtes ──
+	.input-field {
+		@extend %az-champ-saisie;
+	}
+	.textarea {
+		@extend %az-champ-zone;
+	}
+	#{$c-date} {
+		@extend %az-champ-date;
+	}
+	// Sélecteur de date de @nextcloud/vue 9 (vue-datepicker) : son filet (« border: 1px solid var(--dp-border-color) »,
+	// (0,3,0)) passe devant la boîte ci-dessus ; il était à --color-border, 1,32:1 sur le fond (Contacts, Tâches,
+	// Formulaires…). Ses variables (posées par Nextcloud sur l'ancêtre .dp__theme_*) sont branchées, sur la saisie qui
+	// les lit, sur celles du champ : contour ink/50 (≥ 3:1), survol, focus, et les états désactivé, erreur et succès
+	// que ces variables suivent déjà. Couleurs seulement (le rayon suit déjà la palette).
+	.vue-date-time-picker__wrapper .dp__input {
+		--dp-border-color: var(--az-champ-contour);
+		--dp-border-color-hover: var(--az-champ-contour-survol);
+		--dp-border-color-focus: var(--az-champ-focus);
+	}
+	// Champs natifs : forme et couleurs, hauteur des saisies d'une ligne et des <select> ; ni la taille du
+	// texte ni les marges (certaines apps font de leurs champs natifs des titres : Formulaires, 28 px).
+	#{$c-natif} {
+		@extend %az-champ-forme;
+		@extend %az-champ-couleurs;
+	}
+	#{$c-portee} :is(#{$c-natif-saisie}, select) {
+		height: var(--default-clickable-area);
+		min-height: var(--default-clickable-area);
+		line-height: $leading-20;
+	}
+	#{$c-portee} :is(#{$c-natif-saisie}, textarea:not(.textarea__input)) {
+		padding-inline: 12px;
+	}
+
+	// ── Survol et focus de toutes les boîtes (listes comprises) : poids (0,5,0) ──
+	#{$c-saisie},
+	#{$c-zone},
+	#{$c-liste},
+	#{$c-date},
+	#{$c-natif} {
+		&:hover:not(:disabled, :focus, :focus-within) {
+			@extend %az-champ-survol;
+		}
+	}
+	#{$c-saisie},
+	#{$c-zone},
+	#{$c-date},
+	#{$c-natif} {
+		&:is(:focus, :focus-visible):not(:disabled) {
+			@extend %az-champ-focus;
+		}
+	}
+	// Date native de @nextcloud/vue 9 : mêmes états, au poids de ceux du composant + 1 ; au survol, sans son halo.
+	#{$c-date-natif}:hover:not(:disabled, :focus, :focus-within) {
+		@extend %az-champ-survol;
+		box-shadow: none !important;
+	}
+	#{$c-date-natif}:is(:focus, :focus-visible):not(:disabled) {
+		@extend %az-champ-focus;
+	}
+	// ── Désactivé : l'état commun (composants/_desactive.scss) — surface canvas, texte et contour éteints (le même
+	// au survol) ; ni l'opacité de Nextcloud (0,4 : contour presque effacé), ni focus.
+	// Par les variables du champ : un contexte qui étend une boîte suit.
+	.input-field__input:disabled,
+	.textarea__input:disabled,
+	#{$c-liste-desactivee},
+	#{$c-date}:disabled,
+	#{$c-portee} :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='range'], [type='color'], [type='file']), select, textarea):disabled {
+		--az-champ-fond: #{$az-desactive-fond};
+		--az-champ-texte: #{$az-desactive-texte};
+		--az-champ-contour: #{$az-desactive-contour};
+		--az-champ-contour-survol: #{$az-desactive-contour};
+		-webkit-text-fill-color: $az-desactive-texte;
+		// Le cœur éteint aussi les champs natifs à 0,7 (saisies des listes comprises).
+		opacity: 1;
+		cursor: not-allowed;
+	}
+	:is(.input-field--disabled, .textarea--disabled, .v-select.vs--disabled) {
+		opacity: 1;
+		filter: none;
+	}
+	// Liste : vue-select et NcSelect colorent valeur, saisie, indication et chevron d'une liste désactivée par leurs
+	// variables d'état et par --color-text-maxcontrast (règles de même poids que les nôtres, injectées après) :
+	// redéfinies dans la liste, elles l'éteignent toute.
+	.v-select.select.vs--disabled {
+		--color-text-maxcontrast: #{$az-desactive-texte};
+		--vs-disabled-color: #{$az-desactive-texte};
+		--vs-state-disabled-color: #{$az-desactive-texte};
+		--vs-state-disabled-controls-color: #{$az-desactive-texte};
+	}
+	// Indication (placeholder) d'un champ désactivé : éteinte elle aussi.
+	:is(.input-field__input, .textarea__input, .vs__search, #{$c-portee} input, #{$c-portee} textarea):disabled::placeholder {
+		color: $az-desactive-texte;
+		-webkit-text-fill-color: $az-desactive-texte;
+	}
+
+	// Liste : ouverte, ou sa saisie focalisée.
+	.v-select.select:is(.vs--open, :focus-within):not(:where(.nc-select.vs--single, .vs--disabled)) .vs__dropdown-toggle {
+		@extend %az-champ-focus;
+	}
+
+	// ── Marge intérieure : 12 px (texte aligné sur le libellé flottant), sauf côté d'une icône intégrée ──
+	// Pas la saisie d'une liste NcSelect 9 (.vs__search), où @nextcloud/vue réserve la place du chevron.
+	.input-field:not(.input-field--leading-icon, .vs__search) #{$c-saisie} {
+		padding-inline-start: 12px;
+	}
+	.input-field:not(.input-field--trailing-icon, .vs__search) #{$c-saisie} {
+		padding-inline-end: 12px;
+	}
+	// Bouton intégré (« œil » d'un mot de passe, effacer) : le texte s'arrête avant lui.
+	.input-field--trailing-icon #{$c-saisie} {
+		padding-inline-end: calc(var(--default-clickable-area) + 4px);
+	}
+	.mx-input {
+		padding-inline: 12px;
+	}
+
+	// ── Libellés : flottant (NcInputField, NcTextArea) muted, azure-text au focus, rouge en erreur ──
+	// Poids (0,3,0) : au-dessus de la règle de @nextcloud/vue (0,2,0), injectée après nos feuilles.
+	// Graisse normale à tous les états (Nextcloud 9 : 500, hors charte ; la 1.x la posait par ses mixins).
+	.input-field__main-wrapper .input-field__label,
+	.textarea__main-wrapper .textarea__label {
+		color: var(--az-muted);
+		font-weight: $font-normal;
+	}
+	// Poids (0,5,0) : au-dessus de la règle de @nextcloud/vue 9 (0,4,0), injectée après nos feuilles.
+	:is(.input-field__main-wrapper, .textarea__main-wrapper) :is(.input-field__input, .textarea__input):focus + :is(.input-field__label, .textarea__label) {
+		// !important : des contextes (fenêtres, recherche unifiée) fixent la couleur du libellé posé sur le
+		// contour à un poids plus fort ; au focus, il prend toujours la couleur du focus.
+		color: var(--az-focus) !important;
+	}
+	:is(.input-field__main-wrapper .input-field__input.input-field__input--error, .textarea__main-wrapper .textarea__input.textarea__input--error) + :is(.input-field__label, .textarea__label) {
+		color: var(--az-err) !important;
+	}
+	// Libellé posé sur le contour : 13 px (Nextcloud), graisse normale (500 chez Nextcloud, hors charte).
+	// Plus long que la place laissée par Nextcloud (A-18) : il peut courir sur tout le contour, icône de fin
+	// comprise, au lieu de s'arrêter avant elle (texte abrégé à 280 px dans un champ de 340). Toujours à sa
+	// largeur propre (fond paper limité au texte), jamais au-delà du champ : il part après le retrait de début de
+	// la saisie (--input-padding-start de @nextcloud/vue, plus grand derrière une icône de début : loupe de la
+	// recherche unifiée) et s'arrête à 2 px du bord de fin, marges intérieures comprises (border-box) : avec
+	// 100 % - 16 px en boîte de contenu, le libellé de la recherche unifiée (34), décalé de 10 px et bordé de 8 px,
+	// débordait du champ de 10 px, à 6 px du bord de la fenêtre au téléphone.
+	.input-field__main-wrapper .input-field__input:is(:focus, :not(:placeholder-shown)) + .input-field__label {
+		font-weight: $font-normal;
+		inset-inline-end: auto;
+		box-sizing: border-box;
+		max-width: calc(100% - var(--input-padding-start, 12px) - 4px);
+		margin-inline-end: 0;
+	}
+
+	// ── Bouton intégré (œil, effacer) : icône muted (bouton d'icône seule de Nextcloud, 20 px) ──
+	.input-field__trailing-button.button-vue {
+		color: var(--color-text-maxcontrast);
+		&:hover {
+			background-color: transparent;
+			color: var(--color-main-text);
+		}
+	}
+	// Anneau de focus tracé dans le bouton : à l'extérieur, il recouvrait le filet du champ.
+	.input-field__trailing-button.button-vue:focus-visible {
+		outline-offset: -2px;
+	}
+
+	// ── Nextcloud 9 : contour par ombre (1,3:1) → filet plein du composant ──
+	.input-field .input-field__input,
+	.textarea .textarea__input {
+		--input-border-box-shadow-light: none;
+		--input-border-box-shadow-dark: none;
+	}
+}
+
+// Écran tactile étroit : 44 px (la zone cliquable de Nextcloud y vaut 44 px) et texte de 16 px (charte :
+// sans quoi iOS agrandit la page à la saisie, A-05). Dans le bloc tactile de la feuille commune.
+@mixin champs-tactile {
+	--az-champ-police: 16px;
+	// Saisies natives d'une ligne : 16 px aussi. Poids d'un élément typé (0,1,1), juste au-dessus du cœur
+	// (chargé avant) : une app qui donne sa propre taille à un champ (titres de Formulaires) la garde.
+	@at-root :where(#content, .modal-container:not(#viewer *, .viewer *), .v-popper__popper, .event-popover) input:is([type='text'], [type='password'], [type='email'], [type='url'], [type='number'], [type='search'], [type='tel'], [type='date'], [type='time'], [type='datetime-local'], :not([type])):not(:where(.input-field__input, .vs__search, .mx-input, .dp__input, .native-datetime-picker--input, .native-datetime-picker__input)) {
+		font-size: var(--az-champ-police, #{$az-t-corps});
+	}
+	// Pas dans la visionneuse (éditeurs tiers qui dessinent leurs champs), comme $c-portee ; :where() : poids inchangé.
+	.input-field__main-wrapper .input-field__input:not(.vs__search *),
+	input:is([type='text'], [type='password'], [type='email'], [type='url'], [type='number'], [type='search'], [type='tel'], [type='date']):not(.vs__search, .vs__search *, .input-field__input, :where(#viewer *, .viewer *)) {
+		height: 44px !important;
+		min-height: 44px !important;
+	}
+	// Bouton dans le champ (« œil » des mots de passe, effacer…) : Nextcloud le dessine 4 px plus petit
+	// que la zone cliquable (40 px) ; 44 px, centré dans la hauteur du champ (comme sur la page de
+	// connexion). Le retrait du texte suit déjà la zone cliquable.
+	.input-field__trailing-button.button-vue {
+		--button-size: 44px;
+		inset-block: 0 !important;
+		width: 44px !important;
+		height: 44px !important;
+		margin-block: auto !important;
+		// Le champ fait lui aussi 44 px : le fond de survol (rond de 36 px) et l'anneau de focus sont
+		// tracés 4 px en retrait, à l'intérieur du filet, sans réduire la cible.
+		padding: 4px !important;
+		background-clip: content-box !important;
+		&:focus-visible {
+			outline-offset: -6px !important;
+		}
+	}
+	// Saisies que leur composant dessine à la taille du texte (15 px), hors des règles ci-dessus : date de
+	// NcDateTimePicker 9, message riche (NcRichContenteditable : Assistant, commentaires), recherche de l'en-tête
+	// (tablette). 16 px au doigt aussi (revue de design I2).
+	// Liste simple, pas de :is() final (charte, Durabilité 7).
+	.dp__input,
+	.rich-contenteditable__input,
+	.unified-search-input__input {
+		font-size: var(--az-champ-police, #{$az-t-corps});
+	}
+}
+
+// Calendrier de NcDateTimePicker 8 au doigt (vue2-datepicker : Photos 7, apps en @nextcloud/vue 8), où qu'il soit monté
+// (fenêtre, popover sur <body>, calendrier en ligne) : flèches, mois et année à la zone cliquable au lieu de ses 32 px.
+// L'en-tête prend la hauteur de ses boutons ; le texte reste centré. Inclus par le bloc tactile de la feuille commune,
+// donc sur les pages connectées ET les pages publiques (une app publique peut y monter ce calendrier) ; pas sur la
+// connexion, qui n'a pas ce bloc.
+@mixin calendriers-tactile {
+	.mx-calendar-header {
+		height: auto;
+		line-height: var(--default-clickable-area);
+	}
+	.mx-calendar-header .mx-btn {
+		min-width: var(--default-clickable-area);
+		min-height: var(--default-clickable-area);
+	}
+}

@@ -1,0 +1,23 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtres de Contacts : paramètres (carnets d'adresses), dans la feuille de Contacts (retirée de la feuille commune, lot L4).
+ * L'ancienne fenêtre « Nouveau carnet d'adresses » (.new-addressbook-modal, absente de Contacts 8) est retirée.
+ */
+
+@mixin contacts-fenetres {
+	// Paramètres de Contacts › carnets d'adresses : la description d'un carnet tient sur une ligne et sortait de la
+	// fenêtre au téléphone (« Carnet d'adresses système qui regroupe tous les comptes », coupé au bord, sans « … »).
+	// Elle s'arrête au bord de sa rangée, avec des points de suspension.
+	.settings-addressbook-list .addressbook__content {
+		min-width: 0;
+	}
+	.settings-addressbook-list .addressbook__description {
+		min-width: 0;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}

@@ -1,0 +1,393 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtre de statut (app user_status : « Statut en ligne », ouverte depuis le tableau de bord et depuis le menu du
+ * compte, donc sur toutes les pages : feuille commune). Le cadre de la fenêtre (rayon, voile, croix) est celui de
+ * toutes les fenêtres ; ce fichier ne règle que son contenu.
+ *
+ * Mêmes règles sur Nextcloud 34 et 35 (même composant SetStatusModal). Poids : la feuille de l'app est injectée
+ * APRÈS les nôtres, à (0,2,0) pour une classe et (0,4,0) pour un choix coché ; chaque règle part donc de
+ * `:root .set-status-modal` (au moins (0,3,0), (0,5,0) pour un choix coché) et gagne quel que soit
+ * l'ordre de chargement. Sur Nextcloud, les libellés de ces choix étaient une grille de trois colonnes
+ * (44 px | 1fr | 2fr) : au téléphone, « Ne pas déranger » tenait dans 90 px, sur quatre lignes (C1-06) ; le choix
+ * coché portait un anneau d'encre de 2 px, plus un halo (C1-10).
+ *
+ * Marges : contenu et titre alignés, à 24 px des bords (16 px au téléphone) — --az-statut-marge.
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+@use '../composants/bouton';
+
+@mixin statut {
+	.set-status-modal {
+		--az-statut-marge: #{$az-s-5};
+		padding: 0;
+		@media (max-width: $bp-640) {
+			--az-statut-marge: #{$az-s-4};
+		}
+
+		// ── En-tête : titre collant, aligné sur le contenu ─────────────────────────────────────────────
+		> .set-status-modal__header {
+			position: sticky;
+			z-index: 1;
+			inset-block-start: 0;
+			box-sizing: border-box;
+			min-height: 0;
+			margin: 0;
+			padding-block: $az-s-4;
+			// Côté fin : place de la croix de fermeture (44 px à 6 px du bord).
+			padding-inline: var(--az-statut-marge) $az-s-8;
+			border-bottom: 1px solid $theme-divider;
+			background-color: $colour-background;
+			color: $colour-forground;
+			font-size: $text-heading-3;
+			line-height: $leading-22;
+			font-weight: $font-semibold;
+			text-align: start;
+		}
+
+		// ── Statut en ligne : cinq choix en tuiles (rangées), l'un sous l'autre ────────────────────────
+		// Tuile : pastille de 24 px | nom (15 px, 600) et, en dessous, sa précision (13 px, « muted ») ;
+		// coché : teinte azure/10 + filet bleu de marque ; survol (souris seulement : rien ne reste « collé »
+		// au doigt) : fond canvas.
+		.set-status-modal__online-status {
+			display: flex;
+			flex-direction: column;
+			gap: $az-s-2;
+			margin: 0 var(--az-statut-marge);
+			padding-block: var(--az-statut-marge);
+			border-bottom: 1px solid $theme-divider;
+		}
+		// (Posé depuis la liste : (0,4,0), devant le survol de l'app, (0,3,0), qui restait « collé » au doigt.)
+		.set-status-modal__online-status .user-status-online-select__label {
+			display: grid;
+			grid-template-columns: 24px minmax(0, 1fr);
+			align-items: center;
+			align-content: center;
+			column-gap: $az-s-3;
+			row-gap: 0;
+			box-sizing: border-box;
+			height: auto;
+			min-height: max(48px, var(--default-clickable-area));
+			margin: 0;
+			padding: $az-s-2 $az-s-3;
+			border: 1px solid $theme-divider;
+			border-radius: $az-r-md;
+			outline: none;
+			box-shadow: none;
+			background-color: $colour-background;
+			color: $colour-forground;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $az-g-semi;
+			transition: transition-douce();
+			@media (hover: hover) {
+				&:hover {
+					background-color: var(--az-canvas);
+				}
+			}
+		}
+		// Pastille de statut, centrée sur le nom et sa précision (deux rangées de la grille).
+		.user-status-online-select__icon-wrapper {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 24px;
+			height: 24px;
+			margin: 0;
+		}
+		.user-status-online-select__subline {
+			grid-column: 2;
+			grid-row: 2;
+			margin: 0;
+			color: $colour-forground-1;
+			font-size: $az-t-meta;
+			line-height: $az-l-meta;
+			font-style: normal;
+			font-weight: $az-g-normal;
+			&:empty {
+				display: none;
+			}
+		}
+		.user-status-online-select__input:checked + .user-status-online-select__label {
+			border-color: $colour-brand;
+			outline: none;
+			box-shadow: none;
+			background-color: $colour-primary-50;
+		}
+		// Focus clavier (le bouton radio est masqué : l'anneau va sur la tuile). Après le coché : il l'emporte.
+		.user-status-online-select__input:focus-visible + .user-status-online-select__label {
+			outline: 2px solid var(--az-focus);
+			outline-offset: 2px;
+		}
+
+		// ── Message de statut ───────────────────────────────────────────────────────────────────────────
+		form {
+			display: flex;
+			flex-direction: column;
+			gap: $az-s-4;
+			padding: var(--az-statut-marge);
+			> h3 {
+				order: 0;
+			}
+		}
+		form > .set-status-modal__header {
+			min-height: 0;
+			margin: 0;
+			color: $colour-forground;
+			font-size: $az-t-carte;
+			line-height: $az-l-carte;
+			font-weight: $az-g-gras;
+			text-align: start;
+		}
+		// Bouton de l'émoji et champ du message, sur une rangée (même hauteur : la zone cliquable).
+		.set-status-modal__custom-input {
+			order: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: $az-s-2;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+		}
+		.custom-input {
+			display: flex;
+			align-items: flex-end;
+			gap: $az-s-2;
+			width: 100%;
+			// Bouton de l'émoji (tertiaire) : rond cerclé d'un filet, de la hauteur du champ.
+			.button-vue {
+				width: var(--default-clickable-area);
+				height: var(--default-clickable-area);
+				min-height: 0;
+				padding: 0;
+				border: 1px solid $theme-divider;
+				border-radius: 50%;
+				.button-vue__icon {
+					width: 100%;
+					height: 100%;
+					font-size: $az-t-carte;
+				}
+			}
+		}
+		.custom-input__container {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+		// « Effacer le statut après » : libellé à gauche de la liste (au-dessus au téléphone), aligné sur son
+		// centre ; la liste a la hauteur des autres champs (composant des listes déroulantes).
+		.clear-at-select {
+			order: 2;
+			display: flex;
+			align-items: center;
+			gap: $az-s-3;
+			margin: 0;
+			@media (max-width: $bp-640) {
+				flex-direction: column;
+				align-items: stretch;
+				gap: $az-s-1;
+			}
+		}
+		.clear-at-select__label {
+			flex: none;
+			margin: 0;
+			color: $colour-forground;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $az-g-semi;
+			text-align: start;
+		}
+		.clear-at-select__select {
+			flex: 1 1 auto;
+			min-width: 0;
+			margin: 0;
+		}
+		// Statuts prédéfinis : tuiles comme les choix du haut. Le message et son échéance coulent comme une
+		// phrase (« En trajet domicile-travail – dans 30 minutes ») : l'échéance passe à la ligne entière
+		// quand elle ne tient pas, alignée sur le message, jamais coupée au milieu d'un mot.
+		.predefined-statuses-list {
+			order: 4;
+			display: flex;
+			flex-direction: column;
+			gap: $az-s-2;
+			width: 100%;
+			margin: 0;
+		}
+		.predefined-status {
+			margin: 0;
+			padding: 0;
+		}
+		.predefined-status__label {
+			position: relative;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			align-content: center;
+			column-gap: $az-s-2;
+			box-sizing: border-box;
+			height: auto;
+			min-height: max(40px, var(--default-clickable-area));
+			margin: 0;
+			padding-block: $az-s-2;
+			padding-inline: $az-s-3 + 24px + $az-s-3 $az-s-3;
+			border: 1px solid $theme-divider;
+			border-radius: $az-r-md;
+			outline: none;
+			box-shadow: none;
+			background-color: $colour-background;
+			color: $colour-forground;
+			transition: transition-douce();
+			@media (hover: hover) {
+				&:hover {
+					background-color: var(--az-canvas);
+				}
+			}
+		}
+		.predefined-status__label--icon {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: $az-s-3;
+			width: 24px;
+			height: auto;
+			margin: 0;
+			padding: 0;
+			transform: translateY(-50%);
+			font-size: $az-t-carte;
+			line-height: $az-l-carte;
+			text-align: center;
+		}
+		.predefined-status__label--message {
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+			color: $colour-forground;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $az-g-semi;
+			overflow-wrap: break-word;
+		}
+		.predefined-status__label--clear-at {
+			margin: 0;
+			padding: 0;
+			color: $colour-forground-1;
+			font-size: $az-t-meta;
+			line-height: $leading-20;
+			font-weight: $az-g-normal;
+			&::before {
+				content: none;
+			}
+		}
+		.predefined-status__input:checked + .predefined-status__label {
+			border-color: $colour-brand;
+			background-color: $colour-primary-50;
+		}
+		.predefined-status__input:focus-visible + .predefined-status__label {
+			outline: 2px solid var(--az-focus);
+			outline-offset: 2px;
+		}
+		// Statut posé automatiquement (appel, agenda) : indication, puis le statut précédent à rétablir.
+		.set-status-modal__automation-hint {
+			margin: 0;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+		}
+		// Rangée « statut précédent » (icône, message, « Précédemment défini », bouton « Réinitialiser le statut ») :
+		// passage à la ligne. Sur une seule ligne, le message se tassait mot par mot et le bouton sortait de la
+		// fenêtre au téléphone (R-114-06, fenêtre : −28 px à 390 px). Le bouton se range au bout de la ligne, ou seul
+		// sur la ligne suivante, calé à droite comme les actions des fenêtres. Grille : icône | message puis
+		// « Précédemment défini » en dessous | bouton ; au téléphone, le bouton passe sous le texte.
+		.predefined-status.backup-status {
+			display: grid;
+			grid-template-columns: var(--default-clickable-area) minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 0 $az-s-2;
+			padding-inline: 0;
+			.backup-status__reset-button {
+				grid-column: 3;
+				grid-row: 1 / span 2;
+				max-width: 100%;
+				.button-vue {
+					max-width: 100%;
+				}
+				@media (max-width: $bp-640) {
+					grid-column: 2 / 4;
+					grid-row: 3;
+					justify-self: end;
+					margin-top: $az-s-2;
+				}
+			}
+			.predefined-status__icon {
+				grid-row: 1 / span 2;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: var(--default-clickable-area);
+				height: var(--default-clickable-area);
+			}
+			span {
+				padding-inline: 0;
+				font-size: $az-t-corps;
+				line-height: $leading-20;
+			}
+			.predefined-status__message {
+				grid-column: 2;
+				grid-row: 1;
+				min-width: 0;
+				overflow-wrap: anywhere;
+				font-weight: $az-g-normal;
+				color: $colour-forground;
+			}
+			.predefined-status__clear-at {
+				grid-column: 2;
+				grid-row: 2;
+				color: $colour-forground-1;
+			}
+		}
+		// Actions : « Effacer le message » cerclé (secondaire) puis « Enregistrer » (principal), rangée centrée,
+		// espacée de 8 px comme les pieds de fenêtre (.dialog__actions) ; au téléphone, l'un sous l'autre sur toute
+		// la largeur, avec le même écart.
+		.status-buttons {
+			order: 5;
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			margin: 0;
+			.button-vue {
+				width: auto;
+				max-width: 100%;
+				margin: 0;
+			}
+			@media (max-width: $bp-640) {
+				flex-direction: column;
+				align-items: stretch;
+				.button-vue {
+					width: 100%;
+				}
+			}
+		}
+		// Écart et remplissage : la règle de l'app (`.set-status-modal .status-buttons[data-v-…]` : gap et
+		// remplissage de 3 px, chargée après la nôtre) a le même poids que `:root .set-status-modal .status-buttons`
+		// et la supplantait (boutons collés à 3 px). Classe doublée : (0,4,0), sans rien d'important.
+		.status-buttons.status-buttons {
+			gap: $az-s-2;
+			padding: 0;
+		}
+	}
+
+	// « Effacer le message de statut » (tertiaire) cerclé, comme une action secondaire de fenêtre. (.status-buttons
+	// n'existe que dans cette fenêtre : sélecteur court, les gabarits du bouton y ajoutent leurs descendants.)
+	.status-buttons > .button-vue--tertiary {
+		@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+	}
+
+	// Sélecteur d'émoji (NcEmojiPicker : bouton de l'émoji du message ; aussi Talk, Text) : la police de la page au
+	// lieu de la pile « système » d'emoji-mart (titres de catégorie en Helvetica/Arial). Les émojis eux-mêmes
+	// gardent leur police (repli automatique du navigateur).
+	.emoji-mart {
+		font-family: var(--font-face);
+	}
+}

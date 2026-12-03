@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Files left out of the App Store package (used by `make appstore` and krankerl).
-# Shipped: appinfo, lib, templates, l10n, img, css, js (incl. js/page), licences and readmes.
+# Shipped: appinfo, lib, templates, l10n, img, fonts, css, js, licences and readmes.
 
 # Version control and package files
 /.git
@@ -13,16 +13,17 @@
 /krankerl.toml
 /Makefile
 
-# Sources, compiled into css/ and js/page/ during the build
+# Sources, compiled into css/ and js/azure-has.js during the build
 /scss
 /src
 /scripts
-/webpack.config.js
 /eslint.config.mjs
 /stylelint.config.mjs
 /package.json
 /package-lock.json
 /node_modules
+# Ancien bundle de la page de présentation (retirée en 2.0.0), s'il reste d'une compilation antérieure
+/js/page
 
 # PHP tooling
 /composer.json

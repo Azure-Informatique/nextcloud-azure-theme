@@ -1,0 +1,68 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Gabarits des boutons d'action et des rangées de réglages des fenêtres (sortis de ui/_modal pour être partagés
+ * sans dépendance circulaire avec files/_picker ; ui/_modal les retransmet).
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+
+// Boutons d'action des fenêtres : ceux de la charte (pilule, hauteur des contrôles de Nextcloud).
+@mixin dialog-action-base {
+	min-height: var(--default-clickable-area);
+	padding: 4px 20px;
+	margin: 0;
+	border-radius: $rounded-full;
+	transition: transition-douce();
+	&:active {
+		scale: 0.97;
+	}
+}
+
+@mixin dialog-action-icon {
+
+	.button-vue__icon,
+	.icon-vue {
+		width: 16px;
+		height: 16px;
+		min-width: unset;
+		min-height: unset;
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+}
+
+@mixin dialog-action-text($colour) {
+	.button-vue__text {
+		margin: 0;
+		padding: 0;
+		font-size: $az-t-corps;
+		line-height: $leading-20;
+		font-weight: $font-semibold;
+		color: $colour;
+	}
+}
+
+@mixin form-item{
+	border: 0;
+	height: auto;
+	min-height: unset;
+	padding: 0;
+	#{css-module("formBoxItem__content")}{
+		padding-block: 8px;
+	}
+	label{
+		font-size: $az-t-corps;
+		line-height: $leading-20;
+		color: $colour-forground;
+		font-weight: $font-semibold;
+	}
+	&:hover{
+		background-color: transparent;
+	}
+}

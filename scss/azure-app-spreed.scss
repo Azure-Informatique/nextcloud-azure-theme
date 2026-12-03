@@ -8,8 +8,12 @@
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
 @use 'talk/talk' as talk;
+@use 'talk/talk-fenetres' as talk-fen;
 
 :root {
-	@include talk.talk-settings;
+	// Fenêtres de Talk, en tête : elles étaient dans la feuille commune, chargée avant celle de l'app.
+	@include talk-fen.talk-fenetres;
+	@include talk-fen.talk-settings;
+	@include talk-fen.talk-dialogs;
 	@include talk.talk-main;
 }

@@ -9,12 +9,21 @@
  */
 @use 'ui/sidebar' as side;
 @use 'calendar/calendar' as cal;
+@use 'composants/etat-vide' as vide;
+@use 'composants/case';
 
 :root {
+	// Paramètres et corbeille de l'Agenda, en tête : ils étaient dans la feuille commune, chargée avant celle de l'app.
+	@include cal.calendar-settings;
+	@include cal.calendar-trashbin;
+	@include cal.calendar-import;
+	@include cal.calendar-freebusy;
 	@include side.sidebar-calendar;
 	@include cal.calendar-edit-modal;
 	@include cal.calendar-proposal-editor;
 	@include cal.calendar-navigation;
+	// Cases de couleur des agendas du rail : composant case (seule app qui en montre).
+	@include case.cases-couleur;
 	@include cal.calendar-main;
 	@include cal.calendar-event-popover;
 	@include cal.calendar-edit-full;
@@ -22,4 +31,9 @@
 	@include cal.calendar-more-popover;
 	@include cal.calendar-repeat-modal;
 	@include cal.calendar-talk-modal;
+
+	// Vue Liste sans évènement : état vide d'une page (scss/composants/_etat-vide.scss).
+	.fc-list-empty .empty-content {
+		@include vide.etat-vide-page;
+	}
 }

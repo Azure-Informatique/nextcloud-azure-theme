@@ -2,13 +2,22 @@
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Activité (navigation de l'app ; le flux reste dans la feuille commune).
+ * Activité : page de l'app (flux, état vide, navigation).
  * Compilé en css/azure-app-activity.css et chargé, après css/azure-theme.css, sur les seules pages de l'app
  * (lib/Service/PageAssets.php). Rien ici ne doit pouvoir s'afficher ailleurs : ce qu'une app montre
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
+@use 'activity/activity' as act;
 @use 'ui/sidebar' as side;
+@use 'composants/etat-vide' as vide;
 
 :root {
+	// Flux : en tête, à la place qu'il avait dans la feuille commune (chargée avant celle de l'app).
+	@include act.activity;
 	@include side.sidebar-activity;
+
+	// Aucune activité : état vide d'une page (scss/composants/_etat-vide.scss).
+	.app-activity main .empty-content {
+		@include vide.etat-vide-page;
+	}
 }

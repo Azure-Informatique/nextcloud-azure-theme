@@ -1,0 +1,25 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons de forme : cinq rayons, pas un de plus (docs/charte.md, section « Jetons »).
+ */
+@use 'sass:math';
+
+$az-r-xs: 6px;    // cases à cocher, vignettes de fichier, étiquettes internes, pastilles d'évènement
+$az-r-md: 12px;   // champs, listes déroulantes, entrées de menu et de navigation, onglets
+$az-r-lg: 16px;   // cartes, panneaux, menus flottants, toasts
+$az-r-xl: 24px;   // fenêtres, grands conteneurs
+$az-r-pill: 999px; // boutons, badges, compteurs ; bouton d'icône seule : rond
+
+// Dérivé, pas un sixième rayon : la case de 14 px des gabarits du cœur (input.checkbox + label) prend le rayon de
+// la case du composant (6 px pour 20 px) ramené à son échelle — à 6 px, elle était presque ronde.
+$az-r-case-coeur: math.div($az-r-xs * 14, 20); // 4,2 px
+
+$az-formes: (
+	r-xs: $az-r-xs,
+	r-md: $az-r-md,
+	r-lg: $az-r-lg,
+	r-xl: $az-r-xl,
+	r-pill: $az-r-pill,
+);

@@ -1,0 +1,160 @@
+{
+	"_note": "Intentions du thème (tests/browser/intentions.mjs) : pour une liste de couples (sélecteur, propriété), la valeur VOULUE, comparée au style CALCULÉ dans le navigateur, sur chaque version de Nextcloud (34, 35, 36…). Une règle du thème qui ne gagne que par l'ordre de chargement des feuilles (battue par un style « scoped » injecté après elle sur une version, gagnante sur une autre : C2-01, B-04) fait échouer ce test sur la version où elle perd. Valeurs indépendantes de la variante (clair/sombre) et du cadre : chaque écran est rejoué aux largeurs données. « valeurs » : propriété → valeur attendue, ou liste de valeurs admises, ou { \"<largeur>\": valeur } quand elle dépend de la largeur ; « pseudo » : pseudo-élément mesuré ; « geometrie » : contrôles de position — « alignes » (bords de début à ± 1 px : début du texte d'un élément, ou bord de sa boîte avec « bord »: « boite »), « hauteurMax ».",
+	"ecrans": [
+		{
+			"id": "tableau-de-bord",
+			"url": "/apps/dashboard/",
+			"attendre": "#app-dashboard .panels .panel",
+			"largeurs": [
+				1440,
+				390
+			],
+			"intentions": [
+				{
+					"pourquoi": "Salutation : affiche alignée à gauche, blanche sur le champ azur, 32 px sous l'en-tête (24 au téléphone) — C2-01, B-04, F-01",
+					"selecteur": "#app-dashboard > h2",
+					"valeurs": {
+						"text-align": "start",
+						"font-weight": "800",
+						"font-size": {
+							"1440": "40px",
+							"390": "28px"
+						},
+						"line-height": {
+							"1440": "42px",
+							"390": "29.4px"
+						},
+						"color": "rgb(255, 255, 255)",
+						"background-color": "rgb(0, 103, 181)",
+						"margin-top": "0px",
+						"padding-top": {
+							"1440": "32px",
+							"390": "24px"
+						},
+						"padding-left": {
+							"1440": "24px",
+							"390": "16px"
+						}
+					}
+				},
+				{
+					"pourquoi": "Statut et météo alignés sous le titre (et non centrés), sur le champ ; l'un sous l'autre au téléphone",
+					"selecteur": "#app-dashboard > .statuses",
+					"valeurs": {
+						"justify-content": "flex-start",
+						"flex-direction": {
+							"1440": "row",
+							"390": "column"
+						},
+						"align-items": {
+							"1440": "center",
+							"390": "flex-start"
+						},
+						"background-color": "rgb(0, 103, 181)",
+						"margin-top": "0px",
+						"margin-bottom": "0px"
+					}
+				},
+				{
+					"pourquoi": "Pilules translucides (couleur à opacité, jamais de flou d'arrière-plan)",
+					"selecteur": "#app-dashboard > .statuses li:last-child .button-vue",
+					"valeurs": {
+						"backdrop-filter": "none",
+						"color": "rgb(255, 255, 255)",
+						"background-color": [
+							"color(srgb 1 1 1 / 0.07)",
+							"rgba(255, 255, 255, 0.07)"
+						]
+					}
+				},
+				{
+					"pourquoi": "Plongée : aplat azur de 104 px derrière la première rangée de cartes",
+					"selecteur": "#app-dashboard > .panels",
+					"pseudo": "::before",
+					"valeurs": {
+						"height": "104px",
+						"background-color": "rgb(0, 103, 181)"
+					}
+				},
+				{
+					"pourquoi": "En-tête de carte : titre de carte (17/24, 700)",
+					"selecteur": "#app-dashboard .panel--header h2",
+					"valeurs": {
+						"font-size": "17px",
+						"line-height": "24px",
+						"font-weight": "700"
+					}
+				}
+			],
+			"geometrie": [
+				{
+					"pourquoi": "Texte du titre et première pilule sur le même bord de début (± 1 px)",
+					"alignes": [
+						"#app-dashboard > h2",
+						{
+							"sel": "#app-dashboard > .statuses > li:first-child .button-vue",
+							"bord": "boite"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fenetre-de-statut",
+			"url": "/apps/dashboard/",
+			"attendre": "#app-dashboard .statuses li button",
+			"cliquer": "#app-dashboard .statuses li:first-child button",
+			"apres": ".set-status-modal .user-status-online-select__label",
+			"largeurs": [
+				1440,
+				390
+			],
+			"intentions": [
+				{
+					"pourquoi": "Choix du statut en ligne : pastille puis nom et précision (et non la grille 44 px | 1fr | 2fr de Nextcloud) — C1-06",
+					"selecteur": ".set-status-modal .user-status-online-select__label",
+					"valeurs": {
+						"display": "grid",
+						"font-weight": "600"
+					}
+				},
+				{
+					"pourquoi": "Choix coché : teinte et filet de marque, sans l'anneau d'encre ni le halo de Nextcloud — C1-10",
+					"selecteur": ".set-status-modal .user-status-online-select__input:checked + .user-status-online-select__label",
+					"valeurs": {
+						"outline-style": "none",
+						"box-shadow": "none"
+					}
+				},
+				{
+					"pourquoi": "Titre de la fenêtre et contenu alignés (24 px, 16 au téléphone)",
+					"selecteur": ".set-status-modal > .set-status-modal__header",
+					"valeurs": {
+						"padding-left": {
+							"1440": "24px",
+							"390": "16px"
+						},
+						"text-align": "start"
+					}
+				}
+			],
+			"geometrie": [
+				{
+					"pourquoi": "« Ne pas déranger » et sa précision : nom sur une ligne, rangée de 64 px au plus (98 px et 4 lignes au téléphone avant correction — C1-06)",
+					"hauteurMax": "#user-status-online-status-dnd + .user-status-online-select__label",
+					"px": 64
+				},
+				{
+					"pourquoi": "Titre de la fenêtre et premier choix sur le même bord de début (± 1 px)",
+					"alignes": [
+						".set-status-modal > .set-status-modal__header",
+						{
+							"sel": ".set-status-modal .user-status-online-select__label",
+							"bord": "boite"
+						}
+					]
+				}
+			]
+		}
+	]
+}

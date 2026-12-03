@@ -1,0 +1,296 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtre (NcModal, NcDialog de @nextcloud/vue 8 et 9) : composant unique, posé sur les classes publiques
+ * (.modal-mask, .modal-wrapper, .modal-container, .modal-container__close, .dialog__name, .dialog__actions).
+ * Charte : fond paper, rayon 24 px, filet line, ombre float, un seul voile (nuit/50), titre « titre de carte »
+ * (17 px, 700) aligné au début, croix ronde de 40 px (44 px au doigt) à 16 px du coin ; au téléphone
+ * (sous 640 px) une petite fenêtre (confirmation) reste une carte centrée à 16 px des bords, les autres passent
+ * en plein écran sous l'en-tête de la fenêtre, sans rayon ; boutons du pied qui passent à la ligne au lieu
+ * d'être tronqués. La visionneuse (Viewer) n'est pas une fenêtre : $fenetre
+ * l'exclut partout, elle garde son propre cadre (files/_viewer).
+ *
+ * Deux mixins, deux places dans la cascade (lib/Service/PageAssets.php fixe l'ordre des feuilles) :
+ *  - fenetre : en-tête, titre et croix, en tête du bloc des fenêtres de la feuille commune (azure-theme.css) :
+ *    une fenêtre propre à une app (feuille de l'app, chargée après) peut encore les régler ;
+ *  - fenetre-cadre : voile, cadre et présentation au téléphone, dans la feuille finale (azure-cadre.css) : ils
+ *    l'emportent sur les règles des apps et sur celles de @nextcloud/vue (injectées après nos feuilles, d'où le
+ *    poids de (0,4,0) : .modal-wrapper .modal-container[data-v-…] pèse (0,3,0)).
+ * Les règles propres à une fenêtre (contenu) sont ailleurs : fenêtres transverses dans ui/_modal.scss
+ * (sélecteur de fichiers, recherche unifiée, paramètres d'app, mot de passe…), fenêtres d'une app dans sa feuille.
+ */
+@use 'sass:string';
+@use '../variables' as *;
+@use '../themes' as *;
+
+// Poids du cadre final : au-dessus de .modal-wrapper .modal-container[data-v-…] de NcModal.
+$cadre: '.modal-mask .modal-wrapper .modal-container#{$fenetre}';
+
+@mixin fenetre {
+	.modal-container#{$fenetre} {
+		// Croix : bouton d'icône rond de 40 px (44 px au doigt, zone cliquable de Nextcloud), centré sur la
+		// hauteur du titre (55 px) à 16 px du bord ; fond canvas, teinte au survol.
+		.modal-container__close {
+			inset-inline-end: 16px;
+			top: 8px;
+			// max() : 40 px, ou la zone cliquable de Nextcloud quand elle est plus grande (44 px au doigt, bloc tactile de
+			// azure-theme.scss) ; écrite en dur, la croix de TOUTES les fenêtres restait à 40 px au doigt (revue v2).
+			width: max(40px, var(--default-clickable-area)) !important;
+			height: max(40px, var(--default-clickable-area));
+			border-radius: $rounded-full;
+			background-color: $colour-gray-100;
+
+			@media (max-width: $bp-640) {
+				z-index: 2;
+			}
+			// Écran tactile : la croix prend 44 px (cible au doigt), recentrée sur le titre.
+			@media (pointer: coarse) {
+				top: 6px;
+			}
+
+			&:hover {
+				background-color: $colour-primary-50;
+			}
+		}
+
+		// Titre de NcDialog : « titre de carte » (17 px, 700), aligné au début, séparé du contenu par un
+		// filet ; place réservée à la croix au bout de la ligne (un titre long passe à la ligne au lieu de passer
+		// sous la croix : « Confirmer la suppression définitive » au téléphone).
+		.dialog__name {
+			margin: 0;
+			padding-block: 16px;
+			padding-inline: 16px calc(16px + 40px + 8px);
+			min-height: unset;
+			border-bottom: 1px solid $theme-divider;
+			text-align: start;
+			font-size: $az-t-carte;
+			// Interligne de 22 px (1.x) : hauteur de l'en-tête inchangée (55 px), aucun contenu de fenêtre ne bouge.
+			line-height: $leading-22;
+			font-weight: $font-bold;
+			color: $colour-forground;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			text-wrap: balance;
+		}
+
+		// Contenu et pied de NcDialog, pour TOUTES les fenêtres : le cadre du thème retire le remplissage que NcDialog
+		// pose sur la fenêtre (12 px à gauche, padding: 0 de ui/_modal.scss, pour que le titre et son filet aillent
+		// d'un bord à l'autre) ; sans reprise, le texte, les champs et les boutons collaient au bord gauche
+		// (confirmation de l'Assistant, « Limiter à des groupes », « Ajouter un stockage »… rattrapés un par un).
+		// Contenu et pied le reprennent ici, alignés sur le titre (16 px, ordinateur et téléphone). Une fenêtre qui
+		// dessine son contenu autrement (colonne de navigation des paramètres d'app et du sélecteur de fichiers, contenu
+		// pleine largeur) garde sa règle, plus lourde. Poids (0,3,0) : passe devant .dialog__content[data-v-…] de NcDialog.
+		// Le pied n'a pas de marge latérale : au téléphone NcDialog en pose une de 12 px, qui s'ajoutait aux 16 px.
+		.dialog__content {
+			padding-inline: 16px;
+		}
+		.dialog__actions {
+			margin-inline: 0;
+			padding-inline: 16px;
+		}
+	}
+}
+
+@mixin fenetre-cadre {
+	// ── Voile : nuit/50 pour toutes les fenêtres ────────────────────────────
+	// Variable de NcModal ; le voile clair (--light) reste celui de Nextcloud. Le voile « sombre » de NcModal
+	// (.modal-mask--dark, ≈ 92 % : fenêtre de statut) revient à 50 % : un seul voile (C1-09). La visionneuse garde
+	// le sien (96 %, files/_viewer).
+	.modal-mask:not(.modal-mask--light) {
+		--backdrop-color: #{string.unquote($brand-nuit-rgb)};
+	}
+	.modal-mask.modal-mask--dark:not(#viewer, .viewer) {
+		background-color: rgba(var(--backdrop-color), 0.5);
+	}
+
+	// ── Cadre : paper, rayon 24 px, filet line, ombre float ─────────────────
+	// Un seul rayon pour toutes les fenêtres (16 px relevés sur 8 fenêtres sur 9, la règle de NcModal passant
+	// devant celle du thème : A-09, C1-08, B-07). Filet line : en sombre, la fenêtre et la page voilée sont
+	// presque du même ton.
+	// Pas la visionneuse : son conteneur est transparent, posé sur son propre voile ; l'ombre float y peignait une
+	// bande plus sombre de 50 px au bas de l'écran (C1-04). :where() : poids inchangé (0,2,0).
+	.modal-mask:not(:where(#viewer, .viewer)) .modal-container {
+		background-color: $colour-background;
+		box-shadow: $box-shadow-3 !important;
+	}
+	#{$cadre} {
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-20;
+	}
+	// Fenêtre pleine page (NcModal size=full : éditeur complet de l'Agenda au téléphone et à la tablette) : elle
+	// occupe tout l'écran, sans rayon ni filet, comme le plein écran des autres fenêtres au téléphone (les coins
+	// arrondis laissaient voir le voile aux quatre coins de l'écran). Sur ordinateur, l'Agenda en fait une fenêtre
+	// centrée à son cadre (calendar/_calendar.scss) : non concernée.
+	@media (max-width: $bp-1023) {
+		.modal-mask .modal-wrapper.modal-wrapper--full .modal-container#{$fenetre} {
+			border: 0;
+			border-radius: 0;
+		}
+	}
+	.modal-mask .modal-container .modal-container__close {
+		border-radius: 50%;
+	}
+
+	// ── Titres ──────────────────────────────────────────────────────────────
+	.dialog__name,
+	.modal-name,
+	.modal-container h2.dialog__name {
+		font-size: $az-t-carte;
+		font-weight: $font-bold;
+		color: $colour-forground;
+		text-transform: none;
+		letter-spacing: normal;
+	}
+	// Titre d'une NcModal posé au-dessus de la fenêtre, sur le voile (hors visionneuse) : bulle « nuit »
+	// à texte blanc, lisible quel que soit le contenu voilé (blanc sur voile clair : 3:1 seulement).
+	.modal-mask:not(#viewer):not(.modal-mask--opaque) .modal-header :is(.modal-name, .modal-header__name) {
+		width: fit-content;
+		max-width: calc(100% - 32px);
+		margin-inline: auto;
+		padding: 2px 12px;
+		border-radius: $rounded-full;
+		background-color: string.unquote($brand-nuit);
+		color: $colour-white;
+		font-size: $az-t-meta;
+		font-weight: $font-semibold;
+	}
+
+	// ── Pied : boutons à la ligne plutôt que tronqués ──────────────────────
+	// « Copier vers Documents » réduit à 104 px sur 149, « Déplacer vers… » (C1-20) : les boutons gardent leur
+	// libellé entier et passent à la ligne quand ils ne tiennent pas côte à côte.
+	.modal-container#{$fenetre} .dialog__actions {
+		flex-wrap: wrap;
+		> .button-vue {
+			max-width: 100%;
+		}
+	}
+
+	// ── Téléphone : deux présentations, selon la taille de la fenêtre ───────
+	// Sous 640 px, des règles de fenêtre fixaient une largeur, une hauteur ou une position (carte flottante de
+	// 300 px, feuille partielle à rayon 12, fenêtre sous l'en-tête de la page : quatre présentations, A-06) ; il n'en
+	// reste que deux, choisies par la taille que l'app donne à sa fenêtre (classes publiques .modal-wrapper--small,
+	// --normal, --large, --full de NcModal, @nextcloud/vue 8 et 9 ; NcDialog est small par défaut) :
+	//  - petite fenêtre (confirmation courte) : une carte centrée, à 16 px des bords, rayon 24, boutons en bas de la
+	//    carte (Nextcloud garde lui aussi une carte pour les petites NcDialog sous 512 px) ;
+	//  - fenêtre normale ou grande : plein écran sous son en-tête (celui de NcModal : titre et croix sur le voile,
+	//    --modal-header-offset ; sans en-tête, dès le haut), sans rayon ni filet.
+	// !important : les règles de fenêtre qu'elles remplacent le sont. Les boutons du pied s'étirent et s'empilent
+	// quand deux libellés ne tiennent pas sur une ligne.
+	// Fenêtres « pleine page » (NcModal size=full : éditeur complet de l'Agenda…) : déjà plein écran depuis le haut,
+	// réglées par leur app ; non concernées.
+	@media (max-width: $bp-640) {
+		// Poids (0,5,0) : passe devant .dialog__modal .modal-wrapper.modal-wrapper--small .modal-container de NcDialog
+		// (largeur ajustée au contenu, rayon de Nextcloud), injectée après nos feuilles.
+		.modal-mask .modal-wrapper.modal-wrapper--small .modal-container#{$fenetre} {
+			box-sizing: border-box;
+			position: relative !important;
+			top: auto !important;
+			inset-inline-start: auto !important;
+			width: calc(100% - 32px) !important;
+			max-width: none !important;
+			height: auto !important;
+			max-height: calc(100% - 2 * var(--modal-header-offset, 0px) - 32px) !important;
+			margin: 0 !important;
+			transform: none !important;
+			// !important : Nextcloud 35 pose son rayon (12 px) sur les petites NcDialog du cœur à poids plus fort.
+			border-radius: $rounded-20 !important;
+		}
+		.modal-mask .modal-wrapper:not(.modal-wrapper--full, .modal-wrapper--small) .modal-container#{$fenetre} {
+			box-sizing: border-box;
+			position: absolute !important;
+			// --az-fenetre-decalage : fenêtre sous un en-tête (plus bas) ; sinon le décalage de NcModal.
+			top: var(--az-fenetre-decalage, var(--modal-header-offset, 0px)) !important;
+			inset-inline-start: 0 !important;
+			width: 100% !important;
+			max-width: none !important;
+			height: calc(100% - var(--az-fenetre-decalage, var(--modal-header-offset, 0px))) !important;
+			max-height: none !important;
+			margin: 0 !important;
+			transform: none !important;
+			border: 0;
+			border-radius: 0;
+		}
+		.modal-container#{$fenetre} .dialog__actions {
+			> .button-vue {
+				flex: 1 1 auto;
+			}
+		}
+		// Fenêtre plein écran sous son en-tête (titre de NcModal, « Soutenir ce projet » des Signets) : sur le voile,
+		// le titre se posait sur l'en-tête de la page resté visible (icônes fantômes derrière lui) et la croix, dans
+		// la fenêtre, tombait sur la rangée suivante (revue de design I13). L'en-tête de la fenêtre est opaque, à la
+		// couleur de la fenêtre, filet en bas, titre à gauche ; la croix remonte sur sa rangée.
+		// Couleurs lues sur le voile, dans la palette de la page : NcModal pose data-theme-dark sur son en-tête (prévu
+		// pour le voile sombre), qui y reçoit la palette sombre (_palette.scss, sous-arbres forcés) ; lues sur l'en-tête,
+		// elles donnaient une barre nuit à texte blanc en thème clair (seconde revue du lot design, 2).
+		.modal-mask {
+			--az-fenetre-fond: #{$colour-background};
+			--az-fenetre-texte: #{$colour-forground};
+			--az-fenetre-filet: #{$theme-divider};
+			--az-fenetre-survol: var(--color-background-hover);
+		}
+		// Ni la visionneuse (#viewer ou .viewer selon la version), ni une petite fenêtre (carte centrée : son titre reste
+		// la bulle posée sur le voile, au-dessus). .modal-mask doublé : au poids de la bulle du titre ci-dessus.
+		.modal-mask.modal-mask:not(#viewer, .viewer):not(:has(> .modal-wrapper--small)) > .modal-header {
+			box-sizing: border-box;
+			border-bottom: 1px solid var(--az-fenetre-filet);
+			background-color: var(--az-fenetre-fond);
+			color: var(--az-fenetre-texte);
+			.modal-name,
+			.modal-header__name {
+				width: auto;
+				max-width: none;
+				margin-inline: $az-s-4 calc(var(--default-clickable-area) + #{$az-s-3});
+				padding: 0;
+				border-radius: 0;
+				background-color: transparent;
+				color: var(--az-fenetre-texte);
+				font-size: $az-t-carte;
+				font-weight: $font-bold;
+				text-align: start;
+			}
+			// Boutons d'en-tête d'une fenêtre (actions) : à l'encre de la fenêtre, pas au blanc de la palette sombre.
+			.icons-menu {
+				--color-main-text: var(--az-fenetre-texte);
+				--color-background-hover: var(--az-fenetre-survol);
+				color: var(--az-fenetre-texte);
+			}
+		}
+		// La fenêtre commence sous son en-tête, la croix remonte dans l'en-tête (seconde revue du lot design, 1) :
+		//  - décalage : celui de NcModal (--modal-header-offset, hauteur de l'en-tête), ou la hauteur de l'en-tête de la
+		//    page quand le composant ne le définit pas (@nextcloud/vue 8 ancien : Signets 16 sur Nextcloud 34, dont la
+		//    fenêtre partait du haut de l'écran, son contenu sous le titre) ;
+		//  - la fenêtre ne rogne plus la croix : @nextcloud/vue 9 la met en overflow: auto (8 : visible) ; le contenu
+		//    (.modal-container__content, étiré à la hauteur de la fenêtre et en overflow: auto dans les deux versions)
+		//    reste seul à défiler ;
+		//  - la croix passe au-dessus de l'en-tête (z-index 10001 de NcModal, même plan : sans cela elle y était peinte
+		//    dessous, invisible et sans prise) ;
+		//  - pas quand l'app masque l'en-tête (le contenu porte son titre : Agenda, Photos, App API, Collectives…) : elle
+		//    pose --az-fenetre-entete: 0 (mixin entete-masque) et la croix reste dans la fenêtre.
+		.modal-mask.modal-mask:not(#viewer, .viewer) > .modal-header ~ .modal-wrapper:not(.modal-wrapper--full, .modal-wrapper--small, .modal-wrapper--no-header) {
+			--az-fenetre-decalage: var(--modal-header-offset, var(--header-height, 0px));
+			.modal-container {
+				overflow: visible;
+			}
+			.modal-container__close {
+				z-index: 10002;
+				translate: 0 calc(-1 * var(--az-fenetre-decalage) * var(--az-fenetre-entete, 1));
+			}
+		}
+	}
+}
+
+// En-tête de NcModal masqué par une app (le contenu porte son titre) : à inclure là où l'app le masquait (fenêtre ou
+// ancêtre). Au téléphone, la croix reste alors dans la fenêtre (fenetre-cadre) au lieu de remonter sur un en-tête vide.
+@mixin entete-masque($masquer: visibility) {
+	.modal-header {
+		@if $masquer == display {
+			display: none !important;
+		} @else {
+			visibility: hidden;
+		}
+	}
+	.modal-container__close {
+		--az-fenetre-entete: 0;
+	}
+}

@@ -2,76 +2,94 @@
  * SPDX-FileCopyrightText: 2026 Nexeno contributors
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
-*/
+ *
+ * Photos 8 (Nextcloud 35) : ce qui n'existe pas dans Photos 7 (actions par photo, curseur de dates, souvenirs,
+ * densité des tuiles). Tuiles, titres de mois et fenêtres : feuille de base (chargée avant, sur 35 aussi).
+ */
 @use '../variables' as *;
 @use '../themes' as *;
-@use '../settings/mixins' as *;
-@use 'photos-azure' as azure;
 
 @mixin photos {
-	.content{
-		&.app-photos{
-			.app-navigation__search{
-				&.input-field{
-					padding: 0;	
-					margin-top: 0;
+	.content.app-photos {
+		// Recherche par nom de fichier (rail) : Photos 8 donne au champ son propre retrait (8 px) et Nextcloud 35 la
+		// marge haute du libellé (6 px), en plus de la marge du bloc de recherche du rail : la saisie descendait de 18 px
+		// sous la barre du contenu et perdait 16 px de large (« Recherche par nom de fic… »). Une seule marge, celle du
+		// bloc (comme la 1.x).
+		.app-navigation__search.input-field {
+			margin-top: 0;
+			padding: 0;
+		}
+		// Actions d'une photo (⋯) : bouton d'icône rond sur l'image, voile nuit et icône blanche ; zone cliquable de
+		// Nextcloud (34 px, 44 px au doigt : revue 1.1.5, B-05, ils étaient figés à 28 px). Au doigt (pas de survol pour
+		// le faire paraître) : visible au repos, comme la case de sélection, plutôt qu'une cible invisible de 44 px.
+		.photo-actions {
+			@media (pointer: coarse) {
+				opacity: 1;
+			}
+		}
+		.photo-actions .button-vue {
+			background-color: var(--az-voile);
+			color: var(--az-blanc);
+			&:hover,
+			&:focus-visible {
+				background-color: var(--color-primary-element);
+				color: var(--color-primary-element-text);
+			}
+		}
+		// Au doigt, visible au repos sur chaque vignette : un disque de 44 px couvrait la moitié d'une vignette de 88 px
+		// et chevauchait la zone de la case (revue de design I3). Cible de 44 px calée dans le coin, disque visible de
+		// 28 px (fond limité au contenu, comme l'œil des mots de passe), centré comme le rond de la case en face.
+		@media (pointer: coarse) {
+			.photo-actions {
+				top: 0;
+				inset-inline-start: 0;
+			}
+			.photo-actions .button-vue {
+				padding: 8px;
+				border-color: transparent;
+				background-clip: content-box;
+				&:focus-visible {
+					outline-offset: -8px;
 				}
 			}
-			.album-hero{
-				display: none;
+		}
+
+		// Curseur de dates : filet discret, pastille pleine bleu de marque (texte blanc).
+		.date-scrubber {
+			.date-scrubber__track {
+				background-color: transparent;
 			}
-			.photo-actions{
-				inset-inline: unset 10px;
-				button{
-					@include white-button;
-					width: 28px !important;
-					height: 28px;
-					min-width: unset;
-					min-height: unset;
-					padding: 0;
-				}
+			.date-scrubber__tick {
+				background-color: $theme-divider;
 			}
-			.date-scrubber{
-				.date-scrubber__thumb__pill{
-					.date-scrubber__thumb__date{
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground-white;
-						margin-inline-end: 0;
-					}
-				}
-				.date-scrubber__year-label{
-					font-size: $text-12;
-					line-height: $leading-16;
-					color: $colour-forground-1;
-					font-weight: $font-medium;
-					padding: 0;
-				}
+			.date-scrubber__thumb__pill {
+				border-radius: $az-r-pill;
+				background-color: var(--color-primary-element);
+				box-shadow: $box-shadow-3;
 			}
-			main{
-				.photos-navigation{
-					.timeline__header__left,
-					.photos-navigation__content__left{
-						.action-item{
-							button{
-								background-color: $colour-gray-100;
-								border-color: $colour-gray-100;
-							}
-						}
-					}
-				}
-				.files-list-viewer .vs-rows-container > div ul li .file-container{
-					&:hover,
-					&:focus-within,
-					&.selected,
-					&:has(.photo-actions--open){
-						.favorite-marker-icon{
-							display: none !important;
-						}
-					}
-				}
-				.nodes-container{
+			.date-scrubber__thumb__date {
+				margin: 0;
+				font-size: $az-t-meta;
+				line-height: $leading-20;
+				font-weight: $font-semibold;
+				color: var(--color-primary-element-text);
+			}
+			.date-scrubber__year-label {
+				padding: 0;
+				font-size: $az-t-meta;
+				line-height: $leading-16;
+				font-weight: $font-semibold;
+				color: $colour-forground-1;
+			}
+			.date-scrubber__year-label--active {
+				color: $colour-forground;
+			}
+		}
+
+		// Dossiers : cartes en grille comme Photos 7 (34) au lieu de la mosaïque justifiée ; palier du tiroir de navigation à 1023 px
+		// (Nextcloud le replie sous 1024 px : revue v2).
+		main {
+			.nodes-container{
 					padding: 16px;
 					@media (max-width: $bp-768) {
 						padding: 12px;
@@ -81,7 +99,7 @@
 						grid-template-columns: repeat(10, minmax(0, 1fr));
 						align-items: start;
 						gap: 16px;
-						@each $width, $count in (3440px: 9, 2560px: 8, 2048px: 7, $bp-1600: 6, $bp-1440: 5, $bp-1280: 4, $bp-1024: 5, 700px: 4, 400px: 3) {
+						@each $width, $count in (3440px: 9, 2560px: 8, 2048px: 7, $bp-1600: 6, $bp-1440: 5, $bp-1280: 4, $bp-1023: 5, 700px: 4, 400px: 3) {
 							@media (max-width: $width) {
 								grid-template-columns: repeat($count, minmax(0, 1fr));
 							}
@@ -95,7 +113,7 @@
 							&:has(> .file-container){
 								display: flex;
 								flex-direction: column;
-								gap: 10px;
+								gap: 8px;
 								padding: 8px;
 								border: 1px solid $theme-divider;
 								border-radius: $rounded-6;
@@ -127,7 +145,7 @@
 								border-radius: $rounded-6;
 								width: 100%;
 								height: auto;
-								gap: 10px;
+								gap: 8px;
 								align-items: start;
 								transition: transition-douce();
 								.folder__image{
@@ -141,7 +159,7 @@
 								.folder__details{
 									width: 100%;
 									margin-top: 0;
-									gap: 6px;
+									gap: 8px;
 									.material-design-icon{
 										width: 16px;
 										height: 16px;
@@ -155,10 +173,10 @@
 										}
 									}
 									.folder__title{
-										font-size: $text-heading-5;
+										font-size: $az-t-dense;
 										line-height: $leading-20;
 										color: $colour-forground;
-										font-weight: $font-medium;
+										font-weight: $font-semibold;
 										transition: transition-douce();
 									}
 								}
@@ -181,109 +199,36 @@
 						}
 					}
 				}
-				.empty-content{
-					justify-content: center;
-					margin: 0;
-					min-height: calc(100dvh - #{$header-height} - 53px - 64px);
-				}
-				.files-list-viewer{
-					> .empty-content{
-						min-height: calc(100dvh - #{$header-height} - 53px);
-					}
-				}
-				.memories{
-					.memories__recap{
-						margin: 16px 16px 0;
-						&:hover{
-							transform: none;
-							box-shadow: none;
-						}
-						img{
-							border-radius: $rounded-6;
-						}
-						.memories__recap__details{
-							display: flex;
-							flex-direction: column;
-							gap: 6px;
-							span{
-								text-shadow: none;
-							}
-							.memories__recap__details__eyebrow{
-								font-size: $text-12;
-								line-height: $leading-16;
-								font-weight: $font-medium;
-							}
-							.memories__recap__details__title{
-								margin: 0;
-								font-size: $text-heading-2;
-								line-height: $leading-24;
-								font-weight: $font-bold;
-							}
-							.memories__recap__details__meta{
-								font-size: $text-heading-4;
-								line-height: $leading-22;
-								font-weight: $font-medium;
-								span{
-									font-weight: $font-medium;
-								}
-							}
-						}
-						
-					}
-					.memories__list{
-						li{
-							button{
-								margin: 0;
-								img{
-									border-radius: $rounded-6;
-								}
-							}
-						}
-					}
-				}
+		}
+
+		// Bandeau d'un album (couverture, décoratif) : masqué par la 1.x, rendu à Photos (fonction de l'app) ; coins des
+		// cartes du thème, titre en affiche réduite (800, approche serrée) blanc sur le voile de Photos.
+		.album-hero {
+			border-end-start-radius: $az-r-lg;
+			border-end-end-radius: $az-r-lg;
+		}
+		.album-hero__title {
+			font-size: $az-t-affiche-reduite;
+			line-height: $az-l-affiche;
+			font-weight: $az-g-affiche;
+			// Approche de l'affiche réduite de la connexion (étude, § 3.1).
+			letter-spacing: -0.025em;
+		}
+
+		// Souvenirs : bilan de l'année et voyages à plat (ni ombre ni zoom au survol), coins des cartes.
+		.memories__recap {
+			margin: 16px 16px 0;
+			border-radius: $az-r-lg;
+			&:hover {
+				transform: none;
+				box-shadow: none;
 			}
+		}
+		.memories__recap__details span {
+			text-shadow: none;
+		}
+		.memories__list button img {
+			border-radius: $az-r-md;
 		}
 	}
-	body:has(.content.app-photos) .v-popper__inner{
-		li:has(.action-radio){
-			border-radius: $rounded-6;
-			&:hover{
-				background-color: $secondary-card-bg;
-			}
-		}
-		.action-radio{
-			align-items: center;
-			gap: 8px;
-			padding: 6px 8px;
-			line-height: $leading-20;
-			border-radius: $rounded-6;
-			.action-radio__icon{
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				width: 20px;
-				height: 20px;
-				min-width: unset;
-				.material-design-icon,
-				svg{
-					width: 20px;
-					height: 20px;
-					fill: $theme-divider;
-				}
-			}
-			.action-radio__text{
-				padding: 0;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
-			}
-			&[aria-checked="true"]{
-				.action-radio__icon svg{
-					fill: $colour-blue-600;
-				}
-			}
-		}
-	}
-	@include azure.photos-azure;
 }

@@ -6,9 +6,11 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin form-box-row {
-    padding-block: 10px;
+    padding-block: 8px;
     border: 0;
     border-bottom: 1px solid $theme-divider;
     border-radius: 0 !important;
@@ -19,10 +21,10 @@
     label,
     a,
     button{
-        font-size: $text-heading-5;
+        font-size: $az-t-corps;
         line-height: $leading-20;
         color: $colour-forground;
-        font-weight: $font-medium;
+        font-weight: $font-semibold;
     }
     &:hover{
         background-color: transparent;
@@ -31,69 +33,48 @@
 
 @mixin personal-contact {
     &#{reglage(profile-contact)}{
-        .property__scope{
-            position: static;
+        // Boutons de portée (visibilité d'une propriété, de l'image) : Nextcloud 35 les fait tertiaires, le thème les
+        // cerne comme des boutons secondaires (boutons d'icône ronds). Couleurs et variables du composant (sans le filtre
+        // des icônes en image : icônes vectorielles), filet de la forme écrit ici : une règle, contextes en :where(). Le
+        // recadrage de l'image (« Annuler », « Définir comme image de profil ») est déjà secondaire et principal chez
+        // Nextcloud : le composant les dessine sans règle propre. Le complément 35 de la page pesait 26 Ko, dont 20 Ko de
+        // sélecteurs recopiés dans les gabarits du composant (cible de la page : 80 Ko). « .v-popper * » : sur cette page,
+        // les déclencheurs de menu ne sont que ceux de l'image et des propriétés (15 sur 15 mesurés, 35).
+        .button-vue:where(.v-popper *, .property__scope){
+            @extend %az-bouton-couleurs, %az-aspect-secondaire-vecteur;
+            border-width: 1px;
+            border-style: solid;
+            border-radius: $az-r-pill;
+            padding: 0; // boutons d'icône seule : sans le remplissage latéral de 12 px de Nextcloud (icône centrée)
+        }
+        // Rangées de formulaire (NcFormBox) : une règle pour les quatre blocs (le gabarit était recopié quatre fois).
+        :is(.profile-section, .details-section__block) #{css-module('ncFormBox')} #{css-module('formBoxItem')},
+        :is(.avatar-section .avatar-section__buttons, .section-emails__add) #{css-module('formBoxItem')}{
+            @include form-box-row;
         }
         .profile-section{
             padding: 0;
             gap: 16px;
-            .preview-card{
-                border: 1px solid $theme-divider;
-                border-radius: $rounded-6;
-                .preview-card__banner{
-                    background-color: $colour-semilight;
-                    border-top-left-radius: $rounded-6;
-                    border-top-right-radius: $rounded-6;
-                }
-                .preview-card__text{
-                    display: flex;
-                    flex-direction: column;
-                    gap: 4px;
-                    .preview-card__name{
-                        font-size: $text-heading-3;
-                        line-height: $leading-22;
-                        color: $colour-forground;
-                    }
-                    .preview-card__secondary{
-                        font-size: $text-12;
-                        line-height: $leading-16;
-                        font-weight: $font-medium;
-                    }
+            // Aperçu du profil : défini une fois, dans la structure commune des réglages (_reglages.scss : sans bandeau,
+            // avatar et nom côte à côte) ; les déclarations qu'elle écrasait ici (bandeau, rayon, tailles) sont retirées
+            // (revue de v2 : trois sources contradictoires). Reste propre à 35 : l'écart entre nom et ligne secondaire.
+            .preview-card .preview-card__text{
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                .preview-card__secondary{
+                    line-height: $leading-16;
+                    font-weight: $font-normal;
                 }
             }
             #{css-module('ncFormBox')}{
                 gap: 8px;
-                #{css-module('formBoxItem')}{
-                    @include form-box-row;
-                }
             }
         }
         .avatar-section{
             padding: 4px 0;
-            .avatar-section__buttons{
-                #{css-module('formBoxItem')}{
-                    @include form-box-row;
-                }
-            }
-            .avatar-section__cropper-buttons{
-                button{
-                    &:first-child{
-                        @include outline-button;
-                    }
-                    &:last-child{
-                        @include primary-button;
-                    }
-                }
-            }
-            .avatar-section__actions{
-                .v-popper{
-                    button{
-                        @include outline-button;
-                    }
-                }
-            }
             .avatar-section__hint{
-                margin-block: 10px;
+                margin-block: 8px;
                 font-size: $text-12;
                 line-height: $leading-16;
                 color: $colour-forground-1;
@@ -101,7 +82,7 @@
         }
         .property-section{
             .input-field{
-                @include input;
+                @extend %az-champ-colle;
                 input{
                     color: $colour-forground !important;
                     &::placeholder{
@@ -110,33 +91,26 @@
                 }
             }
             .textarea{
-                @include textarea-field;
+                @extend %az-zone-quatre-lignes;
                 margin-top: 0;
                 .textarea__main-wrapper{
                     display: flex;
                 }
             }
-            .v-popper{
-                button{
-                    @include outline-button;
-                }
-            }
             .property{
                 display: flex;
                 align-items: end;
-                gap: 10px;
-                > button.property__scope{
-                    @include outline-button;
-                }
+                gap: 8px;
                 .native-datetime-picker{
                     label{
                         font-size: $text-12;
                         line-height: $leading-16;
                         color: $colour-forground-1;
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                     }
+                    // Boîte de date du composant champ au poids du contexte (NcDateTimePickerNative pèse plus).
                     input{
-                        @include datepicker;
+                        @extend %az-champ-date;
                     }
                 }
                 .federation-actions{
@@ -148,9 +122,6 @@
             #{css-module('ncFormBox')}{
                 gap: 8px;
                 margin-inline-end: 0;
-                #{css-module('formBoxItem')}{
-                    @include form-box-row;
-                }
             }
             .details-section__quota{
                 font-size: $text-12;
@@ -158,7 +129,6 @@
                 color: $colour-forground-1;
                 font-weight: $font-normal;
                 strong{
-                    font-size: $font-medium;
                     color: $colour-forground;
                 }
             }
@@ -168,14 +138,6 @@
             &::-webkit-progress-value{
                 border-radius: $rounded-full;
                 background: $colour-blue-600;
-            }
-        }
-        .development-notice{
-            @include development-notice;
-        }
-        .section-emails__add{
-            #{css-module('formBoxItem')}{
-                @include form-box-row;
             }
         }
         .profile-contact-settings{
@@ -227,85 +189,21 @@
                 line-height: $leading-16;
                 color: $colour-forground-1;
             }
+            // Liste de portée : celle du composant (_champ.scss, _selection.scss : hauteur des champs, croix de 24 px,
+            // anneau de focus) ; la copie locale (36 px, focus effacé, croix de 20 px) est retirée (revue de v2).
             .v-select.select{
                 min-width: unset;
                 margin: 0;
-                .vs__dropdown-toggle{
-                    height: 36px;
-                    min-height: unset;
-                    padding: 0 8px;
-                    border: 1px solid var(--color-border-maxcontrast);
-                    border-radius: $rounded-6;
-                    box-shadow: none;
-                    outline: 0 !important;
-                    transition: border-color $duree-douce ease-in-out;
-                    &:hover{
-                        border-color: $colour-blue-600;
-                    }
-                }
-                .vs__selected-options{
-                    padding: 0;
-                }
-                .vs__selected{
-                    margin: 0 !important;
-                    padding: 0;
-                    border: 0 !important;
-                    border-radius: 0;
-                    background-color: transparent;
-                    font-size: $text-heading-5;
-                    line-height: $leading-20;
-                    font-weight: $font-medium;
-                    color: $colour-forground;
-                    .option{
-                        gap: 8px;
-                    }
-                    .icon-vue{
-                        width: 16px;
-                        height: 16px;
-                        min-width: unset;
-                        min-height: unset;
-                    }
-                }
-                .vs__search{
-                    margin: 0;
-                    padding: 0;
-                }
-                svg{
-                    width: 16px;
-                    height: 16px;
-                    fill: $colour-forground-1;
-                }
-                .vs__actions{
-                    padding: 0;
-                    button{
-                        width: 20px;
-                        height: 20px;
-                        min-width: unset;
-                        min-height: unset;
-                        padding: 0;
-                        border: 0;
-                        background-color: transparent;
-                        box-shadow: none;
-                    }
-                }
-                &.vs--open{
-                    .vs__dropdown-toggle{
-                        border-color: $colour-blue-600;
-                    }
-                    .vs__actions svg{
-                        fill: $colour-blue-600;
-                    }
-                }
             }
             > button{
-                @include primary-button;
+                @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-primaire;
                 justify-content: center;
             }
         }
     }
     body:has(.visibility-scope) .vs__dropdown-menu{
         margin-top: 4px;
-        padding: 6px !important;
+        padding: 8px !important;
         border: 1px solid $theme-divider !important;
         border-radius: $rounded-6;
         box-shadow: $box-shadow-3 !important;
@@ -313,9 +211,9 @@
         flex-direction: column;
         gap: 4px;
         li{
-            padding: 6px 10px;
+            padding: 8px 8px;
             border-radius: $rounded-6;
-            font-size: $text-heading-5;
+            font-size: $az-t-corps;
             line-height: $leading-20;
             color: $colour-forground;
             .option{

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
 */
 @use '../variables' as *;
+@use '../composants/desactive' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
 @use '../files/files' as files;
@@ -12,21 +13,26 @@
 @mixin groupfolders-field {
     height: 34px;
     margin: 0;
-    padding: 0 10px;
+    padding: 0 8px;
     // Contour des champs de la charte (ink/50, ≥ 3:1).
     border: 1px solid var(--color-border-maxcontrast);
     border-radius: $rounded-6;
     background-color: transparent;
+    // Ni ombre ni contour (Nextcloud pose « outline: none » sur ses champs), au focus de la souris compris :
+    // seul l'anneau du focus clavier, ci-dessous, s'y ajoute.
     box-shadow: none;
-    font-size: $text-heading-5;
+    font-size: $az-t-corps;
     line-height: $leading-20;
     color: $colour-forground;
-    transition: border-color $duree-douce ease-in-out;
+    transition: transition-douce();
     &:hover,
     &:focus{
         border-color: $colour-blue-600;
-        box-shadow: none;
-        outline: 0;
+    }
+    // Focus clavier distinct du survol : l'anneau de la charte (revue de v2).
+    &:focus-visible{
+        outline: 2px solid var(--az-focus);
+        outline-offset: 2px;
     }
 }
 
@@ -38,9 +44,9 @@
     border: 1px solid $theme-divider;
     border-radius: $rounded-full; // bouton (pagination) : pilule, rond quand il est carré
     background-color: transparent;
-    font-size: $text-heading-5;
+    font-size: $az-t-corps;
     line-height: $leading-20;
-    font-weight: $font-medium;
+    font-weight: $font-normal;
     color: $colour-forground;
     white-space: nowrap;
     cursor: pointer;
@@ -50,9 +56,12 @@
         background-color: $colour-primary-50;
         color: $colour-blue-600;
     }
+    // Désactivé : l'état commun (composants/_desactive.scss).
     &:disabled{
-        opacity: 0.5;
-        cursor: default;
+        border-color: $az-desactive-contour;
+        background-color: $az-desactive-fond;
+        color: $az-desactive-texte;
+        cursor: not-allowed;
     }
 }
 
@@ -95,13 +104,13 @@
                     &[type="submit"]{
                         height: 34px;
                         margin: 0;
-                        padding: 0 14px;
+                        padding: 0 16px;
                         border: 1px solid $colour-brand;
                         border-radius: $rounded-full;
                         background-color: $colour-brand;
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
-                        font-weight: $font-medium;
+                        font-weight: $font-normal;
                         color: $colour-forground-white;
                         cursor: pointer;
                         transition: transition-douce();
@@ -116,7 +125,7 @@
                     align-items: center;
                     gap: 8px;
                     padding: 0;
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                     color: $colour-forground;
                     cursor: pointer;
@@ -162,7 +171,7 @@
                 }
                 th,
                 td{
-                    padding: 10px 16px;
+                    padding: 8px 16px;
                     vertical-align: middle;
                     text-align: start;
                     white-space: nowrap;
@@ -173,20 +182,20 @@
                     }
                     th{
                         border-bottom: 0;
-                        font-size: $text-heading-5;
+                        font-size: $az-t-dense;
                         line-height: $leading-20;
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                         color: $colour-forground-1;
                         &:first-child{
-                            font-weight: $font-medium;
+                            font-weight: $font-semibold;
                             color: $colour-forground-1;
                         }
                         .sort-header{
-                            gap: 10px;
+                            gap: 8px;
                             width: fit-content;
-                            font-weight: $font-medium;
+                            font-weight: $font-semibold;
                             color: $colour-forground-1;
-                            transition: color $duree-douce ease-in-out;
+                            transition: transition-douce();
                             &:has(.sort_arrow),
                             &:hover{
                                 color: $colour-forground;
@@ -202,7 +211,7 @@
                 tbody{
                     tr{
                         border-bottom: 1px solid $theme-divider;
-                        transition: background-color $duree-douce ease-in-out;
+                        transition: transition-douce();
                         &:hover{
                             td{
                                 border-radius: 0 !important;
@@ -211,7 +220,7 @@
                         }
                     }
                     td{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-dense;
                         line-height: $leading-20;
                         color: $colour-forground;
                         a{
@@ -220,7 +229,7 @@
                         &.mountpoint{
                             a,
                             .action-rename{
-                                font-weight: $font-medium;
+                                font-weight: $font-normal;
                                 color: $colour-forground;
                             }
                         }
@@ -258,7 +267,6 @@
                         }
                         &.acl{
                             display: table-cell;
-                            @include secondary-checkbox;
                             .team-space-locked{
                                 color: $colour-forground-1;
                             }
@@ -277,13 +285,13 @@
                 }
             }
             .team-space-badge{
-                margin-inline-end: 6px;
+                margin-inline-end: 8px;
                 padding: 2px 8px;
                 border-radius: $rounded-full;
                 background-color: $colour-primary-50;
                 font-size: $text-13;
                 line-height: $leading-20;
-                font-weight: $font-medium;
+                font-weight: $font-semibold;
                 color: $colour-blue-600;
             }
             .group-edit{
@@ -306,7 +314,7 @@
                     justify-content: center;
                 }
                 .groupfolders-pagination__list{
-                    gap: 6px;
+                    gap: 8px;
                     margin: 0;
                     padding: 0;
                     background-color: transparent;
@@ -328,7 +336,7 @@
                     }
                     button{
                         @include groupfolders-chip;
-                        padding: 0 10px;
+                        padding: 0 8px;
                         &.primary{
                             border-color: $colour-brand;
                             background-color: $colour-brand;
@@ -350,7 +358,7 @@
                 }
                 .groupfolders-pagination__goto-page{
                     flex: 0 0 auto;
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     color: $colour-forground-1;
                     input{
                         @include groupfolders-field;

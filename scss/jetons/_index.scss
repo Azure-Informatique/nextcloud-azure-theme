@@ -1,0 +1,15 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons du Thème Azure : UN jeton = UN rôle = UNE valeur par thème (docs/charte.md, section « Jetons »).
+ * Accessibles partout par `@use '../variables' as *` (qui les transmet) : $az-* à la compilation,
+ * var(--az-*) à l'exécution (posés par la palette, redéfinis par un champ).
+ */
+@forward 'couleurs';
+@forward 'champs';
+@forward 'formes';
+@forward 'espaces';
+@forward 'typo';
+@forward 'mouvement';
+@forward 'proprietes';

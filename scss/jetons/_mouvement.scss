@@ -1,0 +1,22 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons de mouvement (docs/charte.md, section « Jetons »). Propriétés animables : couleurs, opacité,
+ * transform / scale / translate ; jamais une dimension, une ombre ni un filtre. Tout passe à 0 ms sous
+ * prefers-reduced-motion. Aucune animation d'arrivée des cartes ni des listes.
+ */
+
+$az-duree-vive: 100ms;  // couleur au survol
+$az-duree: 160ms;       // appui, bascule, soulignement d'onglet
+$az-duree-pose: 220ms;  // apparition d'un menu, d'une fenêtre, d'un tiroir
+$az-ease: cubic-bezier(0.23, 1, 0.32, 1);    // appui du panel du site
+$az-ease-pose: cubic-bezier(0.16, 1, 0.3, 1); // --ease-apple du site
+
+$az-mouvement: (
+	duree-vive: $az-duree-vive,
+	duree: $az-duree,
+	duree-pose: $az-duree-pose,
+	ease: $az-ease,
+	ease-pose: $az-ease-pose,
+);

@@ -266,6 +266,8 @@ function replacement(id, s) {
 const BORROWED = new Set(['files'])
 const SETTINGS = /^azure-app-settings(-nc\d+)?$/
 const SECTION = /^\.app-navigation-entry\.active a:is\(((?:\[href\$="\/(?:user|admin)\/[\w-]+"\](?:, ?)?)+)\)$/
+// Marqueurs de pages des réglages servies sans section (/settings/users) : jamais présents sur une page de section.
+const OUTSIDE_SECTIONS = new Set(['.account-management__navigation'])
 
 /**
  * Sections (« user/sharing », « admin/sharing »…) que désigne une condition d'entrée active, ou null.
@@ -298,6 +300,15 @@ function known(alternatives, anchor, ctx) {
 			return ctx.section !== null && sections.includes(ctx.section)
 		}
 	}
+	// Pages des réglages sans section (comptes) : leur marqueur est vrai dans la variante « comptes » (servie sur
+	// /settings/users), faux dans les variantes de section ; « aucune » le garde inconnu (résolu dans la page) : une
+	// gestion des comptes servie autrement (autre adresse, autre app dans une version future) garde son style.
+	if (ctx.section !== undefined && page && alternatives.every((a) => OUTSIDE_SECTIONS.has(a))) {
+		if (ctx.comptes === true) {
+			return true
+		}
+		return ctx.section === null ? undefined : false
+	}
 	return undefined
 }
 
@@ -327,9 +338,10 @@ function citesVolatileAttribute(pseudo) {
  * @param {object} ctx { sheet, app, section }
  * @param {Array} outer sélecteurs simples du composé englobant (:is(), :where(), :not()), qui
  *   désignent le même élément que le dernier composé de ce sélecteur
+ * @param {boolean} zero le sélecteur est-il dans un :where() (poids nul) ?
  * @return {boolean} true si le sélecteur ne peut plus rien désigner
  */
-function processComplex(complex, subject, ctx, outer = []) {
+function processComplex(complex, subject, ctx, outer = [], zero = false) {
 	const compounds = [[]]
 	complex.each((n) => {
 		if (n.type === 'combinator') {
@@ -349,7 +361,7 @@ function processComplex(complex, subject, ctx, outer = []) {
 			}
 			const v = n.value.toLowerCase()
 			if (LOGICAL.has(v)) {
-				const nevers = n.map((arg) => processComplex(arg, isSubject, ctx, [...compound.filter((x) => x !== n), ...same]))
+				const nevers = n.map((arg) => processComplex(arg, isSubject, ctx, [...compound.filter((x) => x !== n), ...same], zero || v === ':where'))
 				// :is() ou :where() dont aucun argument ne peut plus rien désigner.
 				impossible ||= v !== ':not' && nevers.every(Boolean)
 				continue
@@ -363,6 +375,17 @@ function processComplex(complex, subject, ctx, outer = []) {
 			const value = known(alternatives, anchor, ctx)
 			const before = specificity(selectorParser.selector({ nodes: [n.clone()] }))
 			let text
+			// Condition vraie dans un :where() : son poids est nul, elle n'a plus besoin d'être remplacée (le
+			// sélecteur au poids exact pesait jusqu'à 70 octets, répétés des centaines de fois par variante des réglages).
+			if (value === true && zero) {
+				if (compound.length > 1) {
+					n.remove()
+				} else {
+					n.replaceWith(selectorParser.universal())
+				}
+				stats.known++
+				continue
+			}
 			if (value !== undefined) {
 				text = value ? `:not(${never(before)})` : `:is(${never(before)})`
 				impossible ||= !value
@@ -476,16 +499,21 @@ if (settings.length) {
 		}
 	}
 	const ids = new Set(lists.flat().map((x) => x.split('/')[1]))
-	const variants = [['aucune', null]]
+	// « comptes » : page de gestion des comptes (/settings/users), sans section ; « aucune » : toute autre page des
+	// réglages sans variante propre.
+	const variants = [['aucune', null], ['comptes', null, true]]
 	for (const id of [...ids].sort()) {
 		const same = lists.every((l) => l.includes('user/' + id) === l.includes('admin/' + id))
-		variants.push(...(same ? [[id, 'user/' + id]] : [['user-' + id, 'user/' + id], ['admin-' + id, 'admin/' + id]]))
+		// Variante par page seulement là où une condition la cite : une section qui n'existe que d'un côté (« admin/x »)
+		// n'a pas de variante « user-x », qui ne serait qu'une copie de « aucune » (PageAssets retombe sur celle-ci).
+		const cited = (scope) => lists.some((l) => l.includes(scope + '/' + id))
+		variants.push(...(same ? [[id, 'user/' + id]] : [['user', 'admin'].filter(cited).map((scope) => [scope + '-' + id, scope + '/' + id])].flat()))
 	}
 	for (const [file, css] of sources) {
 		const version = (/(-nc\d+)\.css$/.exec(file) || ['', ''])[1]
-		for (const [name, section] of variants) {
+		for (const [name, section, comptes = false] of variants) {
 			const sheet = `azure-app-settings--${name}${version}`
-			fs.writeFileSync(path.join(path.dirname(file), sheet + '.css'), lowerSheet(css, { sheet, app: 'settings', section }))
+			fs.writeFileSync(path.join(path.dirname(file), sheet + '.css'), lowerSheet(css, { sheet, app: 'settings', section, comptes }))
 		}
 		fs.unlinkSync(file)
 	}

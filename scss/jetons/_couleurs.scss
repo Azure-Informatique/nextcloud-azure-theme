@@ -1,0 +1,229 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons de couleur : UN rôle = UNE valeur par thème. Valeurs du site azure-informatique.fr
+ * (app/globals.css) ; contrastes WCAG relevés à la conception (docs/charte.md, section « Jetons »).
+ *
+ * Règle de la charte : le bleu de marque #0078D4 reste FIXE dans les deux thèmes pour les fonds, contours
+ * et boutons (blanc dessus 4,53:1) ; le TEXTE bleu passe par azure-text. Ce fichier (avec _champs.scss)
+ * est le seul où une couleur s'écrit en clair ; partout ailleurs : var(--az-<rôle>) ou une variable de
+ * Nextcloud (var(--color-…)), ou az-couleur(<rôle>, <thème>) quand il faut la valeur à la compilation.
+ *
+ * Chaque rôle devient une propriété CSS --az-<rôle>, posée par la palette (scss/_palette.scss) au même
+ * endroit que les variables de Nextcloud : la page entière et les sous-arbres que Nextcloud force dans un
+ * thème. Un champ de couleur (_champs.scss) les redéfinit localement.
+ */
+@use 'sass:map';
+
+$az-couleurs: (
+	light: (
+		// Neutres (§ 4.1 de l'étude 2.0.0)
+		paper:              #FFFFFF,
+		canvas:             #EEF2F7,
+		canvas-alt:         #E4EAF2,
+		rail:               #EEF2F7, // fond de la navigation des apps : toile ; fond du champ dans le cadre Profond
+		line:               #D9E1EB,
+		line-fort:          #85878E, // contours de champ et de case (ink/50, ≥ 3:1)
+		ink:                #0B0F1C,
+		muted:              #485268,
+		desactive:          #838998, // texte, icône et marque d'un contrôle désactivé : muted fondu dans paper (3,1:1 sur canvas)
+		// Marque
+		azure:              #0078D4, // fonds, contours, boutons (fixe)
+		azure-hover:        #005CAA, // --btn-survol du site
+		azure-text:         #0062AD, // texte et icônes bleus
+		azure-deep-text:    #00509E, // texte sur la teinte
+		teinte:             #E6F2FB, // azure/10 : élément actif
+		teinte-forte:       #D1E7F7, // azure/18 : sélection
+		focus:              #0062AD, // anneau de focus sur fond neutre (azure-text ; blanc dans un champ coloré)
+		// États
+		err:                #B91C1C,
+		err-fond:           #F8E8E8,
+		ok:                 #047857,
+		ok-fond:            #E6F2EE,
+		attention:          #92400E,
+		attention-fond:     #F4ECE7,
+		danger:             #B91C1C, // bouton de danger plein (fixe)
+		danger-hover:       #991B1B,
+		// Rôles propres au thème 1.x, gardés tels quels (une valeur différente par thème que les neutres
+		// ci-dessus ne donnent pas) ; les lots de la 2.0.0 les résorbent.
+		marche:             #EEF2F7, // marche de ton sur paper : canvas en clair, canvas-alt en sombre
+		line-bouton:        #D9E1EB, // contour des boutons secondaires (line en clair, ≈ 2:1 en sombre)
+		ink-80:             #3C3F49,
+		defil-piste:        #D9E1EB, // piste des barres de défilement fines
+		bleu-25:            #BFDDF4, // azure/25 en clair, azure-text en sombre
+		sur-azure:          #FFFFFF, // texte et icônes posés sur le bleu de marque
+		sur-etat:           #FFFFFF, // texte posé sur le rouge / l'ambre d'état
+		bulle-ok:           #34D399, // liseré des bulles (fond encre en clair, papier en sombre)
+		bulle-alerte:       #F0A857,
+		bulle-erreur:       #F87171,
+		appel-surface:      #0B0F1C, // écran d'appel de Talk : toujours sombre
+		appel-line:         #24304A,
+		blanc:              #FFFFFF,
+		voile-20:           '#FFFFFF33', // chaîne : représentation exacte de la 1.x
+		// Étiquettes de couleur (Deck) : luminosité imposée par mélange « luminosity » (teinte et saturation de la couleur
+		// de l'étiquette gardées) ; texte ink ≥ 8,5:1 pour toute couleur (calcul sur tout l'espace RVB).
+		etiquette:          #B3B3B3,
+	),
+	dark: (
+		paper:              #0B0F1C,
+		canvas:             #0F1626,
+		canvas-alt:         #141D30,
+		rail:               #0F1626,
+		line:               #24304A,
+		line-fort:          #7C808A,
+		ink:                #EDF2F9,
+		muted:              #AAB4CA,
+		desactive:          #646B7D, // idem (3,4:1 sur canvas)
+		azure:              #0078D4,
+		azure-hover:        #005CAA,
+		azure-text:         #3D9FF0,
+		azure-deep-text:    #8CC8F8,
+		teinte:             #08294A,
+		teinte-forte:       #0C2845,
+		focus:              #3D9FF0,
+		err:                #F87171,
+		err-fond:           #231924,
+		ok:                 #34D399,
+		ok-fond:            #0F2328,
+		attention:          #F0A857,
+		attention-fond:     #221E22,
+		danger:             #B91C1C,
+		danger-hover:       #991B1B,
+		marche:             #141D30,
+		line-bouton:        #3A4866,
+		ink-80:             #C0C5CD,
+		defil-piste:        #141D30,
+		bleu-25:            #3D9FF0,
+		sur-azure:          #FFFFFF,
+		sur-etat:           #0B0F1C,
+		bulle-ok:           #047857,
+		bulle-alerte:       #92400E,
+		bulle-erreur:       #B91C1C,
+		appel-surface:      #0B0F1C,
+		appel-line:         #24304A,
+		blanc:              #FFFFFF,
+		voile-20:           '#00000033',
+		etiquette:          #2B2B2B, // texte ink ≥ 7,2:1 pour toute couleur
+	),
+);
+
+// Contraste renforcé (2.0.0) : quand l'appareil demande plus de contraste (prefers-contrast: more), la palette
+// pose ces valeurs à la place de celles de son thème (scss/_palette.scss, contraste-renforce). Seuls les rôles
+// qui changent sont écrits ; les autres restent ceux du thème. Cibles : texte ≥ 7:1 (AAA), contours et filets
+// ≥ 4,5:1, blanc sur le bleu des boutons ≥ 6,7:1 (relevés au calcul, rapport du lot « robustesse »).
+$az-renforce: (
+	light: (
+		line:            #6B7080, // 4,9:1 sur paper (1,3:1 au thème normal) : filets et cartes visibles
+		line-fort:       #4A5063, // 8,0:1 : contours de champ et de case
+		line-bouton:     #6B7080,
+		muted:           #2E3546, // 12,3:1 (7,8:1 au thème normal)
+		ink-80:          #1E2230,
+		desactive:       #5F6577, // 5,2:1 sur canvas : un contrôle désactivé reste lisible
+		azure:           #005CAA, // blanc dessus 6,8:1 (4,5:1 avec #0078D4)
+		azure-hover:     #004280,
+		azure-text:      #004E8C, // 8,5:1
+		azure-deep-text: #003D73, // 9,4:1 sur la teinte
+		focus:           #003D73, // 11:1
+		err:             #8F1414, // 9,2:1
+		ok:              #035C43, // 8,0:1
+		attention:       #7A350B, // 9,0:1
+		danger:          #991B1B,
+		danger-hover:    #7F1515,
+	),
+	dark: (
+		line:            #8A90A0, // 6,0:1 sur paper (1,5:1 au thème normal)
+		line-fort:       #A6ABB5, // 8,3:1
+		line-bouton:     #8A90A0,
+		ink:             #FFFFFF,
+		muted:           #D3D9E6, // 13,5:1 (9,5:1 au thème normal)
+		ink-80:          #E6EAF2,
+		desactive:       #80869A, // 5,2:1 sur paper
+		// azure (#0078D4) gardé : en sombre il est aussi contour, case cochée et liseré sur la nuit (4,2:1) ; #005CAA y
+		// tombait à 2,8:1 (revue indépendante du lot). Le blanc dessus reste à 4,5:1.
+		azure-text:      #7CC0F7, // 9,8:1
+		azure-deep-text: #B9DDFB, // 10,4:1 sur la teinte
+		focus:           #8CC8F8, // 10,7:1
+		err:             #FCA5A5, // 10,1:1
+		ok:              #6EE7B7, // 12,5:1
+		attention:       #F7C98C, // 12,5:1
+		danger:          #991B1B,
+		danger-hover:    #7F1515,
+	),
+);
+$az-couleurs: map.merge($az-couleurs, (
+	light-renforce: map.merge(map.get($az-couleurs, light), map.get($az-renforce, light)),
+	dark-renforce: map.merge(map.get($az-couleurs, dark), map.get($az-renforce, dark)),
+));
+
+// Valeurs composées (chaînes) : ombre de ce qui flotte, voile des fenêtres, dégradés du logo, et filtres de
+// coloration d'icône hérités (à remplacer par currentColor, § 8.1 de l'étude).
+$az-composees: (
+	light: (
+		float:               '0 2px 6px rgba(11, 15, 28, 0.08), 0 28px 56px -20px rgba(11, 15, 28, 0.32)',
+		ombre-nulle:         '0 0 #0000', // aucune ombre au repos
+		voile:               'rgba(11, 26, 48, 0.5)', // voile des fenêtres : nuit/50
+		degrade-vertical:    'linear-gradient(180deg, #0078D4 0%, #00B4FF 100%)',
+		ruban:               'linear-gradient(111deg, #66AEE5 0%, #519BDF 17%, #2F85D8 33%, #0077D3 50%, #0067B5 67%, #004A8D 83%, #004687 100%)',
+		filtre-azure-text:   'brightness(0) saturate(100%) invert(22%) sepia(95%) saturate(1649%) hue-rotate(188deg) brightness(100%) contrast(100%)',
+		filtre-ink:          'brightness(0) saturate(100%) invert(8%) sepia(14%) saturate(1358%) hue-rotate(182deg) brightness(96%) contrast(103%)',
+		filtre-muted:        'brightness(0) saturate(100%) invert(30%) sepia(6%) saturate(1881%) hue-rotate(183deg) brightness(99%) contrast(91%)',
+		filtre-err:          'brightness(0) saturate(100%) invert(14%) sepia(67%) saturate(3984%) hue-rotate(349deg) brightness(101%) contrast(97%)',
+		filtre-ok:           'brightness(0) saturate(100%) invert(29%) sepia(20%) saturate(6443%) hue-rotate(144deg) brightness(90%) contrast(97%)',
+		filtre-blanc:        'brightness(0) saturate(100%) invert(100%)',
+	),
+	dark: (
+		float:               '0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -20px rgba(0, 0, 0, 0.7)',
+		ombre-nulle:         '0 0 #0000',
+		voile:               'rgba(11, 26, 48, 0.5)',
+		degrade-vertical:    'linear-gradient(180deg, #0078D4 0%, #00B4FF 100%)',
+		ruban:               'linear-gradient(111deg, #66AEE5 0%, #519BDF 17%, #2F85D8 33%, #0077D3 50%, #0067B5 67%, #004A8D 83%, #004687 100%)',
+		filtre-azure-text:   'brightness(0) saturate(100%) invert(60%) sepia(60%) saturate(2704%) hue-rotate(182deg) brightness(96%) contrast(96%)',
+		filtre-ink:          'brightness(0) saturate(100%) invert(100%) sepia(74%) saturate(1402%) hue-rotate(178deg) brightness(105%) contrast(97%)',
+		filtre-muted:        'brightness(0) saturate(100%) invert(79%) sepia(13%) saturate(370%) hue-rotate(183deg) brightness(89%) contrast(93%)',
+		filtre-err:          'brightness(0) saturate(100%) invert(61%) sepia(27%) saturate(3327%) hue-rotate(316deg) brightness(101%) contrast(94%)',
+		filtre-ok:           'brightness(0) saturate(100%) invert(75%) sepia(11%) saturate(2312%) hue-rotate(106deg) brightness(91%) contrast(96%)',
+		filtre-blanc:        'brightness(0) saturate(100%) invert(100%)',
+	),
+);
+
+// Contraste renforcé : mêmes valeurs composées que le thème, sauf la coloration « muted » des icônes en image,
+// qui suit l'encre (le texte secondaire renforcé en est très proche).
+$az-composees: map.merge($az-composees, (
+	light-renforce: map.merge(map.get($az-composees, light), (filtre-muted: map.get(map.get($az-composees, light), filtre-ink))),
+	dark-renforce: map.merge(map.get($az-composees, dark), (filtre-muted: map.get(map.get($az-composees, dark), filtre-ink))),
+));
+
+// Constantes de marque (identiques dans les deux thèmes) : ruban du logo et champs du site.
+$az-marque: (
+	ciel:     #66AEE5,
+	azur:     #0067B5,
+	profond:  #004687,
+	nuit:     #0B1A30,
+	nuit-rgb: '11, 26, 48', // voile des fenêtres : rgb(nuit / .5)
+);
+
+// Valeur d'un rôle à la compilation (palette, page de connexion). Ailleurs : var(--az-<rôle>).
+@function az-couleur($role, $theme: light) {
+	$m: map.get($az-couleurs, $theme);
+	@if map.has-key($m, $role) {
+		@return map.get($m, $role);
+	}
+	@if map.has-key(map.get($az-composees, $theme), $role) {
+		@return map.get(map.get($az-composees, $theme), $role);
+	}
+	@if map.has-key($az-marque, $role) {
+		@return map.get($az-marque, $role);
+	}
+	@error 'Jeton de couleur inconnu : #{$role}';
+}
+
+// Toutes les propriétés --az-<rôle> de couleur d'un thème.
+@mixin az-couleurs-vars($theme) {
+	@each $nom, $valeur in map.get($az-couleurs, $theme) {
+		--az-#{$nom}: #{$valeur};
+	}
+	@each $nom, $valeur in map.get($az-composees, $theme) {
+		--az-#{$nom}: #{$valeur};
+	}
+}

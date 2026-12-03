@@ -1,0 +1,228 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtres de Photos (albums, collaborateurs, ajout de photos, dates, paramètres) : elles ne s'ouvrent que
+ * dans Photos (vérifié dans les sources de Photos 34 et 35), donc dans sa feuille (css/azure-app-photos.css).
+ *
+ * 2.0.0 (lot L10e) : résidu seulement. Cadre, titre, croix et plein écran au téléphone : composant fenêtre
+ * (composants/_fenetre.scss) ; boutons : composant bouton ; champs, listes et dates : composants champ et
+ * liste. Il ne reste ici que la mise en page propre aux fenêtres de Photos. Les copies à la main des boutons
+ * (survol du principal transparent, rayons de 8 ou 12 px), des champs (texte saisi en gris) et les règles de
+ * hauteur sous 511 ou 512 px (contraires au plein écran du composant) sont retirées (revue v2, T7).
+ */
+@use 'sass:map';
+@use '../variables' as *;
+@use '../themes' as *;
+@use '../composants/fenetre';
+@use '../composants/selection';
+@use 'tuiles';
+
+// Titre écrit par Photos dans le contenu de la fenêtre (le formulaire porte son propre titre) : titre de
+// fenêtre du composant (17 px / 700, ink).
+@mixin titre-fenetre {
+	margin: 0;
+	font-size: $az-t-carte;
+	line-height: $az-l-carte;
+	font-weight: $font-bold;
+	color: $colour-forground;
+}
+
+// Pastilles de filtres (dates, lieux) du formulaire d'album : même dessin que dans le rail (ui/_sidebar.scss).
+// Croix de retrait : 24 px à la souris (charte), zone cliquable au doigt.
+@mixin pastilles-filtres {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	&:empty {
+		display: none;
+	}
+	.photos-filters-display__filter {
+		align-items: center;
+		gap: 4px;
+		width: fit-content;
+		max-width: 100%;
+	}
+	.nc-chip {
+		margin: 0;
+		gap: 4px;
+		padding-block: 0;
+		padding-inline: 8px 0;
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-full;
+		background-color: $secondary-card-bg;
+		.nc-chip__text {
+			font-size: $az-t-meta;
+			line-height: $az-l-meta;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		.button-vue {
+			--button-size: 24px;
+			@media (pointer: coarse) {
+				--button-size: var(--default-clickable-area);
+			}
+		}
+	}
+}
+
+@mixin photos-fenetres {
+	// « Gérer les collaborateurs » : le formulaire porte son titre ; l'en-tête vide de la fenêtre est masqué.
+	&:has(.manage-collaborators) {
+		@include fenetre.entete-masque;
+	}
+
+	.modal-container {
+		&#{$fenetre} {
+			// Collaborateurs d'un album (création ou « Gérer les collaborateurs »).
+			.manage-collaborators {
+				h2 {
+					@include titre-fenetre;
+				}
+				.manage-collaborators__form {
+					margin-top: 16px;
+					.v-select {
+						@extend %az-liste-libelle;
+						@extend %az-liste-boite;
+						@extend %az-liste-valeur;
+					}
+				}
+				.actions {
+					margin-top: 16px;
+					justify-content: end;
+					gap: 8px;
+				}
+				.actions__slot {
+					gap: 8px;
+					flex-grow: 0;
+					.left-buttons {
+						flex-grow: 0;
+					}
+				}
+			}
+
+			// Paramètres de Photos (NcAppSettingsDialog).
+			&#{map.get($fenetres, photos-setting-modal)} {
+				.app-settings-section {
+					margin-top: 0 !important; // marge du composant de Nextcloud (style en ligne de section)
+				}
+				.photos-locations__title {
+					font-size: $az-t-corps;
+					line-height: $leading-20;
+					font-weight: $font-semibold;
+					color: $colour-forground;
+				}
+				.photos-locations__description {
+					margin-top: 2px;
+					font-size: $az-t-meta;
+					line-height: $az-l-meta;
+					color: $colour-forground-1;
+				}
+				.photos-locations__list {
+					display: flex;
+					flex-direction: column;
+					gap: 4px;
+					margin-block: 12px;
+					padding-inline: 0;
+					.folder {
+						gap: 8px;
+						align-items: center;
+						.folder__info {
+							font-size: $az-t-corps;
+							line-height: $leading-20;
+							color: $colour-forground;
+						}
+					}
+				}
+				// « Dossier de téléversement » (NcFormBoxButton inversé) : libellé cliquable de 20 px, porté à 24 px (minimum à la
+				// souris ; 44 px sous 640 px par la règle commune des fenêtres, que celle-ci ne doit pas écraser).
+				@media not all and (max-width: $bp-640) {
+					button#{css-module('formBoxItem__element')} {
+						min-height: 24px;
+					}
+				}
+				#{css-module('appSettingsDialogVersion')} {
+					font-size: $az-t-meta;
+					line-height: $az-l-meta;
+					color: $colour-forground-1;
+				}
+			}
+
+			// Création ou modification d'un album.
+			&#{map.get($fenetres, album-popup)} {
+				.timeline__heading,
+				.album-creation__heading {
+					@include titre-fenetre;
+					padding: 16px;
+				}
+				.album-form {
+					height: auto;
+					padding: 16px;
+					.form-inputs {
+						gap: 12px;
+						.input-field {
+							margin-top: 0;
+						}
+					}
+					// Filtres de l'album : alignés sur les champs (Photos les décale de 8 px pour le rail).
+					.photos-filters-input {
+						margin-top: 12px;
+						padding: 0;
+					}
+					.photos-filters-display {
+						@include pastilles-filtres;
+						margin-top: 12px;
+					}
+					.form-buttons {
+						margin-top: 16px;
+						gap: 8px;
+						.right-buttons {
+							gap: 8px;
+						}
+						.right-buttons,
+						.left-buttons {
+							&:empty {
+								display: none;
+							}
+						}
+					}
+				}
+			}
+
+			// « Modifier les détails de l'album » : le formulaire est dans une NcDialog, dont le contenu a déjà la marge du
+			// composant fenêtre : sans la sienne, il s'aligne sur le titre (il était 16 px plus à l'intérieur).
+			&#{map.get($fenetres, album-popup)} .dialog__content .album-form {
+				padding: 8px 0 0; // place du libellé flottant du premier champ (il était rogné en haut)
+			}
+
+			// Plage de dates personnalisée : la plage tient dans la fenêtre (elle débordait à droite au téléphone).
+			&#{map.get($fenetres, custom-date-popup)} {
+				.dialog__content,
+				.dialog__wrapper--collapsed,
+				.date-range-picker-dialog__picker {
+					min-width: 0;
+				}
+				.mx-datepicker-range {
+					width: 100%;
+					min-width: 0;
+				}
+				// Au doigt, flèches, mois et année du calendrier à la zone cliquable : composant champ (champs-tactile).
+			}
+
+			// Ajout de photos à un album : grille de Photos (tuiles, titres de mois).
+			&#{map.get($fenetres, add-photos-popup)} {
+				// Tuiles à 16 px des bords de la fenêtre, alignées sur le titre (elles touchaient le bord droit) : Photos retire la
+				// marge de fin du contenu (!important, barre de défilement au bord) ; elle passe sur la liste.
+				.dialog__content {
+					padding-inline-start: 16px;
+				}
+				.files-list-viewer {
+					padding-block: 0;
+					padding-inline: 0 12px;
+				}
+				@include tuiles.grille;
+			}
+		}
+	}
+}

@@ -37,12 +37,12 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 @mixin e2ee-note {
 	box-sizing: border-box;
 	gap: 12px;
-	padding: 14px 16px;
+	padding: 16px 16px;
 	border: 0;
 	border-radius: $rounded-8;
 	background-color: $colour-yellow-50 !important;
 	color: $colour-forground !important;
-	font-size: $text-heading-5;
+	font-size: $az-t-corps;
 	line-height: $leading-20;
 	font-weight: $font-normal;
 	align-items: flex-start;
@@ -72,7 +72,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 
 	.notecard__heading {
 		margin: 0;
-		font-size: 0.9375rem;
+		font-size: $az-t-corps;
 		line-height: $leading-22;
 		font-weight: $font-bold;
 		color: $colour-yellow;
@@ -85,17 +85,12 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 		color: $colour-forground;
 	}
 	.checkbox-content {
-		padding-inline-start: 0;
-		gap: 10px;
+	--az-case-dense: 1;
 	}
 	.checkbox-content__icon > .icon-vue,
 	.checkbox-content__icon > .icon-vue svg {
 		width: 36px;
 		height: 18px;
-	}
-	.checkbox-content__text {
-		font-size: 0.9375rem;
-		line-height: $leading-20;
 	}
 }
 
@@ -114,7 +109,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 		min-height: 0 !important;
 		padding: 20px 12px 20px 16px;
 		color: $colour-forground;
-		font-size: 0.9375rem;
+		font-size: $az-t-corps;
 		line-height: $leading-22;
 	}
 	// Descendants : repères propres (jamais derrière le :has() de $e2ee-saisie).
@@ -132,14 +127,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 	// Étape « Vérification de la configuration… » : roue et libellé centrés, sans marge de 5vh.
 	#{$e2ee-creation} > .empty-content {
 		margin: 0;
-		padding-block: 24px;
-
-		.empty-content__name {
-			margin: 0;
-			font-size: $text-heading-4;
-			line-height: $leading-22;
-			font-weight: $font-semibold;
-		}
+		padding-block: 24px
 	}
 
 	// Phrase de récupération affichée à la mise en place : encadré « canvas » à filet, rayon 12 px,
@@ -147,7 +135,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 	// auparavant). Un clic sélectionne toute la phrase, pour la copier d'un geste.
 	#{css-module('setupEncryption__mnemonic')} {
 		margin-top: 8px;
-		padding: 14px 16px;
+		padding: 16px 16px;
 		border: 1px solid $theme-divider;
 		border-radius: $rounded-8;
 		background-color: $colour-sidebar-bg;
@@ -174,7 +162,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 	// Rangées d'interrupteurs de 40 px à la souris ; la règle commune (24 px, 44 px au doigt) porte
 	// l'identifiant du corps de page : même poids ici, sans toucher au cas tactile.
 	:is(#body-user, #body-public) #{$e2ee-alerte} .checkbox-content {
-		@media not all and (pointer: coarse) and (max-width: $bp-640) {
+		@media not all and (pointer: coarse) {
 			min-height: 40px !important;
 		}
 	}
@@ -184,7 +172,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 	// au doigt, la règle commune des 44 px s'applique. Texte à 16 px : pas de zoom sur iPhone.
 	#{$e2ee-creation} > .input-field,
 	#{$e2ee-champ} {
-		@media not all and (pointer: coarse) and (max-width: $bp-640) {
+		@media not all and (pointer: coarse) {
 			--default-clickable-area: 40px;
 		}
 	}
@@ -226,7 +214,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 		.notecard ul {
 			display: flex;
 			flex-direction: column;
-			gap: 6px;
+			gap: 8px;
 			margin: 4px 0 8px;
 			padding-inline-start: 20px;
 		}
@@ -236,7 +224,7 @@ $e2ee-champ: '.dialog__content > .input-field:has(> .input-field__main-wrapper >
 			list-style: disc;
 		}
 		.notecard .checkbox-content {
-			@media not all and (pointer: coarse) and (max-width: $bp-640) {
+			@media not all and (pointer: coarse) {
 				min-height: 40px !important;
 			}
 		}

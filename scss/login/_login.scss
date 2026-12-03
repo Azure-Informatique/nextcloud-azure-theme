@@ -2,151 +2,304 @@
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pages « invité » de Nextcloud : connexion, mot de passe oublié, 2FA, connexion d'un
- * appareil, pages d'erreur, rendez-vous de l'Agenda. Toutes ont <body id="body-login">.
+ * Pages « invité » de Nextcloud : connexion, mot de passe oublié et réinitialisation, 2FA (choix,
+ * configuration, saisie du code), connexion d'un client (flux), lien protégé par mot de passe, pages
+ * d'erreur (403, 404, erreur interne). Toutes ont <body id="body-login"> ; chaque règle part de là.
  *
- * Mise en scène reprise du champ « nuit » d'azure-informatique.fr (pied de page) : fond
- * #0B1A30 plein, carte à plat (« paper » en clair ; en sombre, la surface du champ nuit
- * avec son filet), bouton pilule bleu de marque, champs du formulaire de contact du site.
- * Aucun flou, aucune ombre au repos, aucune animation d'arrivée.
+ * Chapitre « Connexion au héros » (lot L7b) : la mise en scène du héros de l'accueil du site
+ * (app/page.tsx, .heros-* de app/globals.css). Deux champs séparés par la houle :
+ *   - en haut, le PAPIER (blanc en clair, #0B0F1C en sombre, comme le site) : le logo et le titre de la page,
+ *     en affiche (Ubuntu Sans 800, approche serrée) ;
+ *   - la houle passe sous le titre, à la même place que sur le site (marges au-dessus et au-dessous, même
+ *     sinusoïde, même amplitude) ;
+ *   - en bas, l'AZUR #0067B5 (identique en clair et en sombre) : le formulaire posé à même le champ, sans
+ *     carte. Le champ azur redéfinit les variables de Nextcloud (champ(azur)) : bouton principal en pilule
+ *     blanche au texte azur (le bouton principal du site sur un champ bleu), champs sur la marche de ton,
+ *     liens et focus blancs. Tout ce que les gabarits et les fournisseurs 2FA posent suit sans règle propre.
+ * L'aplat de papier est dessiné, comme sur le site, par un pseudo-élément du titre : il part de la ligne
+ * de la houle et monte hors de l'écran ; une page sans titre reste tout entière dans le champ azur.
+ * Aucun flou, aucune ombre, aucune animation d'arrivée ; aucune ressource externe (houle et logo par
+ * défaut en SVG data:).
  */
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:string';
+@use '../variables' as *;
+@use '../palette' as palette;
+@use '../composants/bouton';
+@use '../composants/champ';
 
-$nuit: #0B1A30;
+// Contenu des gabarits de Nextcloud : connexion et mot de passe oublié en Vue, 2FA, erreurs, flux.
+$carte: '.guest-box:not(footer), .body-login-container, .picker-window';
+// Titre de la page, porteur de l'aplat de papier : un seul par page (enfant direct de la carte, ou titre
+// du formulaire en Vue) ; un titre injecté plus bas par un fournisseur 2FA n'en porte pas. Connexion avec un
+// appareil sur une connexion non chiffrée : le titre de l'état vide de Nextcloud (« connexion non sécurisée »).
+$titre: ':is(.guest-box, .body-login-container, .picker-window) > h2:first-of-type, .login-form__headline, .login-box form > h2:first-of-type, .login-box .empty-content > .empty-content__name';
+// Tous les titres de page en affiche (le titre porteur de l'aplat compris).
+$titres: ':is(.guest-box, .body-login-container, .picker-window) h2, .login-box .empty-content__name';
 
-@mixin card-light {
-	--azure-card: #FFFFFF;
-	--azure-card-line: #D9E1EB;
-	--azure-ink: #0B0F1C;
-	--azure-muted: #485268;
-	--azure-field-border: #85878E;
-	--azure-text-link: #0062AD;
-	--azure-focus: #0078D4;
-	--azure-tint-info: #E6F2FB;
-	--azure-tint-error: #F8E8E8;
-	--azure-tint-ok: #E6F2EE;
-	--azure-tint-warn: #F4ECE7;
-	--azure-err: #B91C1C;
-	--azure-ok: #047857;
-	--azure-warn: #92400E;
-	--azure-icon-filter: brightness(0) saturate(100%) invert(30%) sepia(93%) saturate(3403%) hue-rotate(190deg) brightness(95%) contrast(100%);
+// Houle de l'accueil du site (app/globals.css : --houle-dessus) : une période de sinusoïde sur la largeur
+// de l'écran, creux au premier quart, crête au troisième ; viewBox de 120, courbe de 10 à 110, d'où une
+// bande de 2,4 fois l'amplitude. Ici : le DESSUS de la courbe, rempli de papier ; l'azur de la page dessous.
+$houle-chemin: 'M0,60 C81.81,85.7 159.6,110 250,110 S418.19,85.7 500,60 S659.6,10 750,10 S918.19,34.3 1000,60 V0 H0Z';
+@function hex($couleur) {
+	@return string.slice('#{$couleur}', 2);
+}
+@function houle($couleur) {
+	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 120' preserveAspectRatio='none'%3E%3Cpath fill='%23#{hex($couleur)}' d='#{$houle-chemin}'/%3E%3C/svg%3E");
+}
+// Logo par défaut de Nextcloud (core/img/logo/logo.svg, identique en 34 et 35), à la couleur voulue : blanc,
+// il disparaîtrait sur le papier clair. Un logo choisi dans Theming (--image-logo) est affiché tel quel.
+$logo-chemin: 'm128 7c-25.871 0-47.817 17.485-54.713 41.209-5.9795-12.461-18.642-21.209-33.287-21.209-20.304 0-37 16.696-37 37s16.696 37 37 37c14.645 0 27.308-8.7481 33.287-21.209 6.8957 23.724 28.842 41.209 54.713 41.209s47.817-17.485 54.713-41.209c5.9795 12.461 18.642 21.209 33.287 21.209 20.304 0 37-16.696 37-37s-16.696-37-37-37c-14.645 0-27.308 8.7481-33.287 21.209-6.8957-23.724-28.842-41.209-54.713-41.209zm0 22c19.46 0 35 15.54 35 35s-15.54 35-35 35-35-15.54-35-35 15.54-35 35-35zm-88 20c8.4146 0 15 6.5854 15 15s-6.5854 15-15 15-15-6.5854-15-15 6.5854-15 15-15zm176 0c8.4146 0 15 6.5854 15 15s-6.5854 15-15 15-15-6.5854-15-15 6.5854-15 15-15z';
+@function logo-nextcloud($couleur) {
+	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 128'%3E%3Cpath fill='%23#{hex($couleur)}' d='#{$logo-chemin}'/%3E%3C/svg%3E");
 }
 
-@mixin card-dark {
-	--azure-card: #11243F;
-	--azure-card-line: #263C5E;
-	--azure-ink: #EDF2F9;
-	--azure-muted: #AAB8D0;
-	--azure-field-border: #7F8B9C;
-	--azure-text-link: #66AEE5;
-	--azure-focus: #66AEE5;
-	--azure-tint-info: #0D3964;
-	--azure-tint-error: #343046;
-	--azure-tint-ok: #12353A;
-	--azure-tint-warn: #2D2625; // teinte d'avertissement des pages connectées (pas un gris « désactivé »)
-	--azure-err: #F87171;
-	--azure-ok: #34D399;
-	--azure-warn: #F0A857;
-	--azure-icon-filter: brightness(0) saturate(100%) invert(65%) sepia(43%) saturate(512%) hue-rotate(180deg) brightness(95%) contrast(91%);
+// Champs natifs des gabarits PHP (2FA, flux, lien protégé, réinitialisation en 34) : saisies d'une ligne hors du
+// composant de Nextcloud.
+$natif: "input:is([type='text'], [type='password'], [type='email'], [type='number'], [type='tel']):not(.input-field__input)";
+// Points de montage des pages en Vue, vides dans le HTML du serveur : le titre n'existe qu'une fois Vue monté.
+// Ceux dont le contenu monté porte un titre (connexion, lien protégé, flux de connexion) réservent sa place avant le
+// montage ; « navigateur non pris en charge » (sans titre une fois monté) n'en fait pas partie.
+$montage-titre: '#login:empty, #core-public-share-auth:empty, #core-loginflow:empty';
+
+// Couleurs d'un thème posées sur un conteneur, sans !important : variables de Nextcloud (même table que la
+// palette des pages connectées) et jetons --az-* de couleur. Un conteneur plus proche l'emporte par héritage.
+@mixin couleurs-locales($theme) {
+	color-scheme: $theme;
+	@each $nom, $valeur in map.get(palette.$palette, $theme) {
+		--#{$nom}: #{$valeur};
+	}
+	@include az-couleurs-vars($theme);
+}
+
+// Papier du haut de la page (logo, titre, icône d'une page d'erreur), selon le thème : le papier et l'encre
+// du site (--rgb-paper / --rgb-ink, clair et .dark), l'accent des icônes et de la sélection de texte.
+@mixin papier($theme, $logo-personnalise: false) {
+	--az-papier: #{az-couleur(paper, $theme)};
+	--az-papier-encre: #{az-couleur(ink, $theme)};
+	--az-papier-accent: #{az-couleur(azure-text, $theme)};
+	--az-papier-filtre: #{az-couleur(filtre-azure-text, $theme)};
+	--az-papier-houle: #{houle(az-couleur(paper, $theme))};
+	// Logo par défaut (le seul que le thème colore) : azur sur le papier clair, blanc sur le papier sombre. Un logo
+	// choisi dans Theming n'est jamais filtré : la feuille de variante azure-login-logo-* (posée par le serveur)
+	// pose papier($theme, $logo-personnalise: true) : aucun filtre.
+	@if $theme == dark and not $logo-personnalise {
+		--az-logo-filtre: brightness(0) invert(1);
+	} @else {
+		--az-logo-filtre: none;
+	}
+}
+
+// Aplat de papier du haut de la page (comme .heros-aplat du site) : part de $bas (bas de la bande de la houle),
+// découpé par le dessus de la houle, monte de 200vh (rogné en haut par l'écran, sur les côtés par .wrapper).
+@mixin aplat($bas) {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	bottom: $bas;
+	inset-inline-start: calc(50% - 50vw);
+	width: 100vw;
+	height: 200vh;
+	background:
+		var(--az-papier-houle) 0 100% / 100% var(--az-bande) no-repeat,
+		linear-gradient(var(--az-papier), var(--az-papier)) 0 0 / 100% calc(100% - var(--az-bande) + 1px) no-repeat;
+	pointer-events: none;
 }
 
 @mixin login {
-	@include card-light;
+	// ── Page : le champ azur, et ses variables pour tout ce qu'elle contient ───────────────────────────
+	#body-login {
+		@include papier(light);
+		// Logo par défaut de Nextcloud redessiné en azur (blanc sur le papier sombre par --az-logo-filtre).
+		--az-logo-defaut: #{logo-nextcloud(az-champ(azur, fond))};
+		// Houle du site : amplitude (clamp(0.5rem, 1.75vw, 2.75rem), racine de 16 px), bande = 2,4 × amplitude,
+		// marges au-dessus (sous le titre) et au-dessous (avant le formulaire) : --marge-houle, --marge-suite.
+		--az-houle: clamp(8px, 1.75vw, 44px);
+		--az-bande: calc(var(--az-houle) * 2.4);
+		--az-marge-houle: calc(6px + 0.3vw);
+		--az-marge-suite: calc(14px + 0.6vw);
+		// Logo : hauteur et air avant le contenu (la houle d'une page sans titre se cale dessus).
+		--az-logo-h: clamp(48px, 8vh, 72px);
+		--az-logo-marge: clamp(20px, 4vh, 40px);
+		// Place réservée avant le montage de Vue (voir $montage-titre) : le titre lui-même quand le serveur le connaît
+		// (--az-titre-montage, feuille de la route « titre.css »), sinon deux lignes d'affiche.
+		--az-montage-lignes: 2;
+		--az-montage-remonte: 0px;
+		justify-content: flex-start;
+		background: az-champ(azur, fond);
+		font-family: var(--font-face);
+
+		&:not([data-theme-opendyslexic]) {
+			--font-face: "Ubuntu Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+		}
+	}
+	// Variables du champ : sur la colonne et le pied, pas sur <body> — pour une page d'erreur vue avec une
+	// session, la palette du thème pose les siennes sur <body> en !important (elle l'emporterait).
+	#body-login :is(.wrapper, footer) {
+		// Palette claire complète (jetons des composants), puis le champ azur, identique en clair et en sombre.
+		@include couleurs-locales(light);
+		@include champ(azur);
+		// Notes et messages d'état : marche de ton du champ (le voile blanc n'atteint pas 4,5:1 sous un texte
+		// blanc de 13 px), liseré et icône aux couleurs d'état du champ.
+		--az-err-fond: var(--az-paper);
+		--az-ok-fond: var(--az-paper);
+		--az-attention-fond: var(--az-paper);
+		// Couleurs d'état de Nextcloud selon leur sémantique (DefaultTheme) : --color-X = FOND d'un élément d'état
+		// (bouton, pastille), --color-X-text = texte posé sur ce fond. Nextcloud se sert AUSSI de --color-X-text pour
+		// une icône ou un texte d'état posé à même la page (icône d'alerte du champ refusé de la connexion) : sur
+		// l'azur, le texte d'état est donc clair (jeton du champ, ≥ 4,7:1 sur l'azur) et le fond d'état foncé, teinté
+		// de l'état (texte clair dessus ≥ 6,8:1). Le texte d'erreur sur la page (--color-text-error) et les filets
+		// (--color-border-*) viennent du champ ; --color-element-* reste celui de la palette (Nextcloud 9 en fait
+		// aussi le fond des boutons d'erreur, sous un texte blanc).
+		@each $etat, $role in (error: err, success: ok, warning: attention) {
+			$fond: az-champ(azur, #{$role}-fond);
+			--color-#{$etat}: #{$fond};
+			--color-#{$etat}-hover: #{az-champ(azur, #{$role}-fond-survol)};
+			--color-#{$etat}-rgb: #{color.channel($fond, 'red', $space: rgb)}, #{color.channel($fond, 'green', $space: rgb)}, #{color.channel($fond, 'blue', $space: rgb)};
+			--color-#{$etat}-text: #{az-champ(azur, $role)};
+		}
+		// Contrôles de la page : 44 px (zone cliquable au doigt de la charte), sur ordinateur aussi.
+		--default-clickable-area: 44px;
+		--border-radius-element: #{$az-r-md};
+		--border-radius-container: #{$az-r-lg};
+		--border-radius-container-large: #{$az-r-lg};
+		--filter-background-blur: none;
+		color: var(--az-ink);
+	}
+	// Sombre : préférence du système (« suivre le système » des visiteurs) ou thème sombre imposé ou choisi
+	// par un compte connecté (pages d'erreur vues avec une session). Seul le papier du haut change.
 	@media (prefers-color-scheme: dark) {
-		@include card-dark;
+		#body-login:not([data-theme-light], [data-theme-light-highcontrast]) {
+			@include papier(dark);
+		}
+	}
+	#body-login:is([data-theme-dark], [data-theme-dark-highcontrast]) {
+		@include papier(dark);
 	}
 
-	// Variables Nextcloud alignées sur la carte : les composants (champs, cases, boutons) suivent.
-	--color-main-background: var(--azure-card) !important;
-	--color-main-background-blur: var(--azure-card) !important;
-	--filter-background-blur: none !important;
-	--color-main-text: var(--azure-ink) !important;
-	--color-text-maxcontrast: var(--azure-muted) !important;
-	--color-text-maxcontrast-background-blur: var(--azure-muted) !important;
-	--color-border: var(--azure-card-line) !important;
-	--color-border-dark: var(--azure-field-border) !important;
-	--color-border-maxcontrast: var(--azure-field-border) !important;
-	--color-background-hover: var(--azure-tint-info) !important;
-	--color-primary: #0078D4 !important;
-	--color-primary-hover: #005CAA !important;
-	--color-primary-text: #FFFFFF !important;
-	--color-primary-element: #0078D4 !important;
-	--color-primary-element-hover: #005CAA !important;
-	--color-primary-element-text: #FFFFFF !important;
-	--color-primary-element-light: var(--azure-tint-info) !important;
-	--color-primary-element-light-text: var(--azure-text-link) !important;
-	--color-primary-light-text: var(--azure-text-link) !important;
-	--color-error: var(--azure-tint-error) !important;
-	--color-error-text: var(--azure-err) !important;
-	--color-element-error: var(--azure-err) !important;
-	--color-success: var(--azure-tint-ok) !important;
-	--color-success-text: var(--azure-ok) !important;
-	--color-warning: var(--azure-tint-warn) !important;
-	--color-warning-text: var(--azure-warn) !important;
-	--color-info: var(--azure-tint-info) !important;
-	--color-info-text: var(--azure-text-link) !important;
-	--color-background-plain: #{$nuit} !important;
-	--color-background-plain-text: #EDF2F9 !important;
-	--image-background: none !important;
-	--border-radius-element: 16px !important;
-	// Hauteur des champs et boutons de Nextcloud (calcule aussi la position des libellés flottants).
-	--default-clickable-area: 48px !important;
-	--border-radius-container: 28px !important;
-	--border-radius-container-large: 28px !important;
-	background: $nuit none !important;
-	color: #EDF2F9;
-	font-family: var(--font-face) !important; // core/css/guest.css impose sa propre police
-
-	&:not([data-theme-opendyslexic]) {
-		--font-face: "Ubuntu Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-	}
-
-	::selection {
-		background: rgba(0, 120, 212, 0.35);
-	}
-
-	// Texte posé directement sur le fond nuit (pied de page, liens sous la carte).
-	footer,
-	footer .info,
-	.v-align > p,
-	#alternative-logins + p {
-		color: #AAB8D0 !important;
-	}
-	footer a,
-	.v-align > a {
-		color: #66AEE5 !important;
-	}
-
-	// ----- Carte -----
-	.guest-box:not(footer),
-	.body-login-container,
-	.picker-window {
-		background: var(--azure-card) !important;
-		color: var(--azure-ink) !important;
-		border: 1px solid transparent;
-		border-radius: 28px !important;
-		box-shadow: none !important;
-		backdrop-filter: none !important;
-		-webkit-backdrop-filter: none !important;
-		padding: 32px 28px !important;
+	// Colonne : toute la largeur de l'écran (l'aplat de papier y est rogné à la largeur visible, barre de
+	// défilement comprise), contenu centré ; le pied reste en bas. Le contenu, lui, garde les 700 px de Nextcloud
+	// (largeur de .wrapper dans guest.css) : un gabarit d'app tierce hors des conteneurs connus ($carte) ne s'étire
+	// pas sur tout l'écran. L'aplat de papier (pseudo-élément absolu de 100vw) n'est rogné que par .wrapper.
+	#body-login .guest-content {
 		box-sizing: border-box;
-		width: calc(100% - 32px);
+		width: 100%;
+		max-width: 700px;
+		margin-inline: auto;
+	}
+	#body-login .wrapper {
+		box-sizing: border-box;
+		max-width: none;
+		margin-block: 0 auto;
+		padding-block: clamp(24px, 7vh, 72px) $az-s-6;
+		overflow-x: clip;
+		// Contexte d'empilement : l'aplat de papier (z-index -1) se peint au-dessus du fond de la page.
+		isolation: isolate;
+	}
+
+	// Pied de page : dans l'azur, une ligne discrète ; sans l'incitation de nextcloud.com à créer un compte.
+	#body-login footer {
+		box-sizing: border-box;
+		width: auto;
+		max-width: calc(100vw - 32px);
+		margin: 0 auto $az-s-4;
+		padding: $az-s-1 $az-s-2;
+		border: 0;
+		border-radius: $az-r-xs;
+		background: transparent;
+		box-shadow: none;
+		backdrop-filter: none;
+		color: var(--az-muted);
+		font-size: $az-t-meta;
+		line-height: $az-l-meta;
+		text-align: center;
+		.info,
+		p {
+			margin: 0;
+			color: inherit;
+		}
+		// Liens légaux de Theming compris : Nextcloud les réduit (smaller, 10,8 px), sous le plancher de 13 px.
+		a {
+			color: var(--az-ink);
+			font-size: inherit;
+			font-weight: $az-g-semi;
+		}
+		.footer__simple-sign-up {
+			display: none;
+		}
+	}
+
+	// ── Logo (variable de Nextcloud, réglée dans Theming) : en haut, sur le papier ──────────────────────
+	#body-login .header-guest {
+		margin-bottom: var(--az-logo-marge);
+		// Logo par défaut (aucun logo dans Theming) sur le papier : bleu azur en clair, blanc en sombre.
+		.logo {
+			width: 100%;
+			max-width: 200px;
+			height: var(--az-logo-h);
+			background-image: var(--image-logo, var(--az-logo-defaut));
+			// Blanc sur le papier sombre pour le logo par défaut ; « none » pour un logo choisi dans Theming
+			// (feuille de variante). Ne dépend pas de --image-logoheader-custom, que Theming pose aussi quand seul le
+			// logo d'EN-TÊTE est personnalisé (le logo par défaut de la connexion restait alors azur sur le sombre).
+			filter: var(--az-logo-filtre);
+		}
+	}
+
+	// Texte posé sur le champ, hors carte (« Retour à la connexion » de certains gabarits).
+	#body-login .v-align > :is(p, a) {
+		color: var(--az-ink);
+	}
+
+	// ── Contenu : à même le champ azur, sans carte (ni fond, ni filet, ni ombre) ──────────────────────
+	#body-login :is(#{$carte}) {
+		// La règle de Nextcloud (.guest-box) remplace le texte secondaire par l'encre « sur flou ».
+		--color-text-maxcontrast: var(--az-muted);
+		box-sizing: border-box;
+		width: calc(100% - 48px);
 		max-width: 440px;
 		margin-inline: auto;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		backdrop-filter: none;
+		color: var(--az-ink);
+		font-size: $az-t-corps;
+		line-height: 1.5;
 		text-align: start;
-
-		@media (prefers-color-scheme: dark) {
-			border-color: var(--azure-card-line);
+	}
+	@media (min-width: $bp-1024) {
+		#body-login :is(#{$carte}) {
+			max-width: 480px;
 		}
+	}
 
-		// Boutons : jamais plus larges que la carte ; un libellé long passe à la ligne au lieu de
-		// sortir de la carte et de l'écran (flux de connexion au téléphone : « Connexion à l'aide
-		// d'un mot de passe d'application », 345 px pour 292).
-		// (Sauf le bouton œil des champs mot de passe : rond de 44 px dans le champ, voir plus bas.)
-		.button-vue:not(.input-field__trailing-button) {
-			max-width: 100%;
-			height: auto;
-			min-height: var(--default-clickable-area);
-		}
+	// Contenu en Vue des pages invité (NcGuestContent, #guest-content-vue : lien protégé, flux de connexion) : sans la
+	// marge de 20 px que lui donne le lien protégé ; son titre commence où commence la place réservée avant le
+	// montage (comme celui de la connexion), la houle ne bouge pas au montage.
+	#body-login #guest-content-vue {
+		margin-block-start: 0;
+	}
+
+	// Carte placée dans une autre (confirmation d'un rendez-vous de l'Agenda) : une seule colonne.
+	#body-login :is(#{$carte}) :is(#{$carte}) {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	// Page « Erreur interne » : colonne large, texte à gauche (détails techniques).
+	#body-login .guest-box.wide {
+		max-width: 720px;
+	}
+
+	// Boutons : jamais plus larges que la colonne ; un libellé long passe à la ligne au lieu de sortir
+	// (« Connexion à l'aide d'un mot de passe d'application », 345 px pour 292 au téléphone).
+	#body-login :is(#{$carte}) .button-vue:not(.input-field__trailing-button) {
+		max-width: 100%;
+		height: auto;
 		.button-vue__wrapper {
 			min-width: 0;
 		}
@@ -156,458 +309,529 @@ $nuit: #0B1A30;
 		}
 	}
 
-	// Pied de page (nom + slogan) : simple ligne de texte sur le fond nuit, jamais une carte.
-	footer.guest-box,
-	footer {
-		background: transparent !important;
-		border: 0 !important;
-		box-shadow: none !important;
-		padding: 16px !important;
-		width: auto !important;
-		max-width: none !important;
-		color: #AAB8D0 !important;
-		font-size: 0.875rem;
+	// ── Titre : l'affiche du site, sur le papier ; la houle passe dessous ───────────────────────────────
+	#body-login :is(#{$titres}),
+	#body-login :is(#{$montage-titre})::after {
+		margin: 0 0 $az-s-5;
+		color: var(--az-ink);
+		font-size: $az-t-affiche-connexion;
+		line-height: $az-l-affiche;
+		font-weight: $az-g-affiche;
+		letter-spacing: $az-a-affiche;
 		text-align: center;
-		.info,
-		.entity-name,
-		p {
-			color: #AAB8D0 !important;
-		}
-		a,
-		.entity-name a {
-			color: #66AEE5 !important;
-			font-weight: 600;
-		}
+		text-wrap: balance;
+		overflow-wrap: break-word;
+		hyphens: manual;
 	}
-
-	// Air entre le logo et la carte.
-	#header.header-guest,
-	.header-guest {
-		margin-bottom: 28px !important;
-	}
-
-	// Liens d'action sous le bouton principal (« Se connecter avec un périphérique », « Mot de passe oublié ? »).
-	.login-form__alternative-logins .button-vue--vue-tertiary,
-	.login-form__alternative-logins .button-vue--tertiary,
-	.lost-password-container a,
-	.login-form .button-vue--vue-tertiary,
-	.login-form .button-vue--tertiary,
-	.login-box .button-vue--tertiary,
-	.login-box .button-vue--vue-tertiary {
-		color: var(--azure-text-link) !important;
-		background: transparent !important;
-		font-weight: 600;
-		&:hover {
-			background: var(--azure-tint-info) !important;
-		}
-		.button-vue__text {
-			color: var(--azure-text-link) !important;
+	// Tablette et ordinateur : le titre déborde la colonne du formulaire (jusqu'à 600 px, centré), comme
+	// l'affiche du site, plus large que le texte qui suit ; un nom d'instance long tient en deux lignes au
+	// lieu de quatre (« Se connecter à Azure Informatique Cloud »), le titre court reste sur deux lignes
+	// équilibrées comme celui du héros (« Se connecter à / Nextcloud »).
+	@media (min-width: $bp-768) {
+		#body-login :is(#{$titres}),
+		#body-login :is(#{$montage-titre})::after {
+			margin-inline: calc((100% - min(600px, 100vw - 96px)) / 2);
 		}
 	}
-
-	// Carte placée dans une autre (Agenda : confirmation de rendez-vous) : une seule carte visible.
-	.guest-box .guest-box,
-	.guest-box .body-login-container,
-	.body-login-container .guest-box,
-	.body-login-container .body-login-container {
-		background: transparent !important;
-		border: 0 !important;
-		border-radius: 0 !important;
-		padding: 0 !important;
-		margin: 0 !important;
-		width: 100% !important;
-		max-width: none !important;
+	// Titre de la page : encre du papier ; place de la houle dessous (toute la bande, marge au-dessus et
+	// au-dessous, comme --ecart du site) ; aplat de papier (pseudo-élément, sous tout le contenu) qui part
+	// du bas de la bande, découpé par le dessus de la houle, et monte hors de l'écran.
+	#body-login :is(#{$titre}) {
+		position: relative;
+		margin-bottom: calc(var(--az-marge-houle) + var(--az-bande) + var(--az-marge-suite));
+		color: var(--az-papier-encre);
+		&::before {
+			@include aplat(calc(-1 * (var(--az-marge-houle) + var(--az-bande))));
+		}
+	}
+	// Avant le montage de Vue (connexion, lien protégé, flux de connexion) : le point de montage, vide dans le HTML
+	// du serveur, tient la place du titre à venir — son texte même quand le serveur le connaît, sinon deux lignes —
+	// et porte l'aplat au même endroit que lui : la houle ne bouge plus au montage (elle passait sous le logo, puis
+	// descendait sous le titre). La page « nouveau mot de passe » a le même
+	// point de montage mais pas de titre une fois montée : rien de réservé, l'aplat est calé comme celui d'une page
+	// sans titre (voir ci-dessous). Ses données (état initial de Nextcloud) sont lues par un :has() en sujet sur <body>.
+	#body-login:has([id='initial-state-core-resetPasswordUser']) {
+		--az-montage-lignes: 0;
+		--az-montage-remonte: var(--az-logo-marge);
+	}
+	// Points de montage hors des conteneurs connus ($carte) : la largeur de la colonne, comme le contenu monté.
+	#body-login :is(#login, #core-loginflow):empty {
+		box-sizing: border-box;
+		width: calc(100% - 48px);
+		max-width: 440px;
+		margin-inline: auto;
+	}
+	@media (min-width: $bp-1024) {
+		#body-login :is(#login, #core-loginflow):empty {
+			max-width: 480px;
+		}
+	}
+	#body-login :is(#{$montage-titre}) {
+		position: relative;
+		display: block;
+		min-height: calc(var(--az-montage-lignes) * #{$az-l-affiche} * #{$az-t-affiche-connexion});
+		&::before {
+			@include aplat(calc(var(--az-montage-remonte) - var(--az-marge-houle) - var(--az-bande)));
+		}
+		// Le titre à venir, invisible : même texte, même affiche, même largeur que le titre monté ; la place réservée
+		// a donc exactement sa hauteur, quel que soit son nombre de lignes. Sans texte connu : rien (deux lignes).
+		&::after {
+			content: var(--az-titre-montage, none);
+			display: block;
+			margin-bottom: 0;
+			visibility: hidden;
+		}
+	}
+	// Page sans titre (nouveau mot de passe, formulaire masqué, état vide) : la houle passe sous le logo, avec
+	// les mêmes marges. :has() en position de sujet (politique du thème : jamais hors sujet) ; l'aplat est un
+	// pseudo-élément de la colonne, calé sur la hauteur du logo. Pas avant le montage de Vue (ci-dessus).
+	#body-login .v-align:not(:has(#{$titre}, #{$montage-titre})) {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		row-gap: calc(var(--az-marge-houle) + var(--az-bande) + var(--az-marge-suite) - var(--az-logo-marge));
+		&::before {
+			@include aplat(calc(100% - var(--az-logo-h) - var(--az-marge-houle) - var(--az-bande)));
+		}
+	}
+	// État vide de Nextcloud hors du formulaire de connexion (« Votre navigateur n'est pas pris en charge… ») :
+	// une phrase, pas un titre d'affiche ; titre de section sur l'azur (la houle passe sous le logo).
+	#body-login :is(.guest-box, .body-login-container) .empty-content :is(.empty-content__name, h2):not(.login-box *) {
+		margin-inline: 0;
+		font-size: $az-t-section;
+		line-height: $az-l-section;
+		font-weight: $az-g-gras;
+		letter-spacing: normal;
+	}
+	// Avertissement « JavaScript requis » (voile plein écran de Nextcloud, blanc sur gris clair) : sur l'azur.
+	#body-login #nojavascript {
+		background-color: az-champ(azur, fond);
+		color: az-champ(azur, ink);
+		a {
+			color: inherit;
+		}
+	}
+	// Ce qui précède le titre dans la page est sur le papier : icône des pages 403/404 (accent du papier).
+	#body-login :is(#{$carte}) > .icon-big {
+		filter: var(--az-papier-filtre);
+	}
+	#body-login .body-login-container.update > div > svg {
+		fill: var(--az-papier-accent);
+	}
+	#body-login .login-box .empty-content__icon {
+		color: var(--az-papier-accent);
+		opacity: 1;
 	}
 
-	// Pages 403 / 404 / succès : icône, titre, texte et bouton centrés ensemble.
-	.body-login-container.update {
+	// Sous-titres (« Détails techniques » de l'erreur interne) : titre de carte. Poids nul sur la colonne
+	// (:where) : le titre d'une méthode 2FA garde ses marges de rangée (v2 : 24 px de plus au-dessus).
+	#body-login :where(#{$carte}) h3 {
+		margin: $az-s-5 0 $az-s-2;
+		color: var(--az-ink);
+		font-size: $az-t-carte;
+		line-height: $az-l-carte;
+		font-weight: $az-g-gras;
+	}
+
+	#body-login :is(#{$carte}) :is(p, li) {
+		color: var(--az-ink);
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	#body-login :is(#{$carte}) a:not(.button, .button-vue, .two-factor-provider, .two-factor-secondary) {
+		color: var(--az-ink);
+		font-weight: $az-g-semi;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+
+	// Pages 403 / 404 / succès et page « Erreur » (core/templates/error.php) : icône, titre, texte et
+	// bouton centrés ensemble.
+	#body-login .body-login-container.update,
+	#body-login .body-login-container.update > :is(p, .hint),
+	#body-login .guest-box > h2 + ul :is(li, p) {
 		text-align: center;
-		> p,
-		> .hint {
-			text-align: center;
-		}
 	}
-
-	// Page « Erreur » (core/templates/error.php) : messages centrés sous le titre, comme la page 404.
-	.guest-box > h2 + ul {
+	#body-login .guest-box > h2 + ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		text-align: center;
-		p {
-			text-align: center;
-		}
 		.hint {
-			margin-top: 4px;
+			margin-top: $az-s-1;
+			color: var(--az-muted);
 		}
 	}
-
-	// Page « Erreur interne » : seule carte en display:block, à recentrer.
-	.guest-box.wide {
-		max-width: 720px;
-		margin-inline: auto !important;
+	// Erreur interne : détails techniques en liste simple, à gauche.
+	#body-login .guest-box.wide ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-variant-numeric: tabular-nums;
+	}
+	#body-login .body-login-container .icon-big {
+		margin-bottom: $az-s-4;
 	}
 
-	// ----- Titres et textes -----
-	.login-form__headline,
-	.guest-box h2,
-	.body-login-container h2,
-	.body-login-container > h3,
-	.two-factor-header,
-	.picker-window h2 {
-		color: var(--azure-ink) !important;
-		font-size: 1.5rem !important;
-		line-height: 1.25 !important;
-		font-weight: 700 !important;
-		letter-spacing: -0.01em;
-		text-align: center;
-		margin: 0 0 16px !important;
-		hyphens: manual;
+	// ── Champs (composant scss/composants/_champ.scss) : 44 px, 16 px ; à même l'azur, filet seul ──────
+	// Fond transparent : le libellé flottant de Nextcloud, peint à la couleur du fond de la page pour couper
+	// le filet, ne dessine plus de pastille plus claire sur la marche de ton.
+	#body-login .input-field__input {
+		--az-champ-fond: transparent;
 	}
-
-	.guest-box p,
-	.body-login-container p,
-	.body-login-container > p.hint,
-	.two-factor-selection > p {
-		color: var(--azure-muted);
-		line-height: 1.6;
-	}
-
-	a:not(.button):not(.button-vue):not(.two-factor-provider) {
-		color: var(--azure-text-link);
-	}
-	.guest-box a:not(.button):not(.button-vue):not(.two-factor-provider):hover,
-	.body-login-container a:not(.button):not(.button-vue):not(.two-factor-provider):hover {
-		text-decoration: underline;
-	}
-
-	// ----- Champs (formulaire de contact du site) -----
-	.input-field__main-wrapper {
-		--input-border-radius: 16px;
-	}
-	// Retrait du texte à 16 px, comme le rayon : le libellé flottant (posé 4 px avant le texte) ne
-	// mange plus l'arrondi ni le halo du coin haut-gauche ; texte saisi et libellé restent alignés.
-	.input-field {
-		--input-padding-start: 16px !important;
-	}
-	.input-field + .input-field,
-	.login-form__fieldset > * + .input-field {
-		margin-top: 12px !important;
-	}
-	.input-field__input,
-	input[type="text"],
-	input[type="password"],
-	input[type="email"],
-	input[type="number"] {
-		min-height: 48px;
-		border-radius: 16px !important;
-		border: 1px solid var(--azure-field-border) !important;
-		background: var(--azure-card) !important;
-		color: var(--azure-ink) !important;
-		font-size: 16px !important; // pas de zoom automatique sur iPhone
-		box-shadow: none !important;
-		transition: border-color 200ms ease;
-
-		&:hover {
-			border-color: var(--azure-ink) !important;
+	#body-login :is(#{$carte}) {
+		.input-field + .input-field,
+		.login-form__fieldset > * + .input-field {
+			margin-top: $az-s-4;
 		}
-		&:focus,
-		&:focus-visible {
-			border-color: var(--azure-text-link) !important;
-			box-shadow: 0 0 0 4px color-mix(in srgb, var(--azure-text-link) 25%, transparent) !important;
-			outline: none !important;
+		// Message d'aide du champ (identifiants refusés) : rouge du champ, pas le blanc des paragraphes.
+		p.input-field__helper-text-message--error {
+			color: var(--az-err);
+		}
+		p.input-field__helper-text-message--success {
+			color: var(--az-ok);
 		}
 	}
-	.input-field__label {
-		color: var(--azure-muted) !important;
+	// Champs natifs des gabarits PHP (2FA, flux, lien protégé, réinitialisation) : la boîte du composant
+	// (champs-gabarits, hors de la requête média) ; à même l'azur, fond transparent comme les champs en Vue.
+	#body-login :is(#{$carte}) #{$natif} {
+		--az-champ-fond: transparent;
 	}
-	// Champ en erreur (identifiants refusés) : contour rouge hors focus ; le message d'aide est un
-	// <p> que la règle des paragraphes de la carte passait en gris.
-	.input-field__input--error:not(:focus) {
-		border-color: var(--azure-err) !important;
+	// Survol ≠ focus sur l'azur : le contour de survol de la page (blanc) est aussi la couleur du focus ; au survol,
+	// le filet passe au texte secondaire du champ (#D6E8F8, 4,6:1), le blanc de 2 px est réservé au focus. Poids d'un
+	// identifiant : au-dessus de la variable du composant (:where), hors des états erreur et succès (qui gardent
+	// leur couleur au survol).
+	#body-login :is(.input-field__input, #{$natif}):not(.input-field__input--error, .input-field__input--success) {
+		--az-champ-contour-survol: var(--az-muted);
 	}
-	.guest-box p.input-field__helper-text-message--error {
-		color: var(--azure-err);
-	}
-	.guest-box p.input-field__helper-text-message--success {
-		color: var(--azure-ok);
-	}
-
-	// Libellé au repos (champ vide, sans focus) : centré sur la hauteur du champ. La boîte de ligne
-	// d'Ubuntu Sans place le texte 2,5 px trop haut ; le libellé flottant (focus, champ rempli) n'est pas touché.
-	.input-field__input:placeholder-shown:not(:focus) + .input-field__label {
-		translate: 0 2.5px;
+	// Champ obligatoire encore vide de la connexion : Nextcloud fige son filet (« .login-form input:invalid:not(
+	// :user-invalid) { border-color: var(--color-border-maxcontrast) !important } », pour ne pas le montrer en rouge
+	// avant toute saisie) ; le survol n'y changeait rien. Sa variable prend la couleur de survol, sans !important.
+	#body-login .login-form .input-field__input:invalid:not(:user-invalid):hover:not(:focus) {
+		--color-border-maxcontrast: var(--az-champ-contour-survol);
 	}
 
-	// Bouton à droite du champ (afficher le mot de passe) : centré dans la hauteur du champ,
-	// icône à 22 px pour rester lisible à côté d'un texte de 16 px.
-	// Rond entier dans le champ de 48 px, fond de survol et anneau de focus compris : l'anneau est
-	// tracé à l'intérieur au lieu de chevaucher le contour du champ. Le conteneur déborde du champ
-	// de 2 px de chaque côté : 5 px depuis son bord laissent 3 px entre le rond et le filet (il
-	// était collé au filet, que le fond de survol recouvrait).
-	.input-field__trailing-button {
-		inset-block: 0 !important;
-		inset-inline-end: 5px !important;
-		margin-block: auto !important;
-		width: 44px !important;
-		min-width: 0 !important;
-		height: 44px !important;
-		min-height: 0 !important;
-		border-radius: 50% !important;
-		&:focus-visible {
-			outline-offset: -3px !important;
-		}
-		.material-design-icon,
-		svg {
-			width: 22px !important;
-			height: 22px !important;
-		}
-	}
-
-	// Code à usage unique (2FA) : grand, centré, espacé.
-	input[autocomplete="one-time-code"],
-	input[name="challenge"] {
-		font-size: 1.5rem !important;
-		font-weight: 700 !important;
+	// Code à usage unique (2FA) : gras, centré, espacé, à la taille du champ (16 px au doigt, comme jusqu'ici : à
+	// 24 px, le texte indicatif de 15 px se posait 3 px trop bas sur la ligne de base) ; le texte indicatif garde la
+	// taille du corps.
+	#body-login :is(#{$carte}) #{$natif}:is([autocomplete="one-time-code"], [name="challenge"]) {
+		font-weight: $az-g-gras;
 		text-align: center;
 		letter-spacing: 0.3em;
 		font-variant-numeric: tabular-nums;
-
-		// Le texte indicatif (« Code d'authentification ») garde une taille normale : seul le code saisi est grand.
 		&::placeholder {
-			font-size: 1rem;
-			font-weight: 400;
+			font-size: $az-t-corps;
+			font-weight: $az-g-normal;
 			letter-spacing: normal;
 		}
 	}
 
-	// ----- Boutons : pilule bleu de marque (Button.tsx du site) -----
-	.button-vue--vue-primary,
-	.button-vue--primary,
-	.button.primary,
-	input.primary,
-	input[type="submit"].primary,
-	.two-factor-submit {
-		background: #0078D4 !important;
-		border: 0 !important;
-		border-radius: 999px !important;
-		color: #FFFFFF !important;
-		font-weight: 700 !important;
+	// ── Boutons (composant scss/composants/_bouton.scss ; boutons des gabarits PHP : boutons-gabarits) ──
+	// Bouton principal : la pilule du site (48 px, 16 px gras), blanche au texte azur dans le champ.
+	#body-login :is(#{$carte}) :is(.button-vue--primary, .button-vue--vue-primary, .button.primary, input.primary, input[type="submit"].primary, .two-factor-submit, input[type="button"], form > button:not([class]):only-of-type) {
 		min-height: 48px;
-		padding-inline: 28px !important;
-		box-shadow: none !important;
-		text-decoration: none !important;
-		transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
-
-		&:hover,
+		// Même écriture que les champs (repli au corps) : une seule valeur de taille livrée pour « police des champs ».
+		font-size: var(--az-champ-police, #{$az-t-corps});
+		font-weight: $az-g-gras;
+		.button-vue__text {
+			font-size: var(--az-champ-police, #{$az-t-corps});
+			font-weight: $az-g-gras;
+		}
+	}
+	#body-login a.button.primary {
+		margin-top: $az-s-2;
+	}
+	// Nextcloud trace le filet de ces boutons à la couleur de leur texte hors de .body-login-container,
+	// avec un identifiant et trois classes : le filet suit l'aspect du composant.
+	#body-login :is(#{$carte}) :is(.button.primary, input.primary, input[type="submit"].primary, .two-factor-submit, input[type="button"], form > button:not([class]):only-of-type) {
+		border-color: var(--az-btn-filet);
+		&:hover:not(:disabled),
 		&:focus-visible {
-			background: #005CAA !important;
-			color: #FFFFFF !important;
-		}
-		&:active {
-			scale: 0.97;
-		}
-		&:disabled {
-			opacity: 0.6;
-		}
-	}
-	a.button.primary {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		margin-top: 8px;
-	}
-	.button-vue--vue-secondary,
-	.button-vue--secondary,
-	.button-vue--vue-tertiary,
-	.button-vue--tertiary {
-		border-radius: 999px !important;
-		font-weight: 600;
-	}
-	.button-vue--vue-secondary,
-	.button-vue--secondary {
-		background: color-mix(in srgb, var(--azure-ink) 7%, transparent) !important;
-		color: var(--azure-ink) !important;
-		&:hover {
-			background: color-mix(in srgb, var(--azure-ink) 13%, transparent) !important;
+			border-color: var(--az-btn-filet-survol);
 		}
 	}
 
-	:focus-visible {
-		outline: 2px solid var(--azure-focus) !important;
-		outline-offset: 2px !important;
+	// Liens d'action sous le bouton principal (« Se connecter avec un appareil », « Mot de passe
+	// oublié ? », « Retour à la connexion ») : liens du site sur un champ bleu (blancs, gras), zone de 44 px.
+	#body-login :is(#{$carte}) .button-vue:is(.button-vue--tertiary, .button-vue--vue-tertiary):not(.input-field__trailing-button) {
+		// Survol et focus : la marche de ton du champ (7,3:1 sous le texte blanc ; le voile blanc : 4,45:1).
+		--az-teinte: var(--az-marche);
+		margin-top: $az-s-1;
+		color: var(--az-ink);
+		.button-vue__text {
+			color: inherit;
+			font-weight: $az-g-gras;
+		}
+		&:hover:not(:disabled) {
+			background-color: var(--az-teinte);
+		}
 	}
-
-	// ----- Messages -----
-	.notecard,
-	.warning,
-	.update .warning {
-		border-radius: 16px !important;
-		color: var(--azure-ink) !important;
-	}
-	// Titre de note (« Avertissement de sécurité » des flux de connexion) : titre de carte de la
-	// charte ; à 20 px sur un interlignage de 21, ses deux lignes se touchaient au téléphone.
-	.notecard__heading {
-		margin-bottom: 4px;
-		font-size: 1rem;
-		line-height: 1.35;
-		font-weight: 700;
-	}
-
-	// ----- 2FA -----
-	// Liste des méthodes : un paragraphe d'explication la sépare du titre (« + ul » ne la visait
-	// pas), les blocs se touchaient. 10 px entre eux, sur ordinateur comme au téléphone.
-	.two-factor-header ~ ul {
+	// Rangée de deux boutons d'un formulaire (lien protégé : « Retour » + « Demande de mot de passe », 198 px
+	// chacun, le principal sur deux lignes) : empilés pleine largeur, DANS l'ordre du document (ordre de lecture et
+	// de tabulation, WCAG 1.3.2 et 2.4.3) — comme la rangée de l'ordinateur lue de gauche à droite.
+	// (Les boutons « --wide » s'étirent seuls dans la colonne.)
+	#body-login :is(#{$carte}) form > div:has(> .button-vue + .button-vue):not(:has(> :not(.button-vue))) {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		margin: 16px 0 0;
+		gap: $az-s-2;
+	}
+	// Formulaire à l'ancienne (réinitialisation du mot de passe, Nextcloud 34 : champ natif dans un paragraphe) :
+	// 16 px entre le champ et le bouton, comme entre deux champs.
+	#body-login :is(#{$carte}) fieldset > p + .button-vue {
+		margin-top: $az-s-4;
+	}
+	// Bouton principal du formulaire : 24 px sous la case « Se souvenir de moi ».
+	#body-login .login-form .button-vue--wide:is(.button-vue--primary, .button-vue--vue-primary) {
+		margin-top: $az-s-5;
+	}
+
+	// ── Notes (avertissement de sécurité des flux de connexion) ─────────────────────────────────────
+	// Composant scss/composants/_notecard.scss ; les notes des gabarits PHP (.notecard sans composant) :
+	// fond d'état et liseré, comme lui.
+	// Fond : la marche de ton du champ pour toutes les notes (le voile blanc de la note d'info laisse le
+	// texte blanc à 4,45:1).
+	#body-login .notecard {
+		--az-note-largeur: 100%;
+		--az-note-fond: var(--az-paper);
+		margin-block: $az-s-4;
+	}
+
+	// ── 2FA ────────────────────────────────────────────────────────────────────────────────────────
+	// Liste des méthodes : un paragraphe d'explication la sépare du titre ; 8 px entre les rangées.
+	#body-login .two-factor-header ~ ul {
+		display: flex;
+		flex-direction: column;
+		gap: $az-s-2;
+		margin: $az-s-4 0 0;
 		padding: 0;
 		li {
 			margin: 0;
 		}
 	}
-	// Méthodes proposées : rangées à plat du panel (filet, coins 16 px, survol teinté).
-	.two-factor-provider {
+	// Méthodes proposées : rangées à plat sur le champ (filet clair, 12 px, survol voilé, filet blanc).
+	// !important : la feuille commune de Nextcloud (styles.css) pose fond, filet et alignement en !important.
+	#body-login .two-factor-provider {
 		box-sizing: border-box;
 		display: flex !important;
 		align-items: center;
-		gap: 14px;
+		// Rangées alignées au début (v2 : la rangée « E-mail », au texte court, était centrée).
+		justify-content: flex-start;
+		gap: $az-s-4;
 		width: 100% !important;
+		min-height: 56px;
 		margin: 0 !important;
-		padding: 12px 16px !important;
-		border: 1px solid var(--azure-card-line) !important;
-		border-radius: 16px !important;
-		background: transparent !important;
-		color: var(--azure-ink) !important;
+		padding: $az-s-3 $az-s-4;
+		border: 1px solid var(--az-line-fort) !important;
+		border-radius: $az-r-md;
+		background-color: var(--az-paper) !important;
+		color: var(--az-ink);
 		text-align: start !important;
-		transition: background-color 200ms ease, border-color 200ms ease;
+		transition: transition-douce();
 		&:hover,
 		&:focus-visible {
-			background: var(--azure-tint-info) !important;
-			border-color: var(--azure-focus) !important;
+			border-color: var(--az-ink) !important;
+			background-color: var(--az-marche) !important;
+			text-decoration: none;
 		}
-		// Icône de 40 px sans le remplissage de 12 px de Nextcloud (colonne de 64 px qui écartait
-		// le texte, à l'étroit au téléphone).
+		// Icône de 32 px sans le remplissage de 12 px de Nextcloud (colonne de 64 px qui écartait le texte).
 		img {
-			flex: 0 0 40px;
-			box-sizing: border-box;
-			width: 40px !important;
-			height: 40px !important;
-			margin: 0 !important;
-			padding: 4px !important;
-			filter: var(--azure-icon-filter) !important;
+			flex: 0 0 32px;
+			width: 32px;
+			height: 32px;
+			margin: 0;
+			padding: 0;
 		}
 		> div {
 			min-width: 0;
 			margin: 0;
 		}
 		h3 {
-			margin: 0 0 2px !important;
-			color: var(--azure-ink);
-			font-size: 1rem;
-			font-weight: 700;
-			text-align: start !important;
+			margin: 0 0 2px;
+			font-size: $az-t-corps;
+			line-height: $az-l-dense;
+			font-weight: $az-g-gras;
 		}
 		p {
-			margin: 0 !important;
-			color: var(--azure-muted);
-			text-align: start !important;
-			line-height: 1.45;
+			margin: 0;
+			color: var(--az-muted);
+			font-size: $az-t-meta;
+			line-height: $az-l-meta;
 		}
 	}
-	// Icônes livrées blanches par les apps 2FA (prévues pour un fond sombre) : recolorées en bleu.
-	img.two-factor-icon:not(.two-factor-webauthn-icon),
-	.icon-error-white,
-	.icon-info-white,
-	.icon-caret-white,
-	.icon-checkmark-white {
-		filter: var(--azure-icon-filter) !important;
+	// Icônes en image (apps 2FA : blanches, prévues pour un fond sombre, ou noires : WebAuthn ; anciennes
+	// icônes blanches) : blanches sur le champ azur.
+	#body-login :is(img.two-factor-icon, .two-factor-provider img, .icon-error-white, .icon-info-white, .icon-caret-white, .icon-checkmark-white) {
+		filter: var(--az-filtre-azure-text);
 	}
-	// Icônes livrées noires (WebAuthn, grandes icônes des pages 403/404).
-	img.two-factor-webauthn-icon,
-	.body-login-container .icon-big {
-		filter: var(--azure-icon-filter) !important;
+	// Textes des fournisseurs posés à même le champ : pas estompés par opacité (aide « âge du code » de la 2FA par
+	// e-mail à 80 % : 4,3:1 ; avertissement « connexion non sécurisée » de WebAuthn, <em> à 50 % : 2,3:1) ; le texte
+	// secondaire du champ est déjà plus doux que l'encre. Ces deux textes seulement (classe et identifiant de leur
+	// gabarit) : tout autre état fondé sur l'opacité (fondu, attente) reste à son fournisseur.
+	#body-login :is(.twofactor_email-code-age-hint, #webauthn-http-warning, #webauthn-http-warning > em) {
+		opacity: 1;
 	}
-	// Saisie du code (TOTP, codes de récupération…) : champ pleine largeur, bouton centré 12 px
-	// dessous. Le champ TOTP était plus étroit que celui des codes de secours, le bouton décalé de
-	// 1 à 2 px (marge de 3 px du cœur) et l'écart variait (6 ou 8 px).
-	// Chaque :has() porte sur l'élément ciblé lui-même (règle 7 de la charte) : cette feuille ne
-	// passe pas par la compilation des jetons.
-	form:has(> .two-factor-submit) {
+	// « Envoyer un nouveau code » (2FA par e-mail) : lien seul sur sa ligne, cible de 44 px.
+	#body-login .body-login-container.two-factor > p > a:only-of-type:not(.two-factor-secondary) {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+	// Icône du fournisseur sous le titre (100 px chez Nextcloud) : 64 px, à l'échelle des icônes d'état vide.
+	#body-login img.two-factor-icon {
+		width: 64px;
+		height: 64px;
+		margin: 0 auto $az-s-4;
+	}
+	// Saisie du code : champ pleine largeur, bouton pleine largeur 24 px dessous.
+	#body-login form:has(> .two-factor-submit) {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 12px;
+		align-items: stretch;
+		gap: $az-s-5;
 	}
-	form > input:not([type="hidden"]):has(~ .two-factor-submit) {
-		box-sizing: border-box;
-		width: 100% !important;
-		margin: 0 !important;
-	}
-	// « Envoyer » : pilule pleine largeur, comme « Se connecter » à l'étape précédente, et
-	// 24 px sous le champ (12 d'écart + 12 de marge), le même souffle qu'avant « Se connecter ».
-	form > input:not([type="hidden"]) ~ .two-factor-submit {
-		box-sizing: border-box;
+	#body-login form > :is(input, .input-field):not([type="hidden"]):has(~ .two-factor-submit) {
 		width: 100%;
-		margin: 12px 0 0 !important;
+		margin: 0;
 	}
-	// « Annuler la connexion », « Utiliser un code de secours » : même lettre que les liens sous
-	// « Se connecter » (15 px, la taille de base de la page, graisse 600).
-	.two-factor-secondary {
-		color: var(--azure-text-link) !important;
-		font-size: 1rem;
-		font-weight: 600;
+	#body-login form > .two-factor-submit {
+		width: 100%;
+		margin: 0;
+	}
+	// Configuration TOTP : « Vérifier » (bouton de type « button » sous le champ du code de test) : pleine
+	// largeur, 16 px sous le champ, comme « Envoyer » à l'étape de connexion.
+	#body-login :is(#{$carte}) input:not([type="hidden"]) + input[type="button"] {
+		width: 100%;
+		margin-top: $az-s-4;
+	}
+	// « Annuler la connexion », « Utiliser un code de secours » : liens d'action, cible de 44 px.
+	// Mêmes liens d'action que la connexion (« Mot de passe oublié ? ») : blancs, gras, pilule voilée au survol.
+	#body-login .two-factor-secondary {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 $az-s-4;
+		border-radius: $az-r-pill;
+		color: var(--az-ink);
+		font-size: $az-t-corps;
+		font-weight: $az-g-gras;
+		text-decoration: none;
+		transition: transition-douce();
+		&:hover,
+		&:focus-visible {
+			background-color: var(--az-marche);
+			text-decoration: none;
+		}
+	}
+	// Paragraphes qui portent ces liens : 4 px entre eux (comme les boutons tertiaires de la connexion), 16 px
+	// sous la liste des méthodes ou le formulaire.
+	#body-login :is(#{$carte}) > p:has(> .two-factor-secondary) {
+		margin: $az-s-1 0 0;
+		text-align: center;
+	}
+	#body-login :is(#{$carte}) > :is(ul, form, div) + p:has(> .two-factor-secondary) {
+		margin-top: $az-s-4;
+	}
+	// Configuration TOTP : code QR (modules sombres) sur une plaque de papier blanc, marge de silence comprise.
+	#body-login .body-login-container canvas {
+		display: block;
+		margin: $az-s-4 auto;
+		padding: $az-s-3;
+		border-radius: $az-r-md;
+		background-color: #{az-couleur(blanc)};
 	}
 
-	// ----- Rendez-vous (Agenda) : contenu centré dans la carte -----
-	.guest-box .update {
-		width: 100% !important;
-		margin: 0 !important;
+	// ── Rendez-vous (Agenda) : contenu centré dans la colonne ───────────────────────────────────────
+	#body-login .guest-box .update {
+		width: 100%;
+		margin: 0;
 		text-align: center;
 		.booking__date,
 		.booking__time,
 		.booking__attendee,
 		.buttons {
-			justify-content: center !important;
+			justify-content: center;
 			flex-wrap: wrap;
 			text-align: center;
 		}
 	}
 
-	// ----- Téléphone -----
-	@media (max-width: 480px) {
-		.v-align {
-			padding-top: 40px;
-		}
-		// Même sélecteur que la carte (:not(footer)), sinon la règle de base, plus forte, gardait
-		// ses 28 px de marge au téléphone et les boutons étaient tronqués à 360 px.
-		.guest-box:not(footer),
-		.body-login-container,
-		.picker-window {
-			padding: 26px 18px !important;
-			border-radius: 24px !important;
-		}
-		.login-form__headline,
-		.guest-box h2,
-		.body-login-container h2,
-		.two-factor-header {
-			font-size: 1.3rem !important;
-		}
+	// Sélection de texte : voile blanc sur l'azur ; voile d'accent sur le papier (titre), où un voile blanc ne se
+	// voit pas en clair.
+	#body-login ::selection {
+		background-color: color-mix(in srgb, #{az-couleur(blanc)} 30%, transparent);
+	}
+	#body-login :is(#{$titre})::selection {
+		background-color: color-mix(in srgb, var(--az-papier-accent) 25%, transparent);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		* {
-			transition-duration: 0.001ms !important;
+	// ── Téléphone et petite hauteur ────────────────────────────────────────────────────────────────
+	@media (max-height: 520px) {
+		#body-login {
+			--az-logo-h: 40px;
 		}
 	}
 }
 
-// Firefox : la barre de défilement de la page appartient à <html>, pas à <body>.
+// Boutons des gabarits PHP (« Envoyer » de la 2FA, « Retour à Nextcloud », « Se connecter » du flux) : la
+// forme et les couleurs du bouton principal du composant. Inclus hors de toute requête média (@extend).
+@mixin boutons-gabarits {
+	// Bouton sans classe d'un gabarit de fournisseur (« Continuer » de la configuration de la 2FA par e-mail).
+	#body-login :is(.button.primary, input.primary, input[type="submit"].primary, .two-factor-submit, .guest-box input[type="button"], .body-login-container input[type="button"], .body-login-container form > button:not([class]):only-of-type) {
+		@extend %az-aspect-primaire;
+		@extend %az-bouton-couleurs;
+		@extend %az-bouton-forme;
+		@extend %az-bouton-focus;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: auto;
+		max-width: 100%;
+		font-size: $az-t-corps;
+		line-height: $az-l-dense;
+		font-weight: $az-g-semi;
+		text-decoration: none;
+		cursor: pointer;
+		&:hover {
+			text-decoration: none;
+		}
+		&:disabled {
+			opacity: 0.5;
+		}
+	}
+}
+
+// Champs natifs des gabarits PHP (code 2FA, code de secours, vérification TOTP, flux, lien protégé, nouveau mot de
+// passe en 34) : la boîte du composant champ (forme, couleurs, survol, focus), comme les champs en Vue — et non une
+// copie à la main. Le focus du composant (filet + ombre de 1 px en !important, d'un poids d'identifiant) passe
+// devant « input:focus-visible { box-shadow: none !important } » de guest.css, qui ne laissait d'une copie qu'un
+// filet de 1 px de la couleur du survol. Hors de toute requête média (@extend) : aussi en contraste renforcé.
+@mixin champs-gabarits {
+	#body-login :is(#{$carte}) #{$natif} {
+		@extend %az-champ-forme;
+		@extend %az-champ-couleurs;
+		width: 100%;
+		height: var(--default-clickable-area);
+		margin: 0;
+		padding-inline: $az-s-3;
+		font-size: var(--az-champ-police, #{$az-t-corps}); // 16 px (champs-tactile) : pas d'agrandissement sur iPhone
+		&:hover:not(:disabled, :focus) {
+			@extend %az-champ-survol;
+		}
+		&:is(:focus, :focus-visible):not(:disabled) {
+			@extend %az-champ-focus;
+		}
+		&::placeholder {
+			color: var(--az-muted);
+			opacity: 1;
+		}
+	}
+}
+
+// Firefox : la barre de défilement de la page appartient à <html>.
 @mixin login-scrollbar {
-	html:has(#body-login) {
+	html:has(> #body-login) {
 		scrollbar-width: thin;
-		scrollbar-color: #263C5E transparent;
-		background: $nuit;
+		scrollbar-color: #{az-champ(azur, contour)} transparent;
 	}
 }

@@ -1,0 +1,18 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Flèche de tri (tableaux de Fichiers, du sélecteur de fichiers, des paramètres et des fenêtres) ; retransmise par
+ * files/_files (`files.sort-down`).
+ */
+@use '../images' as *;
+
+@mixin sort-down {
+	width: 20px;
+	height: 20px;
+	background: none;
+	background-color: currentColor;
+	mask: $icon-sort-icon no-repeat center / contain;
+	-webkit-mask: $icon-sort-icon no-repeat center / contain;
+}

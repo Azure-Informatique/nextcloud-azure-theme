@@ -6,11 +6,17 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/selection';
 
 @mixin notifications {
     &#{reglage(notifications)}{
         .v-select.select{
-            @include single-select($dropdown: false);
+            @extend %az-liste-colle;
+            @extend %az-liste-boite;
+            @extend %az-liste-valeur;
+            &:not(.nc-select.vs--single) {
+            	@extend %az-liste-libelle;
+            }
             .vs__dropdown-toggle{
                 height: 34px;
             }
@@ -38,11 +44,5 @@
                 }
             }
         }
-    }
-}
-
-@mixin notifications-dropdown {
-    body:has(#{reglage-lien(notifications)}) .vs__dropdown-menu{
-        @include select-dropdown-menu;
     }
 }

@@ -12,7 +12,6 @@ namespace OCA\AzureTheme\AppInfo;
 
 use OCA\AzureTheme\Listener\BeforeLoginTemplateRenderedListener;
 use OCA\AzureTheme\Listener\BeforeTemplateRenderedListener;
-use OCA\AzureTheme\Service\AppMenuEntry;
 use OCA\AzureTheme\UserMigration\VariantMigrator;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -20,10 +19,6 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
-use OCP\INavigationManager;
-use OCP\IURLGenerator;
-use OCP\IUserSession;
-use OCP\L10N\IFactory;
 
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'azure_theme';
@@ -44,31 +39,11 @@ class Application extends App implements IBootstrap {
 		$context->registerUserMigrator(VariantMigrator::class);
 	}
 
+	/**
+	 * Rien à faire au démarrage : l'app n'a ni page ni entrée dans le menu des applications. Ses réglages
+	 * sont dans Paramètres personnels > Apparence et accessibilité (Settings\Personal) ; son ancienne
+	 * adresse y redirige (Controller\RedirectController).
+	 */
 	public function boot(IBootContext $context): void {
-		$context->injectFn(\Closure::fromCallable([$this, 'registerNavigation']));
-	}
-
-	private function registerNavigation(
-		INavigationManager $navigationManager,
-		IUserSession $userSession,
-		IURLGenerator $urlGenerator,
-		IFactory $l10nFactory,
-		AppMenuEntry $appMenuEntry,
-	): void {
-		// Admins can take the entry out of the app menu for everyone (setting in Appearance and accessibility).
-		if ($userSession->getUser() === null || !$appMenuEntry->isShown()) {
-			return;
-		}
-
-		$navigationManager->add(static function () use ($urlGenerator, $l10nFactory): array {
-			return [
-				'id' => self::APP_ID,
-				'order' => 10,
-				'type' => 'link',
-				'href' => $urlGenerator->linkToRoute(self::APP_ID . '.page.index'),
-				'icon' => $urlGenerator->imagePath(self::APP_ID, 'app.svg'),
-				'name' => $l10nFactory->get(self::APP_ID)->t('Azure Theme'),
-			];
-		});
 	}
 }

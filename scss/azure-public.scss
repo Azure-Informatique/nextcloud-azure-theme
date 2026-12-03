@@ -4,16 +4,80 @@
  *
  * Pages publiques (partages par lien, formulaires, rendez-vous, invités Talk…) : <body id="body-public">.
  * La palette vient de azure-palette-system (ou de la variante de l'utilisateur connecté).
+ *
+ * Même aspect que les pages connectées : une page publique sans session ne charge que cette feuille ; elle
+ * reçoit donc les composants du thème (bouton, champ, liste déroulante, case, note, badge, avatar, état
+ * vide, nom en liste) et le cadre commun (menus et popovers, fenêtres et voile, bulles, toasts). En-tête en
+ * champ profond, comme celui des pages connectées, mais sans navigation (une page publique n'en a pas) ; contenu
+ * sur le fond de la page.
  */
 @use 'fonts';
 @use 'variables' as *;
 @use 'themes' as *;
 @use 'files/files' as files;
 @use 'files/files-v35' as files-v35;
+@use 'ui/cadre' as cadre;
+@use 'cadre/champ' as champ-cadre;
+@use 'composants/bouton';
+@use 'composants/champ';
+@use 'composants/selection';
+@use 'composants/case' as case;
+@use 'composants/notecard' as notecard;
+@use 'composants/badge' as badge;
+@use 'composants/avatar' as avatar;
+@use 'composants/etat-vide' as etat-vide;
+@use 'composants/liste' as liste;
+@use 'forms/forms' as forms;
+
+// Transition unique du thème (var(--az-transition)) : la base n'est pas chargée sur une page publique sans session.
+@include transitions-racine;
 
 // Liseré actif au bord de début, aussi en droite-à-gauche (voir azure-theme.scss).
 [dir="rtl"] {
 	--azure-liseret: -3px;
+}
+
+// Composants stylés une fois (scss/composants/), les mêmes que dans les pages connectées : une page publique
+// sans session ne charge pas la base. Puis le cadre commun des pages connectées (scss/ui/_cadre.scss) :
+// menus d'actions et popovers (filet, ombre « float » ; C1-03), fenêtres et voile nuit de la visionneuse
+// (C1-18), bulles, toasts, boutons d'icône de l'en-tête (40 px ; C1-18) — les règles de azure-cadre.css.
+:root {
+	@include bouton.boutons;
+	@include champ.champs;
+	@include selection.listes;
+	@include case.case;
+	@include notecard.notecard;
+	@include badge.badge;
+	@include avatar.avatar;
+	@include etat-vide.etat-vide;
+	@include liste.liste;
+	@include cadre.cadre;
+}
+
+// Écran tactile (téléphone et tablette) : zone cliquable de 44 px, champs de 44 px à texte de 16 px (règle de la base).
+@media (pointer: coarse) {
+	:root #body-public {
+		--default-clickable-area: 44px;
+		@include champ.champs-tactile;
+		@include selection.listes-tactile;
+		// Boutons de l'en-tête de la visionneuse (« Plus d'actions », « Fermer ») : 34 px chez Nextcloud.
+		.modal-mask .modal-header .icons-menu .button-vue {
+			--button-size: 44px;
+			min-width: 44px;
+			min-height: 44px;
+		}
+	}
+}
+
+// En-tête en champ profond, comme celui des pages connectées : variables du champ, voile blanc au
+// survol des boutons d'icône ; deux coins hauts de la feuille, dessinés sous l'en-tête, à partir de 1024 px.
+// (Contour blanc des champs au focus : le composant champ, par --az-focus, rouge en erreur.)
+@include champ-cadre.variables($pages: '#body-public');
+@include champ-cadre.entete($pages: '#body-public');
+@media (min-width: champ-cadre.$bp-colonne) {
+	#body-public #header::after {
+		@include champ-cadre.coins-entete;
+	}
 }
 
 #body-public {
@@ -37,50 +101,81 @@
 		border-radius: $rounded-full;
 	}
 
-	// En-tête à plat, comme celui du site.
-	#header {
-		background: var(--color-main-background) none !important;
-		color: var(--color-main-text);
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	// Pied de page : une seule ligne très discrète, qui suit le clair ou le sombre ;
 	// sans l'incitation à créer un compte sur nextcloud.com.
+	// Zone réservée : Nextcloud pose le pied en position fixe, en pilule centrée à 8 px du bas, et réserve
+	// sous le contenu --footer-height, la hauteur du pied mesurée par son script (core-public) ; la pilule,
+	// posée plus haut que la réserve ne descend, recouvrait la dernière ligne visible de la liste (C2-17).
+	// Le pied devient une bande pleine largeur collée au bas de l'écran, à la couleur de la page, de 32 px au
+	// moins. La zone de contenu de Nextcloud (#content, hauteur --body-height) s'arrête 4 px au-dessus de la
+	// bande ; sa réserve intérieure, devenue inutile, est retirée : rien ne défile plus sous le pied, dans aucune
+	// app (Fichiers, Formulaires…). (:has() porté par body lui-même : sans pied — Talk invité —, la zone garde
+	// toute sa hauteur.)
+	// Bande de 32 px pour une ligne ; elle grandit quand le pied passe sur deux lignes (liens « Notice légale »
+	// et « Politique de confidentialité » de Theming au téléphone : à 360 px, 36 px de texte dans 32 px
+	// débordaient sur le filet du haut et sur la dernière rangée de la liste). Sa hauteur est lue sur
+	// --footer-height, la hauteur du contenu du pied que le script de Nextcloud (core-public) mesure en continu
+	// (ResizeObserver) ; + 9 px (remplissages de 4 px et filet), jamais moins que la bande d'une ligne.
+	&:has(> footer) {
+		--body-height: calc(100% - env(safe-area-inset-bottom) - var(--header-height) - var(--body-container-margin) - max(32px, var(--footer-height, 23px) + 9px) - 4px);
+	}
+	#content,
+	#app-content-vue {
+		padding-block-end: 0;
+	}
+	// Racine Vue des pages publiques (Formulaires…) : Nextcloud lui impose une hauteur minimale de l'écran moins
+	// 65 px, qui la prolongeait sous le pied ; elle s'arrête à la zone de contenu.
+	#content-vue {
+		min-height: var(--body-height);
+	}
 	footer .footer__simple-sign-up {
 		display: none !important;
 	}
-	footer.guest-box {
+	> footer.guest-box {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		inset-inline: 0;
+		bottom: 0 !important;
+		transform: none;
 		width: auto !important;
-		max-width: calc(100vw - 32px) !important;
-		bottom: calc(var(--body-container-margin) + 4px) !important;
-		padding: 1px 8px !important;
+		max-width: none !important;
+		height: auto;
+		min-height: calc(32px + env(safe-area-inset-bottom));
+		margin: 0;
+		padding: 4px 16px calc(4px + env(safe-area-inset-bottom)) !important;
+		border-top: 1px solid var(--color-border);
+		border-radius: 0 !important;
+	}
+	footer.guest-box {
 		background: var(--color-main-background) !important;
 		backdrop-filter: none !important;
 		-webkit-backdrop-filter: none !important;
 		box-shadow: none !important;
-		border-radius: 4px !important;
 		color: var(--color-text-maxcontrast) !important;
-		font-size: 13px !important; // plancher de la charte pour un texte secondaire
-		line-height: 1.6 !important;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		font-size: $az-t-meta !important; // plancher de la charte pour un texte secondaire
+		line-height: $az-l-meta !important;
+		// Rien n'est coupé : un nom ou un slogan long, des liens de Theming ou d'apps (navigation « invité ») plus
+		// larges que l'écran passent à la ligne, comme sur la page de connexion ; la bande grandit avec eux
+		// (--footer-height, plus haut). Lignes équilibrées ; un mot plus large que la bande (adresse) se coupe.
+		overflow-wrap: anywhere;
+		text-wrap: balance;
 
-		.info {
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
 		.info .entity-name {
 			color: inherit !important;
-			font-weight: 600 !important;
+			font-weight: $az-g-semi !important;
 		}
+		// Lien souligné : de la même couleur que le texte, il ne se distinguait que par sa graisse.
 		a {
 			color: inherit !important;
-			text-decoration: none;
-			&:hover,
-			&:focus-visible {
-				text-decoration: underline;
-			}
+			text-decoration: underline;
+			text-underline-offset: 2px;
+		}
+		// Liens légaux (« Notice légale », « Politique de confidentialité ») : Nextcloud les réduit (smaller,
+		// 10,8 px), sous le plancher de 13 px de la charte ; ils gardent la taille du pied.
+		a.legal {
+			font-size: inherit;
 		}
 	}
 
@@ -89,26 +184,33 @@
 	@include files.files-all;
 	@include files-v35.files;
 
-	// En-tête de la page : titre du partage en ink 700, « partagé par » en muted.
+	// En-tête de la page (champ profond) : titre du partage en blanc 600 (nom de l'app courante des pages
+	// connectées), « partagé par » dans le texte secondaire du champ. Focus clavier : l'anneau blanc du
+	// cadre commun (--az-focus du champ).
 	#header {
+		// Bouton principal de l'en-tête (« Télécharger ») : blanc dans le champ ; son icône (image blanche que
+		// Nextcloud inverse sur un bouton principal clair par --primary-invert-if-bright) prend le bleu profond
+		// du texte, comme le bouton.
+		--primary-invert-if-bright: #{az-champ(profond, filtre-inverse)};
+		--primary-invert-if-dark: none;
 		.header-title {
-			font-weight: $font-bold;
-			color: $colour-forground;
+			font-weight: $font-semibold;
+			color: var(--az-ink);
 		}
 		.header-shared-by {
-			color: $colour-forground-1;
+			color: var(--az-muted);
 		}
-		// Focus clavier : anneau bleu de marque de 2 px, comme l'en-tête des pages connectées (le
-		// cœur n'y laissait qu'un trait de 12 px sous l'icône, invisible en sombre). Dessiné à
-		// l'intérieur du rond : au bureau, les boutons occupent toute la hauteur de l'en-tête.
-		.button-vue:focus-visible,
-		.header-menu button:focus-visible {
-			outline: 2px solid $colour-brand !important;
-			outline-offset: -2px !important;
-			box-shadow: none !important;
-			&::after {
-				display: none !important;
-			}
+		// Menu du visiteur (« Vous n'êtes actuellement pas identifié », « Définir votre nom public ») : 8 px de
+		// marge intérieure, comme les menus d'actions ; la note garde les marges de son composant (Nextcloud
+		// la colle à 5 px des bords, en !important).
+		.public-page-user-menu .header-menu__content {
+			padding: 8px;
+		}
+		.public-page-user-menu__list-note {
+			max-width: none;
+			margin: 0 0 4px !important;
+			padding-block: 8px !important;
+			padding-inline: 20px 16px !important;
 		}
 		// Téléphone : boutons de l'en-tête (« Plus d'actions », menu, panneau Talk) ronds de 44 px,
 		// centrés dans la hauteur de l'en-tête (le carré exact les réduisait à 34 × 34, collés en
@@ -151,6 +253,11 @@
 				white-space: normal;
 				line-height: 1.2;
 			}
+			// Suivi de « Partagé par … » (formulaire public) : une ligne, sinon les trois lignes débordaient de
+			// l'en-tête de 56 px.
+			.header-title:not(:last-child) {
+				-webkit-line-clamp: 1;
+			}
 		}
 	}
 
@@ -159,8 +266,8 @@
 	#app-content-vue .empty-content {
 		.button-vue--vue-secondary,
 		.button-vue--vue-primary {
-			min-height: 40px;
-			padding-inline: 14px 18px;
+			min-height: var(--default-clickable-area); // 44 px au doigt
+			padding-inline: 16px;
 			border: 0;
 			border-radius: $rounded-full;
 			background-color: $colour-brand;
@@ -175,8 +282,62 @@
 		}
 	}
 
+	// Navigation repliée (tiroir fermé, posée hors de l'écran à gauche) : rien de son contenu ne dépasse sur la
+	// page. Au doigt (zone cliquable de 44 px), le sélecteur de date de l'Agenda public, plus large que la
+	// navigation, laissait 12 px de son bouton « Mois prochain » au bord de l'écran. Le bouton qui ouvre le
+	// tiroir est hors de ce contenu : il reste visible.
+	.app-navigation--closed > .app-navigation__content {
+		visibility: hidden;
+	}
+	// Sélecteur de date de l'Agenda public (précédent / date / suivant) : la date rétrécit, la rangée tient
+	// dans la navigation (règle de la feuille de l'Agenda, que la page publique sans session ne charge pas).
+	.datepicker-button-section {
+		min-width: 0;
+		max-width: 100%;
+		.datepicker-button-section__datepicker {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+	}
+	// Agenda public : le bouton rond qui replie ou rouvre la navigation est posé sur la grille, à sa gauche
+	// (Nextcloud lui donne un fond pour masquer ce qu'il recouvre : en-tête du lundi, numéro du jour). Une bande
+	// de sa hauteur, 8 px au-dessus et au-dessous, est réservée au-dessus de la grille : il ne recouvre rien,
+	// navigation ouverte ou repliée. Portée par .calendar-wrapper, comme la bande de l'Agenda connecté au
+	// téléphone (calendar/_calendar.scss, 52 px), qu'elle remplace sur la page publique au lieu de s'y ajouter.
+	.app-calendar .app-navigation ~ .app-content .calendar-wrapper {
+		box-sizing: border-box;
+		padding-top: calc(var(--default-clickable-area) + 2 * var(--app-navigation-padding, 8px));
+	}
+
+	// Formulaire public : réponse (question « grille », champ obligatoire vide), comme la page de l'app.
+	@include forms.forms-reponse;
+
+	// Prise de rendez-vous (Agenda) : le calendrier du choix de la date dessine ses jours à la taille de la zone
+	// cliquable (44 px au doigt) ; à 360 px, ses sept colonnes (308 px) élargissaient la carte au-delà de l'écran.
+	// Jours en ronds de 36 px (étude 2.0.0, § 5.3) : le calendrier tient dans la carte.
+	.booking .vue-date-time-picker__wrapper {
+		--dp-cell-size: 36px;
+	}
+
+	// Prise de rendez-vous au téléphone : les colonnes (présentation, date, créneaux) passent l'une sous l'autre
+	// et prennent toute la largeur du contenu, calendrier et fuseau horaire compris : marges symétriques, alignées
+	// sur le texte (le calendrier, à sa largeur propre, laissait 31 px à gauche et 60 px à droite à 360 px).
+	@media (max-width: #{$bp-640}) {
+		.booking > * {
+			flex: 1 1 100%;
+			min-width: 0;
+		}
+		.booking .dp__calendar_row,
+		.booking .dp__calendar_header {
+			justify-content: space-around;
+		}
+		.booking__time-zone .v-select {
+			width: 100%;
+		}
+	}
+
 	// Bouton flottant « Nouveau » (téléphone) : au-dessus de la ligne du pied de page.
 	.files-list__header-upload-button--narrow {
-		bottom: calc(var(--body-container-margin, 8px) + 28px);
+		bottom: calc(var(--footer-height) + 8px);
 	}
 }

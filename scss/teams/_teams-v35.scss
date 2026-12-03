@@ -8,9 +8,13 @@
 @use '../settings/mixins' as *;
 @use '../ui/modal-v35' as *;
 @use '../ui/sidebar' as side;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
 
 @mixin teams-search-field {
-	@include input;
+	@extend %az-champ-saisie;
+	@extend %az-champ-colle;
 	&.input-field--leading-icon{
 		.input-field__main-wrapper{
 			input{
@@ -48,7 +52,7 @@
 }
 
 @mixin teams-icon-button {
-	@include outline-button;
+	@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 	width: 34px !important;
 	height: 34px;
 	min-width: unset;
@@ -99,15 +103,12 @@
 		}
 		#{css-module('home-view__subtitle')}{
 			margin-top: 4px;
-			font-size: $text-heading-5;
+			font-size: $az-t-dense;
 			line-height: $leading-20;
 			color: $colour-forground-1;
 		}
 		#{css-module('home-view__banner-action')}{
 			margin-top: 16px;
-			.button-vue--primary{
-				@include primary-button;
-			}
 		}
 		#{css-module('home-view__body')}{
 			gap: 24px;
@@ -146,7 +147,9 @@
 				}
 			}
 			&:focus-visible{
-				outline: 0;
+				// Anneau de focus de la charte, distinct du survol (filet bleu ou fond) : la 1.x le retirait (revue v2).
+				outline: 2px solid var(--az-focus);
+				outline-offset: 2px;
 				border-color: $colour-blue-600;
 			}
 		}
@@ -157,7 +160,7 @@
 			color: $colour-forground;
 		}
 		#{css-module('team-card__description')}{
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
 			color: $colour-forground-1;
 		}
@@ -178,15 +181,15 @@
 				padding: 0;
 			}
 			.team-header__trigger{
-				gap: 10px;
-				padding: 6px;
+				gap: 8px;
+				padding: 8px;
 				border: 0;
 			}
 			.team-header__info{
 				gap: 8px;
 			}
 			.team-header__name{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				font-weight: $font-semibold;
 				color: $colour-forground;
@@ -213,7 +216,7 @@
 				.app-navigation-entry-button{
 					height: 40px;
 					padding: 2px 12px;
-					gap: 6px;
+					gap: 8px;
 					align-items: center;
 					background-color: transparent !important;
 				}
@@ -231,15 +234,15 @@
 							margin: 0 !important;
 							height: auto !important;
 							min-height: unset;
-							padding: 7px 10px;
+							padding: 8px 8px;
 							border: 1px solid var(--color-border-maxcontrast);
 							border-radius: $rounded-6;
 							box-shadow: none;
 							background-color: transparent;
 							outline: 0;
-							font-size: $text-heading-5 !important;
+							font-size: $az-t-corps !important;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-normal;
 							color: $colour-forground;
 							&::placeholder{
 								color: $colour-forground-1;
@@ -249,16 +252,15 @@
 							}
 						}
 						.button-vue--primary{
-							@include primary-button;
-							padding: 6px;
+							padding: 8px;
 							svg{
 								fill: $colour-forground-white;
 								filter: none;
 							}
 						}
 						.button-vue--tertiary{
-							@include outline-button;
-							padding: 6px;
+							@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+							padding: 8px;
 							svg{
 								filter: none;
 							}
@@ -334,8 +336,7 @@
 					padding-inline-end: 12px;
 				}
 				.button-vue--secondary{
-					@include outline-button;
-					padding: 4px 10px;
+					padding: 4px 8px;
 				}
 			}
 			#{css-module('member-list')}{
@@ -354,7 +355,12 @@
 				@include teams-search-field;
 			}
 			.v-select.select{
-				@include single-select($dropdown: false);
+				@extend %az-liste-colle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				&:not(.nc-select.vs--single) {
+					@extend %az-liste-libelle;
+				}
 				.vs__dropdown-toggle{
 					height: 36px;
 				}
@@ -365,20 +371,19 @@
 		}
 		#{css-module('member-grid-item')}{
 			gap: 12px;
-			padding: 10px 8px;
+			padding: 8px 8px;
 			border-bottom: 1px solid $theme-divider;
 			border-radius: 0;
 			background-color: transparent;
-			transition: background-color $duree-douce ease-in-out;
+			transition: transition-douce();
 			&:hover{
 				background-color: $colour-gray-100;
 			}
 			.action-item__menutoggle{
 				border: 0;
 				background-color: transparent !important;
+				// Ni :focus ni :focus-visible : l'anneau du composant bouton reste visible au clavier (revue v2, T1).
 				&:hover,
-				&:focus,
-				&:focus-visible,
 				&:active,
 				&[aria-expanded="true"]{
 					background-color: transparent !important;
@@ -387,9 +392,9 @@
 			}
 		}
 		#{css-module('member-name')}{
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
-			font-weight: $font-medium;
+			font-weight: $az-g-liste;
 			color: $colour-forground;
 		}
 		#{css-module('member-role')}{
@@ -440,9 +445,9 @@
 					border-bottom: 1px solid $theme-divider;
 				}
 				.list-item{
-					padding: 10px 8px;
+					padding: 8px 8px;
 					border-radius: 0;
-					transition: background-color $duree-douce ease-in-out;
+					transition: transition-douce();
 					&:hover,
 					&:focus-visible{
 						background-color: $colour-gray-100;
@@ -469,9 +474,9 @@
 					border-radius: $rounded-6 !important;
 				}
 				.list-item-content__name{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $az-g-liste;
 					color: $colour-forground;
 				}
 			}
@@ -490,13 +495,13 @@
 		.team-folder-widget__actions{
 			gap: 8px;
 			.button-vue--tertiary{
-				@include outline-button;
-				padding: 4px 10px;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+				padding: 4px 8px;
 			}
 			> button.button-vue--tertiary{
 				width: 32px !important;
 				height: 32px;
-				padding: 6px;
+				padding: 8px;
 				.button-vue__icon{
 					width: auto;
 					height: auto;
@@ -561,7 +566,9 @@
 					}
 				}
 				&:focus-visible{
-					outline: 0;
+					// Anneau de focus de la charte, distinct du survol (filet bleu ou fond) : la 1.x le retirait (revue v2).
+					outline: 2px solid var(--az-focus);
+					outline-offset: 2px;
 				}
 			}
 			.team-folder-widget__tile-preview{
@@ -617,9 +624,9 @@
 			.team-folder-widget__tile-name{
 				margin: 0;
 				padding: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-dense;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $az-g-liste;
 				color: $colour-forground;
 				transition: transition-douce();
 			}
@@ -628,7 +635,7 @@
 				height: auto;
 				font-size: $text-12;
 				line-height: $leading-16;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground-1 !important;
 			}
 		}
@@ -636,12 +643,12 @@
 		.team-folder-widget__table{
 			padding-inline: 16px;
 			.team-folder-widget__table-header{
-				gap: 10px;
+				gap: 8px;
 				padding-inline: 16px;
 				border-block-end-color: $theme-divider;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground-1;
 			}
 			.team-folder-widget__row-name--header{
@@ -653,24 +660,26 @@
 				}
 			}
 			.team-folder-widget__row{
-				gap: 10px;
+				gap: 8px;
 				padding-inline: 16px;
 				border-block-end-color: $theme-divider;
-				font-size: $text-heading-5;
+				font-size: $az-t-dense;
 				line-height: $leading-20;
 				color: $colour-forground-1;
-				transition: background-color $duree-douce ease-in-out;
+				transition: transition-douce();
 				&:hover,
 				&:focus,
 				&:active{
 					background-color: $colour-gray-100;
 				}
 				&:focus-visible{
-					outline: 0;
+					// Anneau de focus de la charte, distinct du survol (filet bleu ou fond) : la 1.x le retirait (revue v2).
+					outline: 2px solid var(--az-focus);
+					outline-offset: 2px;
 				}
 			}
 			.team-folder-widget__row-icon{
-				margin-inline-end: 6px;
+				margin-inline-end: 8px;
 				color: $colour-blue-600;
 			}
 			.team-folder-widget__row-preview{
@@ -683,9 +692,9 @@
 			}
 			.team-folder-widget__row-name-text{
 				padding: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $az-g-liste;
 				color: $colour-forground;
 			}
 			.team-folder-widget__row-size,
@@ -736,7 +745,7 @@
 						.action-text__text,
 						.action-text__longtext{
 							padding: 0;
-							font-weight: $font-medium;
+							font-weight: $font-normal;
 						}
 					}
 				}
@@ -749,7 +758,7 @@
 			min-width: 200px;
 			> .app-navigation-caption{
 				order: -1;
-				padding: 4px 12px 6px;
+				padding: 4px 12px 8px;
 				margin-bottom: 4px;
 				border-bottom: 1px solid $theme-divider;
 				border-radius: 0;
@@ -764,14 +773,14 @@
 				box-shadow: $box-shadow-3;
 			}
 			.team-header__switcher{
-				gap: 6px;
+				gap: 8px;
 				padding: 12px;
 			}
 			.team-header__info{
 				gap: 4px;
 			}
 			.team-header__name{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				font-weight: $font-semibold;
 				color: $colour-forground;
@@ -785,7 +794,7 @@
 			.team-header__switcher-caption-text{
 				font-size: $text-12;
 				line-height: $leading-16;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				color: $colour-forground-1;
 			}
 			.team-header__switcher-divider{
@@ -804,9 +813,9 @@
 					}
 				}
 				.list-item-content__name{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 					color: $colour-forground;
 				}
 			}
@@ -816,7 +825,6 @@
 					@include teams-icon-button;
 				}
 				.button-vue--secondary{
-					@include outline-button;
 					justify-content: center;
 				}
 			}
@@ -838,14 +846,13 @@
 			}
 			.team-wizard__advanced{
 				.button-vue--tertiary{
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				}
 			}
 			.team-wizard__advanced-body{
 				padding-inline-start: 0;
 				.checkbox-radio-switch{
-					@include checkbox-radio-switch;
-					@include checkbox-radio-switch-icon;
+					--az-case-dense: 1;
 				}
 			}
 			.team-wizard__hint{
@@ -854,7 +861,7 @@
 				color: $colour-forground-1;
 			}
 			.team-wizard__selection{
-				gap: 6px;
+				gap: 8px;
 				border-bottom-color: $theme-divider;
 			}
 			.team-wizard__results{
@@ -874,9 +881,6 @@
 				}
 			}
 			.dialog__actions{
-				.button-vue--primary{
-					@include primary-button;
-				}
 				.button-vue--secondary,
 				.button-vue--tertiary{
 					@include dialog-outline-button;
@@ -899,7 +903,6 @@
 				text-align: start;
 				font-size: $text-heading-3;
 				line-height: $leading-22;
-				font-weight: $font-semibold;
 				color: $colour-forground;
 			}
 			.app-settings__content{
@@ -925,18 +928,19 @@
 				font-size: $text-12;
 				line-height: $leading-16;
 				color: $colour-forground-1;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 			}
 			.team-settings-details{
 				gap: 16px;
 				.input-field{
-					@include input;
+					@extend %az-champ-saisie;
+					@extend %az-champ-colle;
 					input{
 						color: $colour-forground !important;
 					}
 				}
 				.textarea{
-					@include textarea-field;
+					@extend %az-zone-quatre-lignes;
 					width: 100%;
 					.textarea__input{
 						width: 100% !important;
@@ -954,14 +958,6 @@
 			}
 			.team-settings-details__avatar-buttons{
 				gap: 8px;
-				.button-vue--secondary{
-					@include outline-button;
-				}
-			}
-			.team-settings-details__save{
-				.button-vue--primary{
-					@include primary-button;
-				}
 			}
 			.team-settings-groups{
 				gap: 24px;
@@ -982,15 +978,15 @@
 			}
 			#{css-module('ncFormBox')} > #{css-module('formBoxItem')}{
 				min-height: unset;
-				padding: 10px 12px;
+				padding: 8px 12px;
 				border: 0;
 				border-radius: 0;
 				background-color: transparent;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground;
-				transition: background-color $duree-douce ease-in-out;
+				transition: transition-douce();
 				&:not(:last-child){
 					border-bottom: 1px solid $theme-divider;
 				}
@@ -1013,19 +1009,14 @@
 					align-items: stretch;
 				}
 				.input-field{
-					@include input;
-				}
-				.button-vue--primary{
-					@include primary-button;
+					@extend %az-champ-saisie;
+					@extend %az-champ-colle;
 				}
 			}
 			.team-settings-danger{
 				gap: 8px;
 				.button-vue--warning{
-					@include warning-button;
-				}
-				.button-vue--error{
-					@include error-button;
+					@extend %az-aspect-attention-contour;
 				}
 			}
 		}
@@ -1044,36 +1035,22 @@
 			.entity-picker__search{
 				width: 100%;
 			}
+			// Recherche du sélecteur de membres (champ natif) : forme, couleurs, focus et taille au doigt du composant
+			// champ ($c-natif couvre les fenêtres, revue v2 T2) ; la 1.x le figeait à 36 px et 15 px (Teams : 40 px,
+			// 16 px), contour figé et focus invisible. Ici, la place de la loupe seulement.
 			.entity-picker__search-input{
-				height: 36px !important;
 				margin: 0;
-				padding-inline: 36px 10px !important;
-				border: 1px solid var(--color-border-maxcontrast);
-				border-radius: $rounded-6;
-				background-color: transparent;
-				box-shadow: none;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
-				&::placeholder{
-					color: $colour-forground-1;
-				}
-				&:focus,
-				&:focus-visible{
-					outline: 0;
-					border-color: $colour-blue-600;
-					box-shadow: none;
-				}
+				padding-inline: 36px 8px !important;
 			}
 			.entity-picker__search-icon{
-				width: 36px;
-				height: 36px;
+				// À la hauteur du champ (zone cliquable : 34 px à la souris, 44 px au doigt) : loupe centrée.
+				width: var(--default-clickable-area);
+				height: var(--default-clickable-area);
 				background-size: 16px;
 				filter: $filter-forground-1;
 			}
 			.entity-picker__selection{
-				gap: 6px;
+				gap: 8px;
 				margin-top: 12px;
 				border-bottom-color: $theme-divider;
 				background: transparent;
@@ -1107,7 +1084,7 @@
 					@include dialog-outline-button;
 				}
 				.navigation__button-right{
-					@include primary-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-primaire;
 					margin-inline-start: auto;
 				}
 			}

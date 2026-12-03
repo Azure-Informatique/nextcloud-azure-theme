@@ -1,0 +1,70 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Formulaires : réponse à un formulaire (page de l'app pour un compte connecté ET page publique), éditeur, résultats.
+ */
+@use '../variables' as *;
+@use '../ui/detail-sidebar' as detail;
+
+// Réponse à un formulaire : règles partagées par la page de l'app (azure-app-forms.scss) et la page publique
+// (azure-public.scss), qui affichent la même vue « Submit » de Formulaires.
+@mixin forms-reponse {
+	// Question « grille » : le tableau (première colonne collante, prévue pour défiler) est plus large que l'écran
+	// au téléphone ; son cadre (fieldset, largeur minimale = son contenu) le laissait dépasser du bord. Le cadre se
+	// borne à la colonne et défile horizontalement.
+	fieldset:has(> table.answer-grid) {
+		min-width: 0;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+	// Champ obligatoire encore vide (C2-12) : Formulaires le cerne de --color-error dès l'affichage (:invalid), le fond
+	// d'erreur doux de la palette (1,2:1 sur paper) : le champ semblait sans contour. Tant que la personne n'y a pas
+	// touché, contour ordinaire des champs ; après une saisie ou un envoi refusé (:user-invalid), contour d'erreur.
+	// Saisies natives des questions (réponse courte, e-mail, nombre…), boîtes du composant champ. !important : contre
+	// celui de Formulaires. Deux règles : un navigateur sans :user-invalid garde la première.
+	.question .question__content input:invalid {
+		border-color: var(--az-champ-contour) !important;
+	}
+	.question .question__content input:user-invalid {
+		--az-champ-contour: var(--az-err);
+		--az-champ-contour-survol: var(--az-err);
+		--az-champ-focus: var(--az-err);
+	}
+}
+
+// Pages de l'app (compte connecté) : barre du haut (Afficher / Modifier / Réponses, Partager, barre latérale).
+@mixin forms-app {
+	// Barre collante (C2-11) : Formulaires la pose à droite, à sa largeur, sans fond ; en défilant, titres, champs et
+	// textes passaient dessous et à côté, lisibles à travers. Fond de la page sur la barre ET sur toute sa rangée : un
+	// aplat de la couleur du fond (étendu par box-shadow, rogné à la hauteur de la barre par clip-path), sans toucher à
+	// la mise en page de Formulaires (retraits pour les boutons de la navigation et de la barre latérale). Le bouton
+	// rond de la navigation reste au-dessus (calque de la navigation).
+	// Même aplat pour « Ajouter une question », collant en bas de l'éditeur (voir plus bas).
+	.top-bar,
+	.app-content section .question-menu {
+		background-color: var(--color-main-background);
+		box-shadow: 0 0 0 100vmax var(--color-main-background);
+		clip-path: inset(0 -100vmax);
+	}
+	// Titre des résultats (C2-16) : Formulaires le coupe sur une ligne (« Sondage — Journée de l'é… » au téléphone) ;
+	// il passe à la ligne, comme en mode réponse.
+	.app-content header h2 {
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
+	// Éditeur : « Ajouter une question », collant en bas (C2-11). Formulaires le pose sans fond, à sa largeur : les
+	// options et champs des questions défilaient dessous, à travers le bouton. Même aplat que la barre du haut, sur
+	// toute la rangée : le contenu passe sous une bande opaque, le bouton garde sa place.
+	.app-content section .question-menu {
+		padding-block-start: 8px;
+	}
+	// Barre latérale (Partage, Paramètres) : titre à 8 px du bord, contenu des onglets à 10 px, boutons de fin de
+	// rangée collés au bord : marges de 12 px (contenu d'un flottant), titre aligné sur le contenu.
+	@include detail.marges-contenu;
+	// « Insérer une question ici » (+ entre deux questions, au téléphone) : Formulaires l'estompe à 30 % (icône à
+	// 1,3:1, sous les 3:1 d'une icône de contrôle) : opaque, comme les autres boutons d'icône.
+	.question-insert.is-mobile {
+		opacity: 1;
+	}
+}

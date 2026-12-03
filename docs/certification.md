@@ -4,6 +4,10 @@
 -->
 # Certification du Thème Azure 1.1.5
 
+> Document propre à la 1.1.5, conservé tel quel. Depuis la 2.0.0, l'app n'a plus d'entrée « Thème Azure » dans le menu
+> des applications ni de page de présentation (son ancienne adresse redirige vers *Apparence et accessibilité*), et
+> l'option d'administration correspondante (`app_menu`) n'existe plus ; le cadre est unique (Profond).
+
 Ce document rassemble les vérifications menées avant la publication du Thème Azure 1.1.5, et celles des versions 1.1.4 à 1.1.0 qu'elle prolonge. Elles ont été faites sur des instances de test dédiées (jamais sur des données réelles) ; la 1.1.5 a ensuite été déployée et vérifiée sur une instance de production Nextcloud 34.0.6.
 
 | Élément | Valeur |

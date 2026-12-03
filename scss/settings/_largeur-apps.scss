@@ -26,7 +26,7 @@
 		@media (min-width: $bp-1024) {
 			.user-selects {
 				align-items: flex-start;
-				column-gap: 15px;
+				column-gap: 16px;
 				> .v-select {
 					flex: 1 1 0;
 					width: auto !important;
@@ -36,7 +36,7 @@
 				> .transfer-arrow {
 					flex: 0 0 auto;
 					align-self: flex-start;
-					margin-block-start: 7px;
+					margin-block-start: 8px;
 				}
 			}
 		}

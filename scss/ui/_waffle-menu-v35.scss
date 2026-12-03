@@ -62,22 +62,23 @@
             a{
                 padding-block: 0;
                 --app-icon-scale:1;
-                .app-item__label{
-                    font-size: $text-12;
-                    line-height: $leading-16;
-                    color: $colour-forground;
-                    font-weight: $font-medium;
-                    padding: 0;
-                }
+            }
+            // Libellé : celui des apps de la grille, lien ou bouton (« Événement » restait en 12 px normal).
+            .app-item .app-item__label{
+                font-size: $text-12;
+                line-height: $leading-16;
+                color: $colour-forground;
+                font-weight: $font-semibold;
+                padding: 0;
             }
         }
+        // Colonnes de la grille et de la rangée de création : une seule définition, dashboard/_dashboard.scss.
     }
     .app-menu__grid{
-        padding: 12px 6px;
         // Rows size to their content instead of Nextcloud's fixed minimum height, so the gap below a
         // one-line name is the same as below a two-line name (e.g. "Azure Project").
         grid-auto-rows: max-content;
-        gap: 12px 6px;
+        row-gap: 12px;
         .app-item{    
             padding: 0 !important;
             .app-item__label{

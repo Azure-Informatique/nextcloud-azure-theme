@@ -2,16 +2,63 @@
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pages « invité » (connexion, 2FA, erreurs, rendez-vous) aux couleurs d'Azure.
+ * Pages « invité » (connexion, 2FA, mot de passe oublié, lien protégé, erreurs) aux couleurs d'Azure :
+ * chapitre « Connexion au héros » (scss/login/_login.scss). Chargée seule sur une page sans session ;
+ * les composants du thème y sont donc inclus (les mêmes que dans les pages connectées).
  */
 @use 'fonts';
+@use 'variables' as *;
 @use 'login/login' as login;
+@use 'composants/bouton';
+@use 'composants/champ';
+@use 'composants/case' as case;
+@use 'composants/notecard' as notecard;
+
+// Transition unique du thème (var(--az-transition)), « none » si le système demande moins d'animations.
+@include transitions-racine;
+
+// Composants stylés une fois (scss/composants/) : bouton, champ, case, note — les mêmes que dans les pages
+// connectées, qui suivent les variables posées par la page (palette de la carte, champ de couleur). Hors de
+// la requête média ci-dessous : ils reposent sur @extend. Les champs de la page de connexion ont la taille
+// « au doigt » partout (44 px, texte de 16 px : pas d'agrandissement automatique sur iPhone).
+:root {
+	@include bouton.boutons;
+	@include champ.champs;
+	@include case.case;
+	@include notecard.notecard;
+}
+
+// Champs et boutons de 44 px partout sur la page, y compris quand l'habillage s'efface (contraste élevé
+// demandé par l'appareil : les boutons de Nextcloud retombaient à 34 px au téléphone).
+#body-login {
+	@include champ.champs-tactile;
+	--default-clickable-area: 44px;
+}
+
+@include login.boutons-gabarits;
+@include login.champs-gabarits;
 
 // Contraste renforcé demandé par l'appareil : Nextcloud applique son propre contraste élevé, l'habillage s'efface.
 @media not (prefers-contrast: more) {
-	#body-login {
-		@include login.login;
-	}
-
+	@include login.login;
 	@include login.login-scrollbar;
+}
+
+// … mais les composants ci-dessus (bouton, champ, case, note) restent chargés et lisent les jetons --az-* : sans
+// eux, leurs couleurs et leur anneau de focus disparaissaient (revue v2, bloquant du socle). Ils reçoivent les
+// valeurs du contraste renforcé (scss/jetons/_couleurs.scss), dans le clair ou le sombre de la page (même
+// logique que la carte : préférence de l'appareil, sauf thème imposé par l'administrateur).
+@media (prefers-contrast: more) {
+	body {
+		@include az-couleurs-vars(light-renforce);
+	}
+	body:is([data-theme-dark], [data-theme-dark-highcontrast]) {
+		@include az-couleurs-vars(dark-renforce);
+	}
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+	body:not([data-theme-light], [data-theme-light-highcontrast], [data-theme-dark], [data-theme-dark-highcontrast]) {
+		@include az-couleurs-vars(dark-renforce);
+	}
 }

@@ -6,11 +6,15 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
+@use '../files/files' as files;
+
 
 @mixin tasks-icon-button {
-	@include outline-button;
-	width: 36px;
-	height: 36px;
+	@extend %az-bouton-couleurs, %az-bouton-forme;
+	@extend %az-aspect-secondaire-svg;
 	min-width: unset;
 	min-height: unset;
 	padding: 0;
@@ -55,6 +59,12 @@
 					}
 				}
 			}
+			// Focus clavier : Tâches place la vraie case hors de l'écran (left: -100000px) ; son focus, invisible, ne
+			// changeait que le fond de la rangée, le même qu'au survol. Anneau de la charte autour du rond dessiné.
+			&:focus-visible + label .material-design-icon {
+				outline: 2px solid var(--az-focus);
+				outline-offset: 2px;
+			}
 		}
 	}
 }
@@ -62,22 +72,13 @@
 // Sélecteur d'agenda désactivé (un seul agenda de tâches) : champ uniformément grisé, comme sans thème
 // et comme dans Deck ; la zone de recherche et le chevron gardaient le gris de Nextcloud au milieu d'un
 // champ blanc.
-@mixin tasks-select-desactive {
-	&.vs--disabled {
-		.vs__dropdown-toggle {
-			background-color: $colour-gray-100;
-			cursor: not-allowed;
-		}
-		.vs__search,
-		.vs__open-indicator,
-		.vs__open-indicator-button {
-			background-color: transparent;
-		}
-	}
-}
-
 @mixin tasks-main {
 	.app-tasks {
+		// Bouton « Partager » de la liste active, non partagée : Tâches l'estompe à 30 % (1,7:1 dans la navigation,
+		// sous les 3:1 d'une icône de contrôle). 70 % : au-dessus de 3:1, et encore plus pâle qu'une liste partagée.
+		.app-navigation .action-item.sharing:not(.shared) {
+			opacity: 0.7;
+		}
 		// Indicateurs d'une tâche (note, pièce jointe…) : Tâches les estompe à 50 %, ce qui ne laisse que
 		// 1,9:1 au muted de la charte ; muted plein (≥ 7:1).
 		.task-item__body .task-body__icons > .material-design-icon {
@@ -90,20 +91,26 @@
 			.header {
 				gap: 8px;
 				padding: 8px 16px 8px 60px;
+				// Au doigt : bande de la rangée (champ et disques de 44 px de cible), centrée sur la même ligne que le bouton
+				// de navigation de la rangée.
+				@media (pointer: coarse) {
+					@include bouton.bande-rangee;
+				}
 				background-color: $main-page-bg;
 				border-bottom: 1px solid $theme-divider;
 				.header__input {
 					.input-field {
-						@include input;
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
+						// Hauteur de la zone cliquable (composant), comme les boutons de la barre ; icône de
+						// tête dans un carré de même hauteur.
 						.input-field__main-wrapper {
-							height: 36px;
 							input {
-								padding: 0 10px 0 36px;
-								background-color: $colour-background;
+								padding: 0 8px 0 var(--default-clickable-area);
 							}
 							.input-field__icon--leading {
-								width: 36px;
-								height: 36px;
+								width: var(--default-clickable-area);
+								height: var(--default-clickable-area);
 								svg {
 									width: 18px;
 									height: 18px;
@@ -116,6 +123,10 @@
 				.action-item {
 					.action-item__menutoggle {
 						@include tasks-icon-button;
+						// Au doigt : disque de 36 px, cible de 44 px (composant bouton), comme le bouton de navigation de la rangée.
+						@media (pointer: coarse) {
+							@include bouton.bouton-rond-rangee;
+						}
 					}
 					&.sortorder {
 						.sort-direction {
@@ -133,7 +144,7 @@
 					.heading {
 						margin: 0 0 8px !important;
 						.heading__name {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							font-weight: $font-semibold;
 							color: $colour-forground;
@@ -165,26 +176,23 @@
 						border-top: 1px solid $theme-divider;
 						border-radius: 0 !important;
 						cursor: pointer;
+						// Survol : le fond canvas des autres listes, sans recolorer le titre (seul le titre passait en
+						// bleu ; revue de design F17).
 						&:hover,
 						&:focus-within {
-							background-color: $colour-background;
+							background-color: $main-page-bg-dashboard;
 						}
-						&:hover {
-							.task-body__info {
-								.summary {
-									color: $colour-blue-600;
-								}
-							}
-						}
+						// Tâche ouverte dans la barre latérale : sélection de la charte (teinte + liseré de 3 px).
+						// !important : contre celui de Tâches (--color-primary-element-light).
 						&.task-item__body--active {
-							background-color: $colour-background !important;
+							@include files.rangee-active($fort: true);
 						}
 						@include tasks-checkbox;
 						.task-body__info {
 							.summary {
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
-								font-weight: $font-medium;
+								font-weight: $az-g-liste;
 								color: $colour-forground;
 								cursor: pointer;
 								span {
@@ -195,7 +203,7 @@
 						.task-body__icons {
 							gap: 8px;
 							.calendar {
-								gap: 6px;
+								gap: 8px;
 								.calendar__indicator {
 									width: 8px;
 									height: 8px;
@@ -203,7 +211,7 @@
 								.calendar__name {
 									font-size: $text-12;
 									line-height: $leading-16;
-									font-weight: $font-medium;
+									font-weight: $font-normal;
 									color: $colour-forground-1;
 								}
 							}
@@ -215,7 +223,7 @@
 								min-width: 74px;
 								font-size: $text-12;
 								line-height: $leading-16;
-								font-weight: $font-medium;
+								font-weight: $font-normal;
 								color: $colour-forground-1;
 								&.date--overdue {
 									color: $colour-red-600;
@@ -242,17 +250,69 @@
 								}
 							}
 						}
-						// Téléphone : les deux boutons de 44 px (actions, favori) et la date ne laissaient
-						// que deux lettres au titre et une pilule vide à la catégorie. La rangée garde le
-						// titre, la date, l'avancement et les boutons ; les catégories et les icônes
-						// indicatives (note, horaire) restent visibles dans le détail de la tâche.
-						@media (max-width: $bp-512) {
-							.task-body__info .tags-list,
-							.task-body__icons > .material-design-icon {
-								display: none;
+					}
+				}
+				// Téléphone (revue de design I7) : l'échéance passe sous le titre, qui prend toute la largeur entre la case
+				// et les boutons (« Renouveler l'ass… » sur 134 px à 390 px, « Préparer… » à 360). Les boutons (… et
+				// favori) restent à la fin, sur la hauteur des deux lignes ; rangée de la zone cliquable au moins (44 px au doigt).
+				// Même palier que la grille (seconde revue du lot design, 6 : masquées sous 512 px seulement, les icônes
+				// indicatives devenaient entre 513 et 640 px des colonnes prises sur le titre) : la rangée garde le titre, la
+				// date, l'avancement et les boutons ; les catégories, les icônes indicatives (note, horaire) et le nom de la
+				// liste (listes intelligentes : sinon une colonne de plus à toutes les largeurs) restent dans le détail de
+				// la tâche, qui les montre.
+				@media (max-width: $bp-640) {
+					.task-item .task-item__body {
+						display: grid;
+						grid-template-columns: auto minmax(0, 1fr);
+						grid-auto-columns: auto;
+						align-content: center;
+						align-items: center;
+						height: auto;
+						min-height: var(--default-clickable-area);
+						padding-block: 4px;
+						box-sizing: border-box;
+						.task-body__info .tags-list,
+						.task-body__icons > .material-design-icon,
+						.task-body__icons > .calendar {
+							display: none;
+						}
+						> .task-checkbox {
+							grid-row: 1 / span 2;
+						}
+						// Titre centré dans la rangée ; au-dessus de l'échéance quand la tâche en a une.
+						> .task-body__info {
+							grid-column: 2;
+							grid-row: 1 / span 2;
+							align-self: center;
+							height: auto;
+							&:has(+ .task-body__icons > .date) {
+								grid-row: 1;
+								align-self: end;
 							}
-							.task-body__icons {
-								gap: 4px;
+							// Tâches cale le titre sur la hauteur de la rangée (interligne de 44 px) : une ligne de 20 px.
+							.summary,
+							.summary span {
+								height: auto;
+								line-height: $leading-20;
+							}
+						}
+						> .task-body__icons {
+							display: contents;
+							> * {
+								grid-row: 1 / span 2;
+							}
+							> .date {
+								grid-column: 2;
+								grid-row: 2;
+								align-self: start;
+								justify-self: start;
+								// La date est centrée dans la rangée par 14 px de marge intérieure en haut et en bas.
+								height: auto;
+								min-width: 0;
+								padding: 0;
+								.date__short {
+									padding: 0;
+								}
 							}
 						}
 					}
@@ -263,11 +323,12 @@
 				justify-content: center;
 				margin-top: 16px;
 				.button-vue {
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme;
+					@extend %az-aspect-secondaire-svg;
 					.button-vue__text {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 					}
 				}
 			}
@@ -276,15 +337,19 @@
 		// Its dropdown is rendered in place (append-to-body is off), so it is styled here too.
 		.app-navigation .calendar-shares {
 			.v-select {
-				@include single-select(false);
+				@extend %az-liste-colle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				&:not(.nc-select.vs--single) {
+					@extend %az-liste-libelle;
+				}
 				width: 100%;
 			}
 			.vs__dropdown-menu {
-				@include select-dropdown-menu;
 				background-color: $colour-background;
 				.vs__no-options {
-					padding: 6px 10px;
-					font-size: $text-heading-5;
+					padding: 8px 8px;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
 				}
@@ -317,8 +382,10 @@
 					}
 				}
 			}
+			// Fin des rangées (listes, « Ajouter un rappel », corbeille d'une valeur) à 12 px du bord de la barre, comme
+			// le début (Tâches n'en laisse que 6 : padding 0 !important sur l'onglet ; 8 de plus, sur la grille de 4).
 			.app-sidebar__tab {
-				padding-top: 8px;
+				padding-inline-end: 8px !important;
 				overflow-x: hidden;
 				> .property__item {
 					padding-inline: 0;
@@ -328,7 +395,7 @@
 			.property__item {
 				gap: 8px;
 				min-height: 40px;
-				padding-block: 6px;
+				padding-block: 8px;
 				border-bottom: 1px solid $theme-divider;
 				.item__content {
 					gap: 8px;
@@ -341,9 +408,9 @@
 						}
 					}
 					.content__name {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground;
 					}
 				}
@@ -364,8 +431,12 @@
 					}
 				}
 				.v-select.select {
-					@include single-select($dropdown: false);
-					@include tasks-select-desactive;
+					@extend %az-liste-colle;
+					@extend %az-liste-boite;
+					@extend %az-liste-valeur;
+					&:not(.nc-select.vs--single) {
+						@extend %az-liste-libelle;
+					}
 					width: 100%;
 					// Liste vide (Statut, Visibilité) : le champ garde sa largeur pour
 					// montrer l'indication « Sélectionner un statut », que le mixin
@@ -406,14 +477,25 @@
 						fill: $colour-forground-1;
 					}
 				}
+				// Dans le champ (zone cliquable, filet compris), la zone de la valeur et l'icône de l'option gardent la
+				// hauteur de leur contenu : Tâches leur donne la zone cliquable entière, qui poussait le champ de 2 px
+				// (46 px au doigt). Les options du menu ouvert gardent la leur.
+				.v-select.select .vs__selected-options,
+				.vs__selected .multiselect-picker-option__icon {
+					height: auto;
+				}
+				// Sa saisie aussi : la hauteur intérieure du champ (Tâches pose la zone cliquable en !important).
+				.v-select.select .vs__search {
+					height: calc(var(--default-clickable-area) - 2px) !important;
+				}
 				.multiselect-picker-option,
 				.calendar-picker-option {
 					gap: 8px;
 					.multiselect-picker-option__label,
 					.calendar-picker-option__label {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						color: $colour-forground;
 					}
 					.calendar-picker-option__color-indicator {
@@ -428,12 +510,16 @@
 				// d'un bouton) : texte centré lui aussi, au lieu de rester en haut de la rangée.
 				> label {
 					align-items: center;
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 					color: $colour-forground;
 				}
+				// Onglet « Remarques » : la zone de la remarque (cadre à filet) à 12 px des bords de la barre ; sans
+				// marge, son cadre touchait les deux bords.
 				.content__note {
+					box-sizing: border-box;
+					padding-inline: 12px;
 					.note__viewer {
 						margin: 0 !important;
 						> :first-child {
@@ -442,20 +528,20 @@
 					}
 					.note__viewer,
 					.note__editor {
-						padding: 10px;
+						padding: 8px;
 						border: 1px solid $theme-divider;
 						border-radius: $rounded-6;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
 						p {
 							color: $colour-forground-1;
 						}
 						textarea {
-							padding: 10px;
+							padding: 8px;
 							border: 0;
 							box-shadow: none;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							color: $colour-forground;
 						}
@@ -489,13 +575,34 @@
 						padding: 0;
 					}
 					p {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground;
 					}
-					.button-vue--secondary {
-						@include outline-button;
+				}
+			}
+			// Téléphone (revue de design I7) : le titre de la tâche tient sur deux lignes (« Renouveler l'assurance… »
+			// sur une) ; date et heure en cours de saisie chacune sur sa rangée, à la largeur du champ (« 25 nov. 2… »
+			// et « 08… » côte à côte).
+			@media (max-width: $bp-640) {
+				.app-sidebar-header__mainname-container {
+					height: auto;
+					min-height: var(--default-clickable-area);
+					.app-sidebar-header__mainname {
+						display: -webkit-box;
+						-webkit-box-orient: vertical;
+						-webkit-line-clamp: 2;
+						line-clamp: 2;
+						white-space: normal;
+						overflow-wrap: break-word;
+					}
+				}
+				.property__item .content__input {
+					flex-wrap: wrap;
+					row-gap: 8px;
+					> .vue-date-time-picker__wrapper {
+						flex: 1 1 100%;
 					}
 				}
 			}
@@ -509,19 +616,8 @@
 // on the .modal-mask): Deck's create-card dialog also has #modal-inner and
 // .modal-buttons, so matching on markup alone leaked these styles into it.
 @mixin tasks-create-dialog {
+	// Rayon et croix : ceux du composant fenêtre (composants/_fenetre.scss).
 	.task-selector .modal-container {
-		border-radius: $rounded-12;
-		.modal-container__close {
-			inset-inline-end: 16px;
-			top: 9px;
-			width: 36px !important;
-			height: 36px;
-			border-radius: $rounded-full;
-			background-color: $colour-gray-100;
-			&:hover {
-				background-color: $colour-primary-50;
-			}
-		}
 		#modal-inner {
 			gap: 16px;
 			padding: 0;
@@ -552,15 +648,16 @@
 			margin: 0 16px;
 			padding: 0;
 			.v-select.select {
-				@include single-select;
-				@include tasks-select-desactive;
+				@extend %az-liste-colle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				&:not(.nc-select.vs--single) {
+					@extend %az-liste-libelle;
+				}
 				box-sizing: border-box;
 				width: 100%;
 				min-width: 0;
 				max-width: 100%;
-			}
-			.vs__dropdown-menu {
-				@include select-dropdown-menu;
 			}
 			.calendar-picker-option__color-indicator {
 				width: 12px;
@@ -570,9 +667,9 @@
 			}
 			.calendar-picker-option__label {
 				margin: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				color: $colour-forground;
 			}
 		}
@@ -593,36 +690,32 @@
 					fill: $colour-forground-1;
 				}
 			}
+			// Titre et remarques (saisies natives d'une fenêtre montée sur body, hors des champs natifs de #content) :
+			// boîte du composant champ (filet, couleurs, survol, focus de 2 px), hauteur de la zone cliquable et texte
+			// de 16 px au doigt ; ici seulement la place de l'icône de tête.
 			input,
 			textarea {
+				@extend %az-champ-forme;
+				@extend %az-champ-couleurs;
 				margin: 0;
-				padding: 9px 12px !important;
+				padding: 8px 12px !important;
 				padding-inline-start: 38px !important;
-				border: 1px solid var(--color-border-maxcontrast);
-				border-radius: $rounded-6;
-				box-shadow: none;
-				outline: 0;
-				background-color: transparent;
-				font-size: $text-heading-5;
+				font-size: var(--az-champ-police, #{$az-t-corps});
 				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
+				font-weight: $font-normal;
 				&::placeholder {
 					color: $colour-forground-1;
 				}
 				&:hover:not(:disabled) {
-					border-color: $colour-blue-600;
+					@extend %az-champ-survol;
 				}
 				&:focus,
 				&:focus-visible {
-					border-color: $colour-blue-600;
-					box-shadow: none !important;
-					outline: 0;
-					background-color: $colour-background;
+					@extend %az-champ-focus;
 				}
 			}
 			input {
-				height: 40px !important;
+				height: var(--default-clickable-area) !important;
 			}
 			textarea {
 				min-height: 100px;
@@ -642,10 +735,7 @@
 			}
 			.button-vue--secondary,
 			.button-vue--tertiary {
-				@include outline-button;
-			}
-			.button-vue--primary {
-				@include primary-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 			}
 		}
 	}
@@ -654,12 +744,6 @@
 @mixin tasks-popovers {
 	&:has(.app-tasks) {
 		.action-item__popper {
-			.action {
-				&:hover,
-				&.active {
-					background-color: transparent !important;
-				}
-			}
 			.action-input {
 				align-items: flex-start;
 				gap: 8px;
@@ -677,7 +761,7 @@
 					}
 				}
 				.action-input__container {
-					gap: 6px;
+					gap: 8px;
 				}
 				.action-input__text-label {
 					margin: 0;
@@ -687,12 +771,14 @@
 					color: $colour-forground-1;
 				}
 				.action-input__multi {
-					@include select-field;
-					@include select-box;
+					@extend %az-liste-libelle;
+					@extend %az-liste-boite;
+					@extend %az-liste-valeur;
+					@extend %az-liste-sans-marge;
 					.vs__dropdown-toggle {
 						border-radius: $rounded-6;
 						.vs__search {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							color: $colour-forground;
 							&::placeholder {

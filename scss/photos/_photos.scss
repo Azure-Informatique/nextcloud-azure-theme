@@ -5,331 +5,144 @@
  */
 @use '../variables' as *;
 @use '../themes' as *;
-@use 'photos-azure' as azure;
+@use 'tuiles';
+@use '../composants/bouton';
 
 @mixin photos {
+	// Navigation : retraits de 8 px comme Fichiers et les autres apps (Photos en pose 16 sur la recherche et la liste) ;
+	// pied (« Paramètres de Photos ») séparé par le filet du bloc du bas (cadre, .app-navigation__settings).
+	.content.app-photos .app-navigation {
+		:is(.app-navigation__search, .app-navigation__list) {
+			padding-inline: 8px;
+		}
+		// Le bouton du pied (pleine largeur) n'aligne pas son icône sur celles des entrées : retrait de début de 13 px
+		// pour poser son centre dans leur colonne (33 px du bord, mesuré sur 34 et 35 ; 28 px avec les 8 px de Photos).
+		// Valeur hors grille de 4 : alignement optique mesuré.
+		.app-navigation__footer {
+			border-top: 1px solid $theme-divider;
+			background-color: $colour-sidebar-bg;
+			padding-inline-start: 13px;
+		}
+	}
 	.content{
 		&.app-photos{
 			main{
 				@include module-scrollbar;
+				// Hauteur de la barre d'en-tête, que Photos lit pour coller les titres de mois sous elle sans jamais la
+				// définir (titres de mois passés sous la barre au défilement) : la bande de la rangée, filet compris (boîte
+				// de bordure), à la souris (min-height ; boutons de 34 px + 2 × 8 px) comme au doigt (bande-rangee) ; avec
+				// 1 px de plus, une ligne des photos passait entre la barre et le titre collé ; avec 1 px de moins, le titre
+				// recouvrait le filet.
+				--photos-navigation-height: #{$az-bande-rangee};
+				// Barre d'en-tête de chaque vue : paper + filet, titre de carte (17 px / 700). Boutons : composant bouton
+				// (Photos masque lui-même leurs libellés au téléphone).
 				.photos-navigation{
-					margin: 0;
-					padding-top: 8px;
-					padding-bottom: 8px;
-					padding-inline-start: 47px;
-					border-bottom: 1px solid $theme-divider;
-					gap: 6px;
-					min-height: 53px;
+					// Collante dans toutes les vues : Dossiers la repasse en « relative » (pour sa barre d'envoi, que « sticky »
+					// contient aussi), au même poids que la règle collante de Photos (ordre de chargement : la barre partait au
+					// défilement d'un dossier).
 					position: sticky;
-					.photos-navigation__content{
-						gap: 6px;
-						@media (max-width: $bp-512) {
-							justify-content: end;
-						}
+					top: 0;
+					min-height: $az-bande-rangee;
+					margin: 0;
+					padding-block: 8px;
+					padding-inline: calc(var(--default-clickable-area) + 16px) 12px;
+					// Au doigt : bande de la rangée des autres apps (disques de 36 px, cibles de 44 px), disques centrés sur la
+					// même ligne que le bouton de navigation.
+					@media (pointer: coarse) {
+						@include bouton.bande-rangee;
+						// Titre à 12 px du disque de navigation (16 + 36 + 12 ; 8 px avant).
+						padding-inline-start: 64px;
 					}
-					.photos-navigation__title{
-						font-size: $text-heading-3;
-						font-weight: $font-semibold;
-						line-height: $leading-22;
-						color: $colour-forground;
-						margin-top: 2px;
-						h1{
-							font-size: $text-heading-3;
-							font-weight: $font-semibold;
-							line-height: $leading-22;
-							color: $colour-forground;
-						}
+					gap: 8px;
+					border-bottom: 1px solid $theme-divider;
+					background-color: $main-page-bg;
+					.photos-navigation__content,
+					.photos-navigation__content__left,
+					.photos-navigation__content__right,
+					.timeline__header__left{
+						gap: 8px;
 					}
-					.timeline__header__left,
-					.photos-navigation__content__left{
-						flex-grow: 0;
-						gap: 6px;
-						@media (max-width: $bp-512) {
-							justify-content: end;
-						}
-						button{
-							padding: 6px 8px;
-							margin: 0;
-							border-radius: $rounded-6;
-							background-color: $colour-gray-100;
-							border: 1px solid $colour-gray-100;
-							transition: transition-douce();
-							// Téléphone : libellé masqué, le bouton devient un bouton d'icône rond (carré exact).
-							@media (max-width: $bp-512) {
-								width: var(--default-clickable-area);
-								min-width: var(--default-clickable-area);
-								height: var(--default-clickable-area);
-								padding: 0;
-								border-radius: 50% !important;
-							}
+					.photos-navigation__content__right:empty{
+						display: none;
+					}
+					// Barre étroite (téléphone, tablette, ordinateur de 1024 px rail ouvert) : Photos garde le libellé de « Créer un
+					// nouvel album à partir des filtres » (et, sur 35, de « Densité » et « Diaporama »), qui sortait de l'écran
+					// sans passer à la ligne. Libellés masqués visuellement (ils restent le nom accessible du bouton) : boutons
+					// d'icône ronds, comme ceux que Photos réduit lui-même. Seuls les boutons à icône ET libellé : un bouton à libellé
+					// seul le garde (il deviendrait un rond vide). Requête sur la largeur de la barre (conteneur) : elle dépend du
+					// rail, pas seulement de l'écran.
+					container-type: inline-size;
+					@container (width <= #{$bp-barre-photos}) {
+						:is(.photos-navigation__content__left, .photos-navigation__content__right, .timeline__header__left) .button-vue--icon-and-text{
+							width: var(--default-clickable-area);
+							min-width: var(--default-clickable-area);
+							padding: 0;
+							--az-btn-icone-marge: 0;
 							.button-vue__wrapper{
-								gap: 6px;
+								justify-content: center;
 							}
 							.button-vue__text{
-								margin: 0;
-								padding: 0;
-								font-size: $text-heading-5;
-								line-height: $leading-20;
-								color: $colour-forground;
-								font-weight: $font-medium;
-								// Libellé masqué visuellement seulement : il reste le nom accessible du bouton
-								// (« Ajouter des photos à cet album » n'a pas d'aria-label).
-								@media (max-width: $bp-512) {
-									position: absolute;
-									width: 1px;
-									height: 1px;
-									overflow: hidden;
-									clip-path: inset(50%);
-									white-space: nowrap;
-								}
-							}
-							.button-vue__icon{
-								width: 16px;
-								height: 16px;
-								min-width: unset;
-								min-height: unset;
-								.material-design-icon,
-								svg{
-									width: 16px;
-									height: 16px;
-									fill: $colour-forground;
-									transition: transition-douce($duree-vive);
-								}
-							}
-							&:hover{
-								background-color: $colour-primary-50;
-								border-color: $colour-blue-600;
-								svg{
-									fill: $colour-blue-600;
-								}
-								.button-vue__text{
-									color: $colour-blue-600;
-								}
+								position: absolute;
+								width: 1px;
+								height: 1px;
+								overflow: hidden;
+								clip-path: inset(50%);
+								white-space: nowrap;
 							}
 						}
-						.action-item{
-							button{
-								background-color: transparent;
-								border-color: $theme-divider;
-								&:hover{
-									background-color: $colour-primary-50;
-									border-color: $colour-blue-600;
-								}
+						// Au doigt : boutons d'icône de la barre (et ceux réduits à leur icône ci-dessus) en disque de 36 px,
+						// cible de 44 px (composant bouton), comme le bouton de navigation posé dans la même rangée.
+						@media (pointer: coarse) {
+							:is(.photos-navigation__content__left, .photos-navigation__content__right, .timeline__header__left) .button-vue:is(.button-vue--icon-and-text, .button-vue--icon-only){
+								@include bouton.bouton-rond-rangee;
 							}
 						}
 					}
-					.photos-navigation__content__right{
-						justify-content: start;
-						gap: 6px;
-						@media (max-width: $bp-512) {
-							justify-content: end;
-						}
-						&:empty{
-							display: none;
-						}
-						button{
-							padding: 6px 8px;
-							margin: 0;
-							border-radius: $rounded-6;
-							background-color: $colour-gray-100;
-							border: 1px solid $colour-gray-100;
-							transition: transition-douce();
-							// Téléphone : libellé masqué, le bouton devient un bouton d'icône rond (carré exact).
-							@media (max-width: $bp-512) {
-								width: var(--default-clickable-area);
-								min-width: var(--default-clickable-area);
-								height: var(--default-clickable-area);
-								padding: 0;
-								border-radius: 50% !important;
-							}
-							.button-vue__wrapper{
-								gap: 6px;
-							}
-							.button-vue__text{
-								margin: 0;
-								padding: 0;
-								font-size: $text-heading-5;
-								line-height: $leading-20;
-								color: $colour-forground;
-								font-weight: $font-medium;
-								// Libellé masqué visuellement seulement : il reste le nom accessible du bouton
-								// (« Ajouter des photos à cet album » n'a pas d'aria-label).
-								@media (max-width: $bp-512) {
-									position: absolute;
-									width: 1px;
-									height: 1px;
-									overflow: hidden;
-									clip-path: inset(50%);
-									white-space: nowrap;
-								}
-							}
-							.button-vue__icon{
-								width: 16px;
-								height: 16px;
-								min-width: unset;
-								min-height: unset;
-								.material-design-icon,
-								svg{
-									width: 16px;
-									height: 16px;
-									fill: $colour-forground;
-									transition: transition-douce($duree-vive);
-								}
-							}
-							&:hover{
-								background-color: $colour-primary-50;
-								border-color: $colour-blue-600;
-								svg{
-									fill: $colour-blue-600;
-								}
-								.button-vue__text{
-									color: $colour-blue-600;
-								}
-							}
-						}
-						.action-item{
-							button{
-								background-color: transparent;
-								border-color: $theme-divider;
-								&:hover{
-									background-color: $colour-primary-50;
-									border-color: $colour-blue-600;
-								}
-							}
-						}
-					}
-					.photos-navigation__back{
-						width: 20px !important;
-						height: 20px;
-						padding: 0;
-						min-width: unset;
-						min-height: unset;
-						border: 0;
+					.photos-navigation__title,
+					.photos-navigation__title h1,
+					.photos-navigation__title__main{
 						margin: 0;
-						.button-vue__wrapper,
-						.button-vue__icon{
-							width: 20px;
-							height: 20px;
-							min-width: unset;
-							min-height: unset;
-							svg{
-								width: 16px;
-								height: 16px;
-								flex-shrink: 0;
-								fill: $colour-forground;
-							}
-						}
-						&:hover{
-							background-color: transparent;
-						}
+						font-size: $az-t-carte;
+						line-height: $az-l-carte;
+						font-weight: $font-bold;
+						color: $colour-forground;
+					}
+					.photos-navigation__title__sub{
+						font-size: $az-t-meta;
+						color: $colour-forground-1;
 					}
 				}
 				.heading-subline{
 					margin: 0;
-					padding: 16px;
-					padding-bottom: 0;
-					font-size: $text-heading-5;
+					padding: 16px 16px 0;
+					font-size: $az-t-dense;
 					line-height: $leading-20;
 					color: $colour-forground;
 					font-weight: $font-semibold;
 				}
-				.files-list-viewer{
-					padding: 16px;
-					.vs-rows-container{
-						gap: 16px;
-						display: flex;
-						flex-direction: column;
-						@media (max-width: $bp-512) {
-							gap: 12px;
-						}
-						> div{
-							h2{
-								margin-bottom: 16px;
-								margin-top: 0;
-								font-size: $text-heading-3;
-								line-height: $leading-22;
-								font-weight: $font-bold;
-								color: $filter-forground;
-								b{
-									font-weight: $font-bold;
-								}
-							}
-							ul{
-								gap: 16px;
-								li{
-									.file-container{
-										border: 0;
-										border-radius: $rounded-6;
-										&.selected,
-										&:focus-within{
-											&::after{
-												outline: 2px solid $colour-blue-600;
-												outline-offset: -2px;
-												border-radius: $rounded-6;
-											}
-										}
-										.icon-overlay{
-											.material-design-icon__svg{
-												fill: $colour-blue-600;
-											}
-										}
-									}
-									.checkbox-radio-switch{
-										top: 8px;
-										inset-inline-start: 8px;
-										opacity: 100%;
-										width: 20px;
-										height: 20px;
-										.checkbox-content{
-											padding: 0;
-											width: 19px;
-											height: 19px;
-											min-height: unset;
-											border-radius: $rounded-6 !important;
-											.checkbox-content__icon,
-											.material-design-icon{
-												width: 20px;
-												height: 20px;
-												svg{
-													scale: 1.3;
-													fill: $theme-divider;
-												}
-											}
-										}
-										&.checkbox-radio-switch--checked{
-											.checkbox-content__icon,
-											.material-design-icon{
-												svg{
-													fill: $colour-blue-600;
-												}
-											}
-										}
-									}
-									.favorite-marker-icon{
-										top: 8px;
-										inset-inline-end: 8px;
-										width: 20px;
-										height: 20px;
-										display: block !important;
-										.icon-vue{
-											width: 20px;
-											height: 20px;
-											
-										}
-										svg{
-											width: 20px !important;
-											height: 20px !important;
-											fill: $colour-yellow;
-											scale: 1.3;
-											path{
-												stroke-width: 3px;
-											}
-										}
-									}
-								}
-							}
-						}
+				@include tuiles.grille;
+				// Chronologie : mosaïque et titres de mois à 16 px des bords de l'écran (charte), comme les autres contenus.
+				// Photos réduit son retrait à 4 px sous 1 200 px (64 px au-dessus : place du curseur de dates, gardée). La
+				// mosaïque est calculée dans la boîte de contenu de la liste (largeur que Photos mesure) : elle suit.
+				.timeline__file-list{
+					@media (max-width: $bp-photos) {
+						padding-inline: 16px;
 					}
+					// Titre de mois collé sous la barre d'en-tête pendant le défilement du mois, chassé par le suivant (il
+					// colle dans la boîte de son mois). Photos l'a prévu (« position: sticky » sur la classe de l'en-tête de
+					// section, top: --photos-navigation-height), mais pose cette classe sur un <slot> de Vue 2 : elle
+					// n'arrive jamais dans la page, et le titre défilait avec les photos. Même règle, sur le titre rendu.
+					.section-header{
+						position: sticky;
+						top: var(--photos-navigation-height);
+						z-index: 3;
+						background-color: $main-page-bg;
+					}
+				}
+				// Contenu d'un album, d'une personne, d'une étiquette (sans titre de mois en tête) : les tuiles ne
+				// touchent plus la barre d'en-tête.
+				.files-list-viewer{
+					padding-top: 8px;
 				}
 				.collections{
 					&.albums-list,
@@ -365,7 +178,7 @@
 									border-radius: $rounded-6;
 									height: 100%;
 									width: 100%;
-									gap: 10px;
+									gap: 8px;
 									transition: transition-douce();
 									// Vignette au format fixe : rapport d'aspect sur l'image elle-même (sans enveloppe).
 									> img.collection-cover__image,
@@ -401,9 +214,9 @@
 										.album__name,
 										.place__name{
 											text-overflow: ellipsis;
-											font-size: $text-heading-5;
+											font-size: $az-t-dense;
 											line-height: $leading-20;
-											font-weight: $font-medium;
+											font-weight: $az-g-liste;
 											color: $colour-forground;
 											transition: transition-douce();
 											margin-bottom: 0;
@@ -413,12 +226,12 @@
 											display: inline;
 											font-size: $text-12;
 											line-height: $leading-16;
-											font-weight: $font-medium;
+											font-weight: $font-normal;
 											color: $colour-forground-1;
 										}
 									}
 									.user-bubble__content{
-										padding: 3px 6px;
+										padding: 4px 8px;
 										border-radius: $rounded-full !important;
 										background-color: $colour-gray-100;
 										height: auto !important;
@@ -448,6 +261,16 @@
 				.grid-container{
 					padding: 16px;
 					width: 100%;
+					// Grille d'un dossier ou des partages (et de toute vue en grille) : même espacement.
+					.grid{
+						gap: 16px !important;
+						@media (max-width: $bp-768) {
+							gap: 12px !important;
+						}
+						.grid-item-wrapper img{
+							object-fit: cover;
+						}
+					}
 					&.grid-container--folders{
 						>div{
 							width: 100%;
@@ -476,7 +299,7 @@
 										border: 1px solid $theme-divider;
 										border-radius: $rounded-6;
 										width: 100%;
-										gap: 10px;
+										gap: 8px;
 										align-items: start;
 										transition: transition-douce();
 										.cover{
@@ -512,7 +335,7 @@
 										.folder__details{
 											width: unset;
 											margin-top: 0;
-											gap: 6px;
+											gap: 8px;
 											.material-design-icon{
 												width: 16px;
 												height: 16px;
@@ -526,10 +349,10 @@
 												}
 											}
 											.folder__title{
-												font-size: $text-heading-5;
+												font-size: $az-t-dense;
 												line-height: $leading-20;
 												color: $colour-forground;
-												font-weight: $font-medium;
+												font-weight: $font-semibold;
 												margin-bottom: 0;
 											}
 										}
@@ -538,10 +361,10 @@
 											inset-inline-start: 0;
 											width: auto;
 											height: auto;
-											font-size: $text-heading-5;
+											font-size: $az-t-dense;
 											line-height: $leading-20;
 											color: $colour-forground;
-											font-weight: $font-medium;
+											font-weight: $font-normal;
 											transition: transition-douce();
 										}
 										&:hover{
@@ -591,7 +414,7 @@
 							margin: 0;
 							margin-bottom: 0;
 							padding-top: 17px;
-							padding-bottom: 15px;
+							padding-bottom: 16px;
 							padding-inline-start: 47px;
 							border-bottom: 1px solid $theme-divider;
 							background-color: $colour-background;
@@ -619,7 +442,7 @@
 								width: 100%;
 								border-radius: $rounded-6;
 								transition: transition-douce();
-								gap: 10px;
+								gap: 8px;
 								// Vignette au format fixe : rapport d'aspect sur l'image elle-même (sans enveloppe).
 								> img.tag-cover__image{
 									display: block;
@@ -637,17 +460,17 @@
 									gap: 4px;
 									.tag-cover__details__first-line{
 										h3{
-											font-size: $text-heading-5;
+											font-size: $az-t-dense;
 											line-height: $leading-20;
 											color: $colour-forground;
-											font-weight: $font-medium;
+											font-weight: $font-semibold;
 											transition: transition-douce();
 										}
 									}
 									.tag-cover__details__second-line{
 										font-size: $text-12;
 										line-height: $leading-16;
-										font-weight: $font-medium;
+										font-weight: $font-semibold;
 										color:$colour-forground-1;
 									}
 								}
@@ -664,26 +487,9 @@
 						}
 					}
 				}
-				// Grille d'un dossier ou des partages (et de toute vue en grille) : même espacement.
-				& {
-					.grid-container{
-						.grid{
-							gap: 16px !important;
-							@media (max-width: $bp-768) {
-								gap: 12px !important;
-							}
-							.grid-item-wrapper{
-								img{
-									object-fit: cover;
-								}
-							}
-						}
-					}
-				}
 			}
 		}
 	}
-	@include azure.photos-azure;
 	// « Gérer les collaborateurs » : hauteur de Photos (500 px, place réservée à la liste de suggestions,
 	// détachée sur la page) au lieu de la hauteur du contenu (règle commune des fenêtres) : la liste
 	// ouverte recouvrait « Partager par lien public » et « Enregistrer ». Au plus la hauteur de l'écran.
@@ -691,21 +497,5 @@
 	.modal-mask .modal-container .manage-collaborators {
 		height: 500px;
 		max-height: calc(100dvh - 80px);
-	}
-	// Paramètres de Photos au téléphone : plein écran (charte, comme Paramètres de Fichiers) au lieu
-	// d'une feuille de 530 px posée au milieu, plus large que l'écran (404 px pour 390).
-	// !important : contre les dimensions que la règle commune des fenêtres de paramètres pose ainsi.
-	@media (max-width: $bp-511) {
-		.app-settings.dialog__modal.modal-mask > .modal-wrapper > .modal-container {
-			inset: 0;
-			transform: none;
-			box-sizing: border-box;
-			width: 100% !important;
-			max-width: 100% !important;
-			height: 100dvh !important;
-			max-height: 100dvh !important;
-			margin: 0;
-			border-radius: 0;
-		}
 	}
 }

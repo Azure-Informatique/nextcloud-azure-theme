@@ -12,6 +12,7 @@ namespace OCA\AzureTheme\Tests\Unit\Service;
 
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\ThemeConfig;
+use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -60,5 +61,39 @@ final class LoginStyleTest extends TestCase {
 			->willReturn(true);
 
 		(new LoginStyle($appConfig))->setEnabled($enabled);
+	}
+
+	/** @param array<string, string> $theming Valeurs de l'app theming (logoMime, background_color). */
+	private function theming(array $theming): LoginStyle {
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $app === ThemeConfig::THEMING_APP_ID ? ($theming[$key] ?? $default) : $default,
+		);
+		return new LoginStyle($appConfig);
+	}
+
+	public static function logos(): array {
+		return [
+			'aucun logo personnalisé' => [[], null],
+			'image de fond seule (backgroundColor)' => [['logoMime' => 'backgroundColor'], null],
+			'logo, couleur de fond par défaut de Nextcloud' => [['logoMime' => 'image/svg+xml'], LoginStyle::LOGO_STYLESHEET_DARK],
+			'logo, fond foncé #00679e' => [['logoMime' => 'image/png', 'background_color' => '#00679e'], LoginStyle::LOGO_STYLESHEET_DARK],
+			'logo, fond clair #ffffff' => [['logoMime' => 'image/png', 'background_color' => '#ffffff'], LoginStyle::LOGO_STYLESHEET_LIGHT],
+			'logo, fond clair court #FFF' => [['logoMime' => 'image/png', 'background_color' => '#FFF'], LoginStyle::LOGO_STYLESHEET_LIGHT],
+			'logo, ancien bleu #0082c9 (blanc à 4,3:1 : texte noir chez Nextcloud)' => [['logoMime' => 'image/png', 'background_color' => '#0082c9'], LoginStyle::LOGO_STYLESHEET_LIGHT],
+			'logo, couleur invalide' => [['logoMime' => 'image/png', 'background_color' => 'red'], LoginStyle::LOGO_STYLESHEET_DARK],
+		];
+	}
+
+	/** @param array<string, string> $theming */
+	#[DataProvider('logos')]
+	public function testLogoStylesheet(array $theming, ?string $expected): void {
+		self::assertSame($expected, $this->theming($theming)->logoStylesheet());
+	}
+
+	public function testLogoStylesheetIgnoresUnreadableConfig(): void {
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new AppConfigTypeConflictException('conflit'));
+		self::assertNull((new LoginStyle($appConfig))->logoStylesheet());
 	}
 }

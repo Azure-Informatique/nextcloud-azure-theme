@@ -10,5 +10,7 @@
 @use 'dashboard/dashboard' as dash;
 
 :root {
+	// Fenêtre « Modifier les widgets » et menu de la météo, en tête : ils étaient dans la feuille commune.
+	@include dash.dashboard-fenetres;
 	@include dash.dashboard;
 }

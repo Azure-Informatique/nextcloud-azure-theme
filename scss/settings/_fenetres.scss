@@ -1,0 +1,634 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtres des pages de réglages : comptes (nouveau, modifier, supprimer, paramètres de la gestion des comptes),
+ * AppAPI (démons), lecteur de logs, chiffrement côté serveur. Elles ne s'ouvrent que sur leur page, donc dans la
+ * feuille des réglages ; scripts/lower-has.js ne garde chacune que dans la variante de sa section (comptes :
+ * variante « aucune », celle des pages sans section). Retirées de la feuille commune (lot L4).
+ */
+@use 'sass:map';
+@use '../variables' as *;
+@use '../themes' as *;
+@use '../composants/fenetre';
+@use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
+@use '../ui/modal' as *; // gabarits des fenêtres (dialog-action-*, form-item)
+
+@mixin fenetres-reglages {
+	&:has(#{reglage-lien(app_api)}):has(.register-daemon-config-body, .daemon-config-modal-details){
+		@include fenetre.entete-masque;
+	}
+
+	.modal-container {
+		&#{$fenetre} {
+			&#{map.get($fenetres, account-popup)}{
+				width: 100%;
+				max-width: 600px;
+				.dialog__content{
+					@include scrollbar($thumb-colour: $colour-scrollbar-main);
+					display: flex;
+					flex-direction: column;
+					gap: 16px;
+					// Bords alignés sur le titre (16 px, composant fenêtre) ; 20 px en haut et en bas.
+					padding: 20px 16px;
+					.user-form-fields{
+						gap: 12px;
+						.user-form-fields__item{
+							padding: 0;
+							margin: 0;
+							flex-direction: row;
+							min-height: unset;
+							justify-content: start;
+							gap: 4px;
+							align-items: center;
+							.user-form-fields__static-value{
+								font-size: $az-t-corps;
+								line-height: $leading-20;
+								color: $colour-forground;
+								font-weight: $font-normal;
+								padding-inline-start: 8px;
+								position: relative;
+								&::before{
+									position: absolute;
+									content: ':';
+									inset-inline-start: 0;
+									top: -1px;
+									color: $colour-forground;
+								}
+							}
+						}
+						.input-field,
+						.user-form-fields__hint{
+							margin-top: 0;
+						}
+						.select__label,
+						.user-form-fields__hint{
+							font-size: $az-t-corps;
+							line-height: $leading-20;
+							color: $colour-forground-1;
+						}
+						// Champs texte seulement : les champs intérieurs des NcSelect gardent leur dessin.
+						.input-field:not(.v-select *){
+							.input-field__main-wrapper{
+								padding: 0;
+								height: auto;
+								position: relative;
+								input {
+									padding: 6px 16px;
+									border: 1px solid var(--color-border-maxcontrast);
+									border-radius: $rounded-6;
+									box-shadow: none;
+									height: auto !important;
+									min-height: unset;
+									font-size: var(--az-champ-police, #{$az-t-corps}); // 16 px au doigt (revue de design I2)
+									line-height: $leading-20;
+									color: $colour-forground-1;
+									font-weight: $font-normal;
+
+									&:focus,
+									&:focus-visible,
+									&:focus-within {
+
+										+label {
+											top: -7px;
+											font-size: $text-12;
+											line-height: $leading-16;
+											background-color: $colour-background;
+										}
+									}
+
+									&:not(:placeholder-shown) {
+										+label {
+											top: -7px;
+											font-size: $text-12;
+											line-height: $leading-16;
+											background-color: $colour-background;
+										}
+									}
+
+									+label {
+										font-size: $az-t-corps;
+										line-height: $leading-20;
+										color: $colour-forground-1;
+										font-weight: $font-normal;
+										inset-inline-start: 10px;
+										margin: 0;
+										// Centré dans la hauteur du champ (34 px à la souris, 44 px au doigt) : à 7 px du haut, il
+										// restait collé en haut du champ de 44 px au téléphone.
+										top: calc(50% - 10px);
+										padding: 0 8px;
+										transition: transition-douce();
+									}
+								}
+							}
+						}
+						.select__label{
+							margin-bottom: 8px;
+						}
+						.user-form__item{
+							.v-select:not(.nc-select.vs--single){
+								margin-bottom: 0;
+								.vs__dropdown-toggle{
+									border: 1px solid var(--color-border-maxcontrast);
+									border-radius: $rounded-6;
+									height: var(--default-clickable-area);
+									box-shadow: none;
+									@include noscrollbar;
+									// Saisie : hauteur et cible du composant des listes (toute la hauteur du champ ; 24 px ici
+									// en v2, cible trop petite au doigt).
+									input{
+										width: 100%;
+										display: flex;
+										&::placeholder{
+											font-size: $az-t-corps;
+											line-height: $leading-20;
+											color: $colour-forground-1;
+											font-weight: $font-normal;
+										}
+									}
+									.vs__selected{
+										margin: 0;
+									}
+									.vs__selected-options{
+										column-gap: 4px;
+										// Pastilles : sélection multiple seulement (la valeur unique reste du texte).
+										.vs__selected:is(.vs--multiple *){
+											height: 25px;
+											border: 1px solid $theme-divider-2;
+											padding: 4px 8px 4px 8px;
+											background-color: $colour-gray-100;
+											.name-parts{
+												font-size: $text-12;
+												line-height: $leading-16;
+											}
+											svg{
+												width: 16px;
+												height: 16px;
+											}
+										}
+									}
+									.vs__actions{
+										button{
+											svg{
+												width: 16px;
+												height: 16px;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				.dialog__actions{
+					margin: 0;
+					padding: 12px 16px;
+					border-top: 1px solid $theme-divider;
+				}
+			}
+
+			&#{map.get($fenetres, delete-popup)}{
+				@media (max-width: $bp-1023) {
+					height: auto !important;
+				}
+				@media (max-width: $bp-512) {
+					top: 50%;
+					transform: translateY(-50%);
+				}
+				.modal__content{
+					padding-top: 0;
+					.modal__header{
+						font-size: $text-heading-3;
+						font-weight: $font-semibold;
+						line-height: $leading-22;
+						margin: 0;
+						text-align: start;
+						color: $colour-forground;
+						padding: 16px;
+						border-bottom: 1px solid $theme-divider;
+						min-height: unset;
+						position: sticky;
+						top: 0;
+						inset-inline-start: 0;
+						background-color: $colour-background;
+						width: calc(100% + 8px);
+						border-top-left-radius: $rounded-8;
+						border-top-right-radius: $rounded-8;
+					}
+					.notecard {
+						--az-note-largeur: 100%;
+						margin: 16px 0;
+					}
+					.modal__button-row{
+						justify-content: end;
+						gap: 8px;
+						button {
+							margin: 0;
+							padding: 8px 12px;
+							border-radius: $rounded-full;
+							transition: transition-douce();
+							box-shadow: none;
+
+							.button-vue__wrapper {
+								gap: 8px;
+
+								.button-vue__icon,
+								.icon-vue {
+									width: 16px;
+									height: 16px;
+									min-height: unset;
+									min-width: unset;
+
+									svg {
+										width: 16px;
+										height: 16px;
+										flex-shrink: 0;
+									}
+								}
+
+								.button-vue__text {
+									font-size: $az-t-dense;
+									line-height: $leading-20;
+									padding: 0;
+									margin: 0;
+									font-weight: $font-semibold;
+								}
+							}
+
+							&:hover {
+								background-color: $colour-gray-100 !important;
+							}
+
+							&:disabled {
+								pointer-events: none;
+							}
+
+							&.button-vue--vue-secondary {
+								border: 1px solid $theme-divider;
+								background-color: transparent;
+
+								.button-vue__icon,
+								.icon-vue {
+									svg {
+										fill: $colour-forground;
+									}
+								}
+
+								.button-vue__text {
+									color: $colour-forground;
+								}
+
+								&:hover {
+									background-color: $colour-primary-50 !important;
+									border: 1px solid $colour-blue-600;
+
+									.button-vue__text {
+										color: $colour-blue-600;
+									}
+
+									.button-vue__icon,
+									.icon-vue {
+										svg {
+											fill: $colour-blue-600;
+										}
+									}
+								}
+							}
+
+							&.button-vue--vue-primary {
+								border: 1px solid $colour-brand;
+								background-color: $colour-brand;
+
+								.button-vue__icon,
+								.icon-vue {
+									svg {
+										fill: $colour-forground-white;
+									}
+								}
+
+								.button-vue__text {
+									color: $colour-forground-white;
+								}
+
+								&:hover {
+									background-color: transparent !important;
+
+									.button-vue__text {
+										color: $colour-blue-600;
+									}
+
+									.button-vue__icon,
+									.icon-vue {
+										svg {
+											fill: $colour-blue-600;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+			&#{map.get($fenetres, account-mgt-popup)}{
+				nav{
+					height: auto;
+				}
+				.app-settings-section{
+					padding-block: 16px;
+					&[id="settings-section_keyboard-shortcuts"]{
+						#{css-module('appSettingsSectionShortcuts')}{
+							#{css-module('hotkeyList')}{
+								gap: 16px;
+								ul{
+									display: flex;
+									li{
+										padding-bottom: 0;
+										width: 100%;
+										display: flex;
+										align-items: center;
+										justify-content: space-between;
+									}
+								}
+							}
+						}
+
+					}
+				}
+				#{css-module('appSettingsDialogVersion__legacy')}{
+					margin-bottom: 0;
+					padding-top: 16px;
+					margin-top: 16px;
+					border-top: 1px solid $theme-divider;
+					font-size: $text-12;
+					line-height: $leading-16;
+					color: $colour-forground-1;
+					font-weight: $font-normal;
+				}
+			}
+
+			&#{map.get($fenetres, app-api-popup)}{
+				overflow-y: hidden;
+				.register-daemon-config-body{
+					padding: 0;
+					h2{
+						font-size: $text-heading-3;
+						font-weight: $font-semibold;
+						line-height: $leading-22;
+						margin: 0;
+						text-align: start;
+						color: $colour-forground;
+						padding: 16px;
+						border-bottom: 1px solid $theme-divider;
+						min-height: unset;
+						position: sticky;
+						top: 0;
+						inset-inline-start: 0;
+						z-index: 1;
+						background-color: $colour-background;
+					}
+				}
+				.footer{
+					padding: 12px 16px;
+					border-top: 1px solid $theme-divider;
+				}
+				.modal-container__content{
+					@include scrollbar($thumb-colour: $colour-scrollbar-main);
+				}
+				.additional-options{
+					padding: 0;
+					.row{
+						padding-top: 16px;
+						align-items: start !important;
+						@media (max-width: $bp-512) {
+							flex-direction: column;	
+						}
+					}
+					input{
+						&::placeholder{
+							opacity: 0;
+						}
+					}
+					.input-field__main-wrapper{
+						.input-field__icon{
+							.icon-vue{
+								width: 16px;
+								height: 16px;
+								min-height: unset;
+								min-width: unset;
+								svg{
+									width: 16px;
+									height: 16px;
+									fill: $colour-red-600;
+								}
+							}
+						}
+					}
+					.input-field__helper-text-message{
+						font-size: $text-12;
+						line-height: $leading-16;
+						color: $colour-red-600;
+						padding: 0;
+						margin-top: 4px;
+						gap: 8px;
+						.icon-vue{
+							margin-inline-end: 0;
+							svg{
+								width: 16px;
+								height: 16px;
+							}
+						}
+					}
+				}
+				.templates,
+				form{
+					padding: 16px;
+				}
+				.templates{
+					padding-bottom: 0;
+					margin-bottom: 0;
+					border-bottom: 0;
+				}
+				// Switches ("Set as the default daemon", "Enable HaRP", "Disable FRP"): plain rows
+				// like the switches in other dialogs, without Nextcloud's tinted fill and press effect.
+				#{css-module("formBoxItem")}{
+					@include form-item;
+					background-color: transparent;
+					color: $colour-forground;
+					&:hover:not(:has(:disabled)){
+						background-color: transparent;
+						color: $colour-forground;
+					}
+					&:active:not(:disabled){
+						transform: none;
+					}
+				}
+				form{
+					padding-top: 12px;
+					gap: 16px;
+					#{css-module("ncFormBox")}{
+						margin-top: 0;
+						#{css-module("formBoxItem")}{
+							@include form-item;
+						}
+					}
+					.button-vue--secondary{
+						margin: 0 !important;
+					}
+					.deploy-config,
+					.harp-options{
+						gap: 16px;
+						display: flex;
+						flex-direction: column;
+						.row-switch{
+							margin-top: 0;
+						}
+					}
+					.row{
+						margin-top: 0;
+						gap:8px;
+					}
+					.input-field{
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
+					}
+					.button-vue--tertiary:not(.modal-container__close){
+						@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+						&.button-vue--tertiary-no-background{
+							border: 0;
+						}
+					}
+				}
+				.v-select{
+					@extend %az-liste-libelle;
+					@extend %az-liste-boite;
+					@extend %az-liste-valeur;
+					@extend %az-liste-sans-marge;
+					@extend %az-liste-boite;
+					@extend %az-liste-valeur;
+					.vs__selected{
+						border: 0 !important;
+						background-color: transparent !important;
+					}
+				}
+			}
+
+			&#{map.get($fenetres, log-reader-popup)}{
+				nav{
+					margin-inline-end: 0;
+				}
+				li {
+					a {
+						padding: 8px 12px;
+						margin: 0;
+						height: auto;
+						background-color: transparent;
+						border-radius: $rounded-6;
+
+						&.navigation-list__link--active,
+						&:hover {
+							background-color: $colour-sidebar-link-bg !important;
+
+							&::before {
+								display: none;
+							}
+						}
+
+						.navigation-list__link-text {
+							font-size: $az-t-corps;
+							line-height: $leading-20;
+							font-weight: $font-normal;
+							color: $colour-forground;
+						}
+					}
+				}
+				.app-settings-section{
+					padding-block: 20px;
+					.app-settings-section__description{
+						&:empty{
+							display: none;
+						}
+					}
+					fieldset{
+						padding: 0;
+						legend{
+							font-size: $az-t-corps !important;
+							line-height: $leading-20 !important;
+							font-weight: $font-semibold !important;
+							color: $colour-forground !important;
+							margin-bottom: 12px;
+						}
+					}
+					&:first-child{
+						margin-top: 20px;
+					}
+					.app-settings-section__content{
+						margin-top: 8px;
+					}
+					.notecard{
+						&.notecard--info{
+							margin-top: 0 !important;
+						}
+					}
+				}
+				#{css-module('appSettingsDialogVersion')} {
+					margin: 0;
+					padding: 20px;
+					font-size: $text-12;
+					line-height: $leading-16;
+					color: $colour-forground-1;
+					font-weight: $font-normal;
+				}
+			}
+
+			&#{map.get($fenetres, encryption-popup)}{
+				.dialog__content{
+					padding: 16px;
+					.notecard{
+						border-radius: 0;
+						padding: 0;
+						margin: 0 !important;
+						font-size: $az-t-corps;
+						line-height: $leading-20;
+						color: $colour-forground;
+						font-weight: $font-normal;
+						&.notecard--warning{
+							background-color: transparent !important;
+							color: $colour-forground-1 !important;
+							ul{
+								display: flex;
+								gap: 16px;
+								flex-direction: column;
+								margin-top: 8px;
+								li{
+									padding: 0;
+								}
+							}
+						}
+						.material-design-icon{
+							display: none;
+						}
+						+ p{
+							margin-top: 16px;
+							color: $colour-yellow;
+						}
+					}
+					p{
+						font-size: $az-t-corps;
+						line-height: $leading-20;
+					}
+				}
+				// « Annuler » reste le bouton tertiaire de Nextcloud, comme dans toutes les autres fenêtres de confirmation
+				// (la 1.x le recopiait en secondaire : 19 Ko de règles pour cette seule fenêtre).
+				.dialog__actions{
+					margin: 0;
+					padding: 12px 16px;
+				}
+			}
+		}
+	}
+}

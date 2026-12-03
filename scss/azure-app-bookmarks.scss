@@ -8,7 +8,19 @@
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
 @use 'bookmarks/bookmarks' as bookmarks;
+@use 'composants/etat-vide' as vide;
 
 :root {
 	@include bookmarks.bookmarks-main;
+
+	// Réglages › Importer / Exporter : boutons natifs de Favoris, icône collée au libellé ; 8 px entre les deux,
+	// comme dans les boutons du thème.
+	.app-settings button > :is(.icon-upload, .icon-download, .icon-loading-small) {
+		margin-inline-end: 8px;
+	}
+
+	// Aucun signet : état vide d'une page (scss/composants/_etat-vide.scss).
+	.bookmarkslist__emptyBookmarks .empty-content {
+		@include vide.etat-vide-page;
+	}
 }

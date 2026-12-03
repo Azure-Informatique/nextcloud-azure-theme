@@ -33,8 +33,15 @@
 		.modal-header {
 			.modal-header__name,
 			.modal-name {
-				font-size: 0.9375rem;
+				font-size: $az-t-corps;
 				font-weight: $font-semibold;
+			}
+		}
+		// Boutons de l'en-tête (actions, fermer) : NcModal y fixe la zone cliquable à 34 px, même au doigt ; 44 px
+		// au doigt (tablette comprise), comme toutes les cibles tactiles du thème (l'en-tête de 56 px les contient).
+		@media (pointer: coarse) {
+			.modal-header {
+				--default-clickable-area: 44px;
 			}
 		}
 		// Text en plein écran : le titre ne colle pas à la barre d'outils.

@@ -7,8 +7,20 @@
  * (lib/Service/PageAssets.php). Rien ici ne doit pouvoir s'afficher ailleurs : ce qu'une app montre
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
+@use 'variables' as *;
 @use 'settings/settings' as set;
+@use 'settings/fenetres' as fen;
+@use 'account/account' as acc;
+@use 'ui/sidebar' as side;
 
 :root {
+	// Fenêtres des pages de réglages, en tête : elles étaient dans la feuille commune, chargée avant celle de l'app.
+	@include fen.fenetres-reglages;
 	@include set.settings-pages;
+	// Gestion des comptes (/settings/users) : sa navigation et son tableau (autrefois dans la feuille commune).
+	// Condition de page : scripts/lower-has.js ne garde ces règles que dans la variante « comptes ».
+	#{$sur-comptes} {
+		@include side.sidebar-comptes;
+		@include acc.account;
+	}
 }

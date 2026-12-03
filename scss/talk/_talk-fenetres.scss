@@ -1,0 +1,847 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Nexeno contributors
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Fenêtres, menus et popovers de Talk : ne s'ouvrent que dans Talk (vérifié dans les sources de Talk), donc dans sa
+ * feuille (css/azure-app-spreed.css). Cadre, titre, croix, voile et présentation au téléphone : composant commun
+ * (composants/_fenetre.scss) ; ici, le contenu propre à chaque fenêtre. Sélecteurs ancrés sur la classe publique
+ * de la fenêtre (2.0.0, lot L10c : plus de préfixe « body:has(.app-spreed) », la feuille n'est chargée que dans Talk).
+ */
+@use 'sass:map';
+@use '../variables' as *;
+@use '../themes' as *;
+@use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
+@use 'talk' as talk;
+
+// « Créer une nouvelle conversation (de groupe) ».
+@mixin talk-nouvelle {
+	.new-group-conversation .modal-container__content {
+		gap: 0;
+	}
+	// Titre : au début, sur une ou deux lignes, jamais sous la croix (composant fenêtre : croix de 40 px à 16 px du
+	// bord ; même retrait de fin que .dialog__name). Au téléphone, 16 px de retrait de Talk en moins : le titre long
+	// passait sous la croix et y était coupé.
+	.new-group-conversation .new-group-conversation__header {
+		margin: 0;
+		padding-block: 16px;
+		padding-inline: 16px calc(16px + 40px + 8px);
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+		border-bottom: 1px solid $theme-divider;
+		text-align: start;
+		font-size: $text-heading-3;
+		line-height: $leading-22;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+		min-height: unset;
+		height: auto;
+	}
+	.new-group-conversation .new-group-conversation__main {
+		padding: 16px;
+		@include scrollbar($thumb-colour: $colour-scrollbar-main);
+	}
+	.new-group-conversation .new-group-conversation__content {
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: 16px;
+		padding: 0;
+	}
+	.new-group-conversation .new-group-conversation__label {
+		margin: 0;
+		font-size: $az-t-corps;
+		line-height: $leading-20;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+	}
+	.new-group-conversation .new-group-conversation__error {
+		font-size: $text-12;
+		line-height: $leading-16;
+		font-weight: $font-normal;
+		color: $colour-red-600;
+		margin-top: -12px;
+	}
+	.new-group-conversation .new-group-conversation__wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.new-group-conversation .input-field {
+		@extend %az-champ-colle;
+		width: 100%;
+		max-width: 100%;
+	}
+	.new-group-conversation .textarea {
+		@extend %az-zone-quatre-lignes;
+		margin-top: 0;
+		width: 100%;
+		max-width: 100%;
+		.textarea__input {
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 100%;
+		}
+	}
+	.new-group-conversation .checkbox-radio-switch {
+		--az-case-dense: 1;
+		&.additional-top-margin {
+			margin-top: 0;
+		}
+	}
+	.new-group-conversation .avatar__container {
+		gap: 16px;
+		margin: 0;
+		.avatar__controls {
+			gap: 8px;
+		}
+		.avatar__buttons {
+			gap: 8px;
+		}
+		.avatar__buttons button {
+			@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-secondaire;
+			border-radius: $rounded-full;
+			padding: 8px;
+			min-height: unset;
+			height: auto;
+			width: auto;
+		}
+		.avatar__warning {
+			font-size: $text-12;
+			line-height: $leading-16;
+			font-weight: $font-normal;
+			color: $colour-forground-1;
+		}
+	}
+	.new-group-conversation .conversation-type-selector {
+		gap: 8px;
+		// Téléphone : les deux options de Talk sont une grille de deux colonnes minmax
+		// (200 px), trop larges pour un conteneur de 390 px ; l'écart de 8 px du thème
+		// les faisait en plus déborder de 32 à 35 px — une seule colonne suffit.
+		@media (max-width: $bp-640) {
+			grid-template-columns: 1fr;
+		}
+	}
+	.new-group-conversation .conversation-type-selector__option {
+		padding: 12px;
+		gap: 8px;
+		border-radius: $rounded-8;
+		border: 1px solid $theme-divider;
+		background-color: transparent;
+		transition: transition-douce();
+		// Survol : marche de ton et filet du contour des champs ; choix : teinte et filet bleu (sélection ≠ survol).
+		&:hover {
+			border-color: var(--color-border-maxcontrast);
+			background-color: $colour-gray-100;
+		}
+		&.conversation-type-selector__option--active {
+			border-color: $colour-blue-600;
+			background-color: $colour-primary-50;
+		}
+		&--active .conversation-type-selector__label {
+			color: $colour-blue-600;
+		}
+		&--active .conversation-type-selector__header svg {
+			fill: $colour-blue-600;
+		}
+	}
+	.conversation-type-selector__option .conversation-type-selector__header {
+		gap: 8px;
+		align-items: center;
+		:is(.material-design-icon, .icon-vue) {
+			width: 16px;
+			height: 16px;
+			min-width: unset;
+			min-height: unset;
+		}
+		svg {
+			width: 16px;
+			height: 16px;
+			flex-shrink: 0;
+		}
+	}
+	.conversation-type-selector__option .conversation-type-selector__label {
+		font-size: $az-t-corps;
+		line-height: $leading-20;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+	}
+	.conversation-type-selector__option .conversation-type-selector__description {
+		font-size: $text-12;
+		line-height: $leading-16;
+		font-weight: $font-normal;
+		color: $colour-forground-1;
+		text-align: start;
+	}
+	.new-group-conversation .conversation-type-selector__summary {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: $text-12;
+		line-height: $leading-16;
+		color: $colour-forground-1;
+	}
+	// Étape « participants » : recherche sur toute la largeur (le contenu, aligné au début par le thème, la réduisait à
+	// la largeur de son texte indicatif, 145 px sur 400).
+	.new-group-conversation .set-contacts {
+		gap: 16px;
+		align-self: stretch;
+	}
+	.new-group-conversation .set-contacts__form {
+		align-self: stretch;
+	}
+	.new-group-conversation .set-contacts__form .input-field {
+		@extend %az-champ-colle;
+		flex: 1 1 auto;
+	}
+	.new-group-conversation .set-contacts__icon {
+		width: 16px;
+		height: 16px;
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+	.new-group-conversation .new-group-conversation__footer {
+		padding: 16px;
+		gap: 8px;
+		border-top: 1px solid $theme-divider;
+		justify-content: flex-end;
+	}
+	.new-group-conversation__footer .button-vue--secondary,
+	.new-group-conversation__footer .button-vue--tertiary:not(.modal-container__close) {
+		@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-secondaire;
+	}
+}
+
+// Menus, popovers et fenêtres de Talk.
+@mixin talk-dialogs {
+	.v-popper__inner li.action:has(.action-input__datetimepicker):hover {
+		background-color: transparent !important;
+	}
+	.v-popper__inner .action-input .action-input__icon-wrapper {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		svg {
+			width: 18px;
+			height: 18px;
+			fill: $colour-forground-1;
+		}
+	}
+	// Lignes d'information des menus de Talk (date d'un message…) : 13 px « muted », au-dessus du texte des entrées
+	// du composant menu (feuille finale, (0,6,1)) : body + .v-popper__popper.
+	body .v-popper__popper .v-popper__inner li.action > .action-text {
+		align-items: center;
+		gap: 12px;
+		min-height: 36px;
+		padding: 8px 12px;
+		// Icône : par défaut .action-text__icon ; fournie par le slot « icon » (Talk), le .material-design-icon lui-même.
+		> .action-text__icon,
+		> .material-design-icon {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 16px;
+			height: 16px;
+			.material-design-icon {
+				width: 16px;
+				height: 16px;
+			}
+		}
+		.action-text__text {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+	}
+	.v-popper__inner .action .star-icon svg {
+		fill: var(--az-attention);
+	}
+	// Liste des réactions d'un message.
+	// Contenu aligné sur le titre (16 px du composant fenêtre ; 16 + 16 px auparavant).
+	.modal-container .reactions__modal {
+		min-height: auto;
+		padding: 12px 0 16px;
+	}
+	.reactions__modal .reactions-list__navigation {
+		gap: 8px;
+		padding-bottom: 12px;
+		border-bottom: 1px solid $theme-divider;
+		.button-vue {
+			--button-size: #{talk.$talk-cible};
+			min-height: talk.$talk-cible;
+			padding: 0 8px;
+			border: 1px solid $theme-divider;
+			border-radius: $rounded-full;
+			background-color: $colour-background;
+			&:hover {
+				border-color: $colour-blue-600;
+			}
+			&.active {
+				border-color: $colour-blue-600;
+				background-color: $colour-primary-50;
+			}
+		}
+		.button-vue__text {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: $text-12;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		.active .button-vue__text {
+			color: $colour-blue-600;
+		}
+	}
+	.reactions__modal .reactions-list__scrollable {
+		@include scrollbar($thumb-colour: $colour-scrollbar-main);
+		height: auto;
+		max-height: 320px;
+		padding-top: 8px;
+	}
+	.reactions__modal .reactions-item {
+		gap: 8px;
+		padding: 8px 0;
+		.reactions-item__name {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $az-g-liste;
+			color: $colour-forground;
+		}
+	}
+	.modal-wrapper--small .dialog__content:has(> .input-field) {
+		padding: 20px 16px 8px;
+		> .input-field {
+			@extend %talk-champ;
+		}
+	}
+	// Réunion immédiate (tableau de bord de Talk).
+	.instant-meeting__dialog {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 260px;
+		padding: 12px;
+		strong {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		.input-field {
+			@extend %talk-champ;
+		}
+		.button-vue--primary {
+			--button-size: #{talk.$talk-cible};
+			width: 100%;
+			.button-vue__wrapper {
+				justify-content: center;
+			}
+		}
+	}
+	.calendar-events__empty-content.empty-content {
+		gap: 8px;
+		margin: 0;
+		padding: 16px 16px 8px
+	}
+	.calendar-events__buttons {
+		padding: 0 12px 12px;
+		.button-vue--secondary {
+			--button-size: #{talk.$talk-cible};
+		}
+	}
+	// Conversation de groupe depuis une conversation à deux (« start-group »).
+	.start-group__content {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 12px;
+		.start-group__header {
+			margin: 0;
+			text-align: start;
+			font-size: $text-heading-4;
+			line-height: $leading-24;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		.set-contacts__form-input {
+			@extend %talk-champ;
+		}
+		.set-contacts {
+			gap: 8px;
+		}
+		.start-group__action {
+			@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-primaire;
+			--button-size: #{talk.$talk-cible};
+			align-self: flex-end;
+		}
+	}
+	.start-group__content .selected-participants {
+		gap: 4px;
+		padding: 0 0 8px;
+		&:empty {
+			display: none;
+		}
+		.nc-chip {
+			height: 26px;
+			padding: 2px 8px 2px 2px;
+			border: 1px solid $colour-primary-100;
+			border-radius: $rounded-full;
+			background-color: $colour-primary-50;
+		}
+		.nc-chip__icon {
+			width: 20px;
+			height: 20px;
+			margin-inline-end: 8px;
+			:is(.avatar-wrapper, .avatardiv) {
+				--avatar-size: 20px !important;
+				width: 20px;
+				height: 20px;
+			}
+		}
+		.nc-chip__text {
+			font-size: $text-12;
+			font-weight: $font-semibold;
+			color: $colour-blue-600;
+		}
+	}
+	.modal-container .list-item .list-item__anchor {
+		min-height: talk.$talk-cible;
+	}
+	.start-group__content .selectable-participant {
+		padding: 8px 8px;
+		border-radius: $rounded-6;
+		&:hover {
+			background-color: $colour-gray-100;
+		}
+		.selectable-participant__content-name {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $az-g-liste;
+			color: $colour-forground;
+		}
+		.selectable-participant__content-subname {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+		.selectable-participant__check-icon {
+			color: $colour-blue-600;
+		}
+	}
+	.nc-emoji-picker-container .search .input-field {
+		@extend %talk-champ;
+	}
+	// Suggestions de mention (@) dans la zone de saisie : composant menu (composants/_menu.scss), commun à toutes
+	// les zones de saisie riches.
+	// Réglages des périphériques (avant un appel).
+	.modal-container .media-settings {
+		padding: 0;
+	}
+	.media-settings .media-settings__content {
+		gap: 20px;
+		padding: 16px;
+	}
+	.media-settings .media-settings__title {
+		margin: 0;
+		padding: 16px 64px 16px 16px;
+		border-bottom: 1px solid $theme-divider;
+		text-align: start;
+		font-size: $text-heading-3;
+		line-height: $leading-22;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+	}
+	.media-settings .media-settings__preview {
+		border-radius: $rounded-12;
+		overflow: hidden;
+	}
+	.media-settings .media-settings__toggles {
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-8;
+		background-color: $colour-background;
+		.button-vue {
+			@extend %talk-icone;
+		}
+	}
+	// Onglets « Périphériques / Arrière-plans » : l'onglet inactif (bouton tertiaire) a la même
+	// pilule, le même retrait et le même écart icône-texte que l'onglet actif (case d'icône réduite
+	// à 16 px : l'écart de Nextcloud disparaissait).
+	.media-settings .tab-list {
+		gap: 8px;
+		.button-vue {
+			--button-size: #{talk.$talk-cible};
+			min-height: talk.$talk-cible;
+			padding: 0 16px;
+			border: 1px solid $theme-divider;
+			border-radius: $rounded-full;
+			background-color: transparent;
+			&.button-vue--secondary {
+				border-color: $colour-blue-600;
+				background-color: $colour-primary-50;
+			}
+		}
+		.button-vue__wrapper {
+			gap: 8px;
+		}
+		.button-vue__icon {
+			width: 16px;
+			min-width: 16px;
+			height: 16px;
+			min-height: 16px;
+			:is(.material-design-icon, .icon-vue, svg) {
+				width: 16px;
+				height: 16px;
+			}
+		}
+		.button-vue__text {
+			font-size: $az-t-corps;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		.button-vue--secondary svg {
+			fill: $colour-blue-600;
+		}
+		.button-vue--secondary :is(.button-vue__text, .material-design-icon) {
+			color: $colour-blue-600;
+		}
+	}
+	.media-settings .media-devices-selector {
+		gap: 8px;
+		.media-devices-selector__icon svg {
+			width: 18px;
+			height: 18px;
+			fill: $colour-forground-1;
+		}
+		.v-select {
+			@extend %az-liste-colle;
+			&:not(.nc-select.vs--single) {
+				@extend %az-liste-libelle;
+			}
+		}
+	}
+	.media-settings :is(.button-vue--secondary, .button-vue--primary) {
+		--button-size: #{talk.$talk-cible};
+	}
+	.media-settings .button-vue--tertiary.button-vue--wide {
+		@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-secondaire;
+		--button-size: #{talk.$talk-cible};
+		min-height: talk.$talk-cible;
+	}
+	.media-settings .background-editor__element {
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-8;
+		background-color: $colour-background;
+		font-size: $text-12;
+		font-weight: $font-normal;
+		color: $colour-forground;
+		&:hover {
+			border-color: $colour-blue-600;
+		}
+		&.background-editor__element--selected {
+			border-color: $colour-blue-600;
+			background-color: $colour-primary-50;
+			color: $colour-blue-600;
+		}
+	}
+	.media-settings .checkbox-radio-switch {
+		--az-case-dense: 1;
+		.checkbox-content__description {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+	}
+	// Sondage : création et vote.
+	.modal-container:has(.poll-editor__wrapper) .dialog__content {
+		padding: 0 16px 8px;
+	}
+	.modal-container .poll-editor__caption {
+		margin: 16px 0 8px;
+		font-size: $az-t-dense;
+		line-height: $leading-20;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+	}
+	// Champs du sondage : la marge haute de @nextcloud/vue reste (le libellé flottant d'un champ en focus s'y loge ;
+	// collé, il recouvrait l'intitulé « Question » au-dessus).
+	.modal-container .poll-editor__caption + .input-field {
+		margin-top: 8px;
+	}
+	.modal-container .poll-modal {
+		padding: 16px;
+		.checkbox-radio-switch {
+			--az-case-dense: 1
+		}
+	}
+	.poll-modal .poll-modal__header-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-bottom: 16px;
+	}
+	.poll-modal .poll-modal__actions {
+		gap: 8px;
+		margin-top: 16px;
+		.action-item__menutoggle {
+			@extend %talk-icone;
+		}
+		.button-vue--primary {
+			--button-size: #{talk.$talk-cible};
+		}
+	}
+	.poll-modal .poll-modal__header {
+		font-size: $text-heading-3;
+		line-height: $leading-22;
+		font-weight: $font-semibold;
+		color: $colour-forground;
+	}
+	.poll-modal .poll-modal__summary {
+		font-size: $text-12;
+		line-height: $leading-16;
+		color: $colour-forground-1;
+	}
+	// Pastille « Sondage ouvert » : bleu de marque fixe (blanc dessus 4,53:1 dans les deux thèmes) ;
+	// le bleu de texte (azure-text) s'éclaircit en sombre (2,83:1).
+	.poll-modal .nc-chip--primary {
+		background-color: $colour-brand;
+		.nc-chip__text {
+			font-size: $text-12;
+			font-weight: $font-semibold;
+		}
+	}
+	.poll-modal .poll-modal__options {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	// Choisir une conversation (transfert d'un message…).
+	.modal-container:has(.selector__search) .dialog__content {
+		padding-top: 20px;
+	}
+	.modal-container .selector__search {
+		@extend %talk-champ;
+	}
+	// Texte d'une confirmation : collé en haut (Talk), couleur et taille du composant (« muted » ne vaut que pour Talk ;
+	// la règle touchait tous les <p> de toutes les confirmations ouvertes dans Talk, cœur compris).
+	.modal-container .dialog__content:has(> p) {
+		padding: 16px 16px 4px;
+		> p {
+			margin: 0;
+		}
+	}
+
+	.modal-container .dialog__actions {
+		gap: 8px;
+		padding: 12px 16px;
+		&:empty {
+			display: none;
+		}
+		.button-vue--warning {
+			@extend %az-aspect-attention-contour;
+		}
+		.button-vue--tertiary:not(.action-item__menutoggle) {
+			@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-secondaire;
+		}
+	}
+	// Message vocal : choix de l'audio.
+	.modal-container:has(.audio-dialog__radiogroup) .dialog__content {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 16px;
+	}
+	.audio-dialog__radiogroup {
+		#{css-module('formGroup__label')} {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		#{css-module('formGroup__description')} {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+		// Choix segmentés : composant commun (composants/_segment.scss).
+		#{css-module('formGroup__content')} {
+			margin-top: 8px;
+		}
+	}
+	.modal-container:has(.audio-dialog__radiogroup) #{css-module('ncFormBox')} {
+		gap: 8px;
+		#{css-module('formBoxItem')} {
+			padding: 8px 12px;
+			border: 1px solid $theme-divider;
+			border-radius: $rounded-8;
+			background-color: $colour-background;
+		}
+		#{css-module('formBoxItem__element')} {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $font-normal;
+			color: $colour-forground;
+		}
+		#{css-module('formBoxItem__description')} {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+	}
+	.modal-container:has(.drafts__empty) .empty-content {
+		margin: 0;
+		padding: 24px 16px 8px
+	}
+	// Droits d'un participant.
+	.modal-container:has(.button-update-permission) {
+		.wrapper {
+			padding: 0;
+		}
+		.title {
+			margin: 0;
+			padding: 16px 64px 16px 16px;
+			border-bottom: 1px solid $theme-divider;
+			font-size: $text-heading-4;
+			line-height: $leading-24;
+			color: $colour-forground;
+		}
+		form {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			padding: 12px 16px 16px;
+		}
+		.checkbox-radio-switch {
+			--az-case-dense: 1
+		}
+	}
+	.modal-container .button-update-permission {
+		@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-primaire;
+		--button-size: #{talk.$talk-cible};
+		width: 100%;
+		margin-top: 12px;
+		.button-vue__wrapper {
+			justify-content: center;
+		}
+	}
+	// Paramètres de la conversation.
+	.modal-container#{$fenetre}:has([id="settings-section_basic-info"]) {
+		// Crayon « Modifier la description » aligné à droite comme celui du nom (il suivait le
+		// texte vide, à gauche).
+		.editable-text-field__edit {
+			margin-inline-start: auto;
+		}
+		// Titre sur deux lignes si besoin : en une seule, la colonne de 220 px le coupait.
+		.app-settings__title {
+			font-size: $text-heading-4;
+			line-height: $leading-24;
+			white-space: normal;
+		}
+		.app-settings-section__subtitle {
+			font-size: $az-t-dense;
+			line-height: $leading-20;
+			font-weight: $font-semibold;
+			color: $colour-forground;
+		}
+		:is(.app-settings-section__hint, .checkbox-content__description, .conversation-permissions-editor__hint, .bots-settings__hint, .breakout-rooms-settings__hint) {
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+		}
+		.button-vue--secondary {
+			--button-size: #{talk.$talk-cible};
+		}
+		.button-vue--error {
+			@extend %az-aspect-danger-contour;
+			--button-size: #{talk.$talk-cible};
+		}
+		.button-vue--warning {
+			@extend %az-aspect-attention-contour;
+			--button-size: #{talk.$talk-cible};
+		}
+	}
+}
+
+// Paramètres de Talk (paramètres de l'application).
+@mixin talk-settings {
+	.modal-container#{$fenetre}:has([id="settings-section_talk_appearance"]) .app-settings__content {
+		section {
+			#{css-module('ncFormBox')} #{css-module('formBoxItem')} #{css-module('formBoxItem__description')} {
+				font-size: $text-12;
+				line-height: $leading-16;
+				font-weight: $font-normal;
+				color: $colour-forground-1;
+			}
+			:is(.button-vue--secondary, .button-vue--primary) {
+				--button-size: #{talk.$talk-cible};
+			}
+		}
+		[id="settings-section_attachments"] #{css-module('formBoxItem_inverted')} {
+			min-height: unset;
+			padding: 8px 12px;
+			border: 1px solid $theme-divider;
+			border-radius: $rounded-6;
+			background-color: transparent;
+			#{css-module('formBoxItem__content')} {
+				gap: 2px;
+				padding: 0;
+			}
+			#{css-module('formBoxItem__element')} {
+				font-size: $text-12;
+				line-height: $leading-16;
+				font-weight: $font-normal;
+				color: $colour-forground-1;
+			}
+			#{css-module('formBoxItem__description')} {
+				font-size: $az-t-corps;
+				line-height: $leading-20;
+				font-weight: $font-normal;
+				color: $colour-forground;
+			}
+			#{css-module('formBoxItem__icon')} svg {
+				width: 18px;
+				height: 18px;
+				fill: $colour-forground-1;
+			}
+			&:hover {
+				border-color: $colour-blue-600;
+				background-color: $colour-primary-50;
+			}
+		}
+		// Raccourcis : libellé à gauche qui passe à la ligne, touches à droite (Talk 25 : la rangée passait à la ligne et
+		// le libellé, aligné à droite, sortait de l'écran par la gauche au téléphone).
+		// Même chaîne que la règle transverse des raccourcis (ui/_modal.scss, « flex-wrap: wrap »), un cran au-dessus.
+		section[id="settings-section_keyboard-shortcuts"] #{css-module('appSettingsSectionShortcuts')} #{css-module('hotkeyList')} ul li {
+			flex-wrap: nowrap;
+			align-items: center;
+			gap: 12px;
+			#{css-module('hotkey__keys')} {
+				flex: 0 0 auto;
+			}
+			#{css-module('hotkey__label')} {
+				flex: 1 1 auto;
+				min-width: 0;
+				white-space: normal;
+			}
+		}
+		#{css-module('appSettingsDialogVersion')} {
+			margin: 0;
+			padding: 16px 0;
+			border-top: 1px solid $theme-divider;
+			font-size: $text-12;
+			line-height: $leading-16;
+			color: $colour-forground-1;
+			font-weight: $font-normal;
+		}
+	}
+}
+
+@mixin talk-fenetres {
+	@include talk-nouvelle;
+}

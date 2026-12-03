@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace OCA\AzureTheme\Settings;
 
-use OCA\AzureTheme\Service\AppMenuEntry;
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\ThemeConfig;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -25,7 +24,6 @@ class Personal implements ISettings {
 		private IUserConfig $userConfig,
 		private IGroupManager $groupManager,
 		private LoginStyle $loginStyle,
-		private AppMenuEntry $appMenuEntry,
 	) {
 	}
 
@@ -49,7 +47,6 @@ class Personal implements ISettings {
 			// The login page switch is site-wide, so only admins see it.
 			'isAdmin' => $user !== null && $this->groupManager->isAdmin($user->getUID()),
 			'loginStyleEnabled' => $this->loginStyle->isEnabled(),
-			'appMenuShown' => $this->appMenuEntry->isShown(),
 		]);
 	}
 

@@ -6,7 +6,8 @@
  *
  *   scss/azure-theme.scss      → css/azure-theme.css      (base commune, toutes les pages)
  *   scss/azure-app-<app>.scss  → css/azure-app-<app>.css  (pages de l'app seulement)
- *   scss/azure-cadre.scss      → css/azure-cadre.css      (règles communes finales)
+ *   scss/azure-cadre.scss      → css/azure-cadre.css      (règles communes finales, cadre Profond en dernier)
+ *   scss/azure-reglages.scss   → css/azure-reglages.css   (structure des pages de réglages, après le cadre)
  *
  * Toute nouvelle scss/azure-app-<app>.scss est prise en compte sans rien changer ici ; ses
  * compléments par version (azure-app-<app>-vNN.scss) passent par scripts/build-version-css.js.
@@ -21,7 +22,7 @@ const path = require('path')
 const root = path.join(__dirname, '..')
 const watch = process.argv.includes('--watch')
 
-const entries = ['azure-theme', 'azure-cadre']
+const entries = ['azure-theme', 'azure-cadre', 'azure-reglages']
 for (const file of fs.readdirSync(path.join(root, 'scss')).sort()) {
 	const match = /^(azure-app-[a-z0-9_]+)\.scss$/.exec(file)
 	if (match && !/-v\d+$/.test(match[1])) {

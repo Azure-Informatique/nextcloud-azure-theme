@@ -13,6 +13,7 @@ namespace OCA\AzureTheme\Listener;
 use OCA\AzureTheme\Service\CoreTheming;
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\Service\PageAssets;
+use OCA\AzureTheme\Service\TitreMontage;
 use OCA\AzureTheme\ThemeConfig;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -29,7 +30,8 @@ use OCP\IUserSession;
  *
  * Tout passe par des feuilles de style choisies ici, côté serveur : la palette de la variante
  * (claire, sombre ou « système » par media query) puis les règles de mise en page, découpées en une
- * base commune, une feuille par app (chargée sur les seules pages de cette app) et le cadre commun. La page est
+ * base commune, une feuille par app (chargée sur les seules pages de cette app) et le cadre commun
+ * (qui se termine par le cadre Profond : en-tête et navigation en champ profond). La page est
  * donc juste dès le premier affichage, sans script en ligne ni classe interne de Nextcloud.
  * Les thèmes d'accessibilité de Nextcloud (contraste élevé) gardent la priorité : quand l'un
  * d'eux est actif, le thème Azure ne se charge pas.
@@ -38,7 +40,15 @@ use OCP\IUserSession;
  */
 class BeforeTemplateRenderedListener implements IEventListener {
 	private const STYLESHEET = 'azure-theme';
+	/** Règles communes finales, cadre Profond compris (scss/azure-cadre.scss). */
 	private const FINAL_STYLESHEET = 'azure-cadre';
+	/** Structure des pages de réglages, des comptes et du magasin d'apps, après les règles finales communes. */
+	private const SETTINGS_STYLESHEET = 'azure-reglages';
+	/**
+	 * Apps qui rendent ces pages (TemplateResponse::getApp()). Pas « appstore » : le magasin de Nextcloud 35 n'a pas la
+	 * classe .app-settings que vise toute cette feuille (sa structure est dans azure-app-appstore.css).
+	 */
+	private const SETTINGS_APPS = ['settings'];
 	private const PUBLIC_STYLESHEET = 'azure-public';
 	private const HAS_SCRIPT = 'azure-has';
 
@@ -51,6 +61,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		private PageAssets $assets,
 		private IAppManager $appManager,
 		private IRequest $request,
+		private TitreMontage $titre,
 	) {
 	}
 
@@ -110,10 +121,12 @@ class BeforeTemplateRenderedListener implements IEventListener {
 				$this->assets->addStyle(self::PUBLIC_STYLESHEET);
 			}
 		}
-		// Pages d'erreur et pages « invité » vues avec une session ouverte : même apparence que la connexion.
+		// Pages d'erreur et pages « invité » vues avec une session ouverte : même apparence que la connexion,
+		// sauf contraste élevé (l'habillage s'efface, comme sur les pages connectées).
 		if (in_array($renderAs, [TemplateResponse::RENDER_AS_GUEST, TemplateResponse::RENDER_AS_ERROR], true)
-			&& $this->loginStyle->isEnabled()) {
-			$this->assets->addStyle('azure-login', true);
+			&& $this->loginStyle->isEnabled()
+			&& !$this->coreTheming->usesHighContrast($userThemes)) {
+			$this->addLoginStyles($event->getResponse());
 		}
 		foreach (ThemeConfig::SCRIPTS as $script) {
 			$this->assets->addScript($script);
@@ -123,7 +136,8 @@ class BeforeTemplateRenderedListener implements IEventListener {
 	/**
 	 * Feuilles du thème d'une page, dans l'ordre de la cascade : la base commune, la feuille de l'app
 	 * qui rend la page s'il en existe une, puis les règles communes finales (cadre), qui l'emportent à
-	 * poids égal. Leurs compléments -ncNN suivent, version par version (PageAssets::addStyles).
+	 * poids égal ; sur les pages de réglages, comptes et magasin d'apps, leur structure commune après elles. Leurs
+	 * compléments -ncNN suivent, version par version (PageAssets::addStyles).
 	 * La feuille de l'app ne va qu'aux pages mises en page par Nextcloud (utilisateur ou publique) :
 	 * c'est là que #content porte la classe app-<app>, que la compilation tient pour acquise.
 	 *
@@ -133,22 +147,48 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		$appSheet = in_array($renderAs, [TemplateResponse::RENDER_AS_USER, TemplateResponse::RENDER_AS_PUBLIC], true)
 			? $this->assets->appStylesheet($app, null, $this->settingsSection())
 			: null;
-		return $appSheet === null
+		$sheets = $appSheet === null
 			? [self::STYLESHEET, self::FINAL_STYLESHEET]
 			: [self::STYLESHEET, $appSheet, self::FINAL_STYLESHEET];
+		if ($renderAs === TemplateResponse::RENDER_AS_USER && in_array($app, self::SETTINGS_APPS, true)) {
+			$sheets[] = self::SETTINGS_STYLESHEET;
+		}
+		return $sheets;
 	}
 
 	/**
-	 * Section des réglages affichée (« user/<id> » ou « admin/<id> »), ou null hors des pages de
-	 * réglages par section. Même valeur que l'entrée active de la navigation des réglages : le
-	 * paramètre de route « section » (personal-info et server par défaut).
+	 * Section des réglages affichée (« user/<id> » ou « admin/<id> »), PageAssets::ACCOUNTS sur la gestion
+	 * des comptes, ou null hors des pages de réglages par section. Même valeur que l'entrée active de la
+	 * navigation des réglages : le paramètre de route « section » (personal-info et server par défaut).
 	 */
 	private function settingsSection(): ?string {
-		if (preg_match('#^/settings/(user|admin)(?:/|$)#', $this->request->getPathInfo() ?: '', $m) !== 1) {
+		$path = $this->request->getPathInfo() ?: '';
+		if (preg_match('#^/settings/users(?:/|$)#', $path) === 1) {
+			return PageAssets::ACCOUNTS;
+		}
+		if (preg_match('#^/settings/(user|admin)(?:/|$)#', $path, $m) !== 1) {
 			return null;
 		}
 		$section = $this->request->getParam('section');
 		return is_string($section) && preg_match('/^[a-z0-9_-]+$/', $section) === 1 ? $m[1] . '/' . $section : null;
+	}
+
+	/**
+	 * Feuille des pages invité, puis sa variante pour un logo choisi dans Theming (LoginStyle::logoStylesheet()), puis,
+	 * pour une page montée par Vue (lien protégé, flux de connexion), la feuille de son titre (Service\TitreMontage).
+	 * La connexion elle-même passe par BeforeLoginTemplateRenderedListener.
+	 */
+	private function addLoginStyles(TemplateResponse $response): void {
+		$this->assets->addStyle('azure-login', true);
+		$logo = $this->loginStyle->logoStylesheet();
+		if ($logo !== null) {
+			$this->assets->addStyle($logo);
+		}
+		$page = $this->titre->page($response->getTemplateName(), $this->request->getPathInfo() ?: '', $this->request->getMethod());
+		$adresse = $page === null ? null : $this->titre->adresse($page);
+		if ($adresse !== null) {
+			$this->assets->addStylesheetUrl($adresse);
+		}
 	}
 
 	/**
@@ -164,9 +204,13 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			$this->assets->addStyle(self::PUBLIC_STYLESHEET);
 			return;
 		}
+		// Contraste élevé imposé par l'administrateur (config.php « enforce_theme ») : l'habillage s'efface,
+		// comme pour un appareil qui demande plus de contraste (@media prefers-contrast dans la feuille).
+		$enforced = $this->coreTheming->enforcedTheme();
 		if (in_array($renderAs, [TemplateResponse::RENDER_AS_GUEST, TemplateResponse::RENDER_AS_ERROR], true)
-			&& $this->loginStyle->isEnabled()) {
-			$this->assets->addStyle('azure-login', true);
+			&& $this->loginStyle->isEnabled()
+			&& !($enforced !== '' && $this->coreTheming->usesHighContrast([$enforced]))) {
+			$this->addLoginStyles($event->getResponse());
 		}
 	}
 }

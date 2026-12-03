@@ -9,8 +9,17 @@
  */
 @use 'ui/sidebar' as side;
 @use 'photos/photos' as pho;
+@use 'photos/photos-fenetres' as pho-fen;
+@use 'composants/etat-vide' as vide;
 
 :root {
+	// Fenêtres de Photos, en tête : elles étaient dans la feuille commune, chargée avant celle de l'app.
+	@include pho-fen.photos-fenetres;
 	@include side.sidebar-photos;
 	@include pho.photos;
+
+	// États vides de Photos (albums, lieux, étiquettes…) : état vide d'une page (scss/composants/_etat-vide.scss).
+	.content.app-photos main .empty-content {
+		@include vide.etat-vide-page;
+	}
 }

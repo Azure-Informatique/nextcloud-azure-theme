@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Refonte des pages de paramètres (personnels et administration) sur le modèle du panel
- * d'administration du site : fond « toile », colonne de lecture de 960 px au plus, chaque
- * section dans une carte à plat (paper, filet line, rayon 16 px), titre 15 px gras, aide
- * « muted », rangées séparées par des filets.
+ * d'administration du site : fond « toile », colonne de lecture de 800 px (contenu des cartes ; pleine
+ * largeur pour les pages faites d'un tableau), chaque section dans une carte à plat (paper, filet line,
+ * rayon 16 px), titre de section 20/28 px 800, description 15 px « muted », contrôles de 40 px à la souris,
+ * tableaux à filets (étude 2.0.0, § 5.7, § 5.8 et § 6 « Réglages »).
  *
  * Les sections sont reconnues par leurs classes stables : .settings-section (NcSettingsSection)
  * et .section (gabarits PHP). Une section imbriquée dans une autre n'est jamais une seconde
@@ -17,8 +18,14 @@
 @use './mixins' as *;
 
 $section: '.settings-section, .section';
-$carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *)';
+// Carte : section qui n'est pas dans une autre section. Liste simple et non :is() en fin de sélecteur (charte, durabilité
+// 7) : Chromium range ainsi la règle sous chaque classe au lieu de l'essayer sur tous les éléments (revue de v2).
+$carte-hors: ':not(:is(.settings-section, .section) *)';
+$carte: '.settings-section#{$carte-hors}, .section#{$carte-hors}';
 
+// Pages des réglages (/settings/…), comptes et magasin d'apps : feuille css/azure-reglages.css, chargée sur ces seules
+// pages, après css/azure-cadre.css (lib/Listener/BeforeTemplateRenderedListener.php) — à la même place de la cascade
+// qu'à l'intérieur de azure-cadre.css autrefois, mais plus servie aux autres pages (25 Ko de moins sur Fichiers…).
 @mixin reglages {
 	// Fond de page « toile » : contenu des paramètres, comptes, applications.
 	// Le défilement interne ne passe jamais sous le bouton de navigation.
@@ -29,23 +36,37 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 
 	.app-settings #{$contenu-reglages} {
 		box-sizing: border-box;
-		max-width: 960px;
+		// Largeur de lecture : 800 px de contenu dans la carte (remplissage de 24 px de chaque côté), gouttières
+		// de la page comprises.
+		max-width: calc(800px + 2 * #{$az-s-5} + 2 * #{$az-s-5});
 		margin-inline: auto;
-		padding: 56px 24px 48px !important;
+		padding: 56px $az-s-5 $az-s-7 !important;
 		display: flex !important;
 		flex-direction: column;
-		gap: 16px;
+		gap: $az-s-5;
+		// Contrôles de 40 px à la souris (étude 2.0.0, § 4.6) : boutons, champs, listes et cases de Nextcloud suivent
+		// la zone cliquable officielle ; 44 px au doigt (plus bas).
+		@media (pointer: fine) {
+			--default-clickable-area: 40px;
+		}
+		// Au doigt, à toute largeur (tablette comprise) : 44 px, comme le socle (tailles tactiles sur pointer: coarse).
+		@media (pointer: coarse) {
+			--default-clickable-area: 44px;
+		}
 
 		@media (max-width: $bp-1023) {
-			padding: 64px 12px 32px !important;
-			gap: 12px;
+			padding: 64px $az-s-5 $az-s-6 !important;
+		}
+		@media (max-width: $bp-640) {
+			padding-inline: $az-s-4 !important;
+			gap: $az-s-4;
 		}
 
 		// Enveloppes : elles ne dessinent rien, leurs sections se suivent comme des cartes.
 		> :not(#{$section}):has(#{$section}) {
 			display: flex;
 			flex-direction: column;
-			gap: 16px;
+			gap: $az-s-5;
 			width: auto !important;
 			max-width: none !important;
 			min-width: 0;
@@ -54,8 +75,8 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			border: 0 !important;
 			background: transparent !important;
 
-			@media (max-width: $bp-1023) {
-				gap: 12px;
+			@media (max-width: $bp-640) {
+				gap: $az-s-4;
 			}
 
 			&:empty {
@@ -63,10 +84,16 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			}
 		}
 
-		// Cartes sœurs plus profondes (enveloppe d'app dans une enveloppe, ex. Forms) : même écart de
-		// 16 px, sinon leurs filets se touchent (deux filets accolés, coins arrondis l'un contre l'autre).
-		> * * > #{$carte} + #{$carte} {
-			margin-top: 16px !important;
+		// Cartes sœurs plus profondes (enveloppe d'app dans une enveloppe, ex. Forms) : même écart que
+		// les autres, sinon leurs filets se touchent (deux filets accolés, coins arrondis l'un contre l'autre).
+		> * * > .settings-section#{$carte-hors} + .settings-section#{$carte-hors},
+		> * * > .section#{$carte-hors} + .section#{$carte-hors},
+		> * * > .settings-section#{$carte-hors} + .section#{$carte-hors},
+		> * * > .section#{$carte-hors} + .settings-section#{$carte-hors} {
+			margin-top: $az-s-5 !important;
+			@media (max-width: $bp-640) {
+				margin-top: $az-s-4 !important;
+			}
 		}
 
 		// Bloc d'application sans aucune section (ex. dossiers d'équipe, lecteur de logs) :
@@ -81,7 +108,41 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			}
 
 			> h2 {
-				@include titre-carte;
+				@include titre-section;
+				margin-bottom: $az-s-4;
+			}
+		}
+
+		// Équipes (Nextcloud 35 et suivants) : la page n'a pas de section englobante ; son bloc de réglages (titre,
+		// description, onglets et panneaux) devient la carte, ses panneaux (dont une NcSettingsSection) de simples
+		// blocs (revue B-01 : page restée brute, titre de 27 px, colonne coupée au téléphone). L'identifiant passe
+		// devant la règle des cartes.
+		> #vue-admin-team-folders {
+			min-width: 0;
+			> .team-folders__settings {
+				@include carte;
+				min-width: 0;
+				> .team-folders__title {
+					@include titre-section;
+				}
+				> .team-folders__description {
+					@include description;
+					margin-block: -$az-s-1 $az-s-4;
+				}
+				.settings-section {
+					padding: 0 !important;
+					border: 0 !important;
+					border-radius: 0 !important;
+					background-color: transparent !important;
+				}
+				.team-folders__scroll {
+					max-width: 100%;
+					overflow-x: auto;
+				}
+				// En-têtes de tri : cible de la zone cliquable (24 px de haut dans l'app).
+				.team-folders__sort-header {
+					min-height: var(--default-clickable-area);
+				}
 			}
 		}
 
@@ -89,7 +150,7 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			@include carte;
 			// Les feuilles propres à chaque page visent souvent un id (#profile-settings…) :
 			// la forme de la carte doit l'emporter.
-			padding: 20px 16px !important;
+			padding: $az-s-4 !important;
 			border: 1px solid $theme-divider !important;
 			border-radius: $rounded-12 !important;
 			background-color: $colour-background !important;
@@ -101,7 +162,7 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			overflow-wrap: break-word;
 			text-align: start;
 
-			@media (min-width: $bp-640) {
+			@media (min-width: $bp-640 + 1) {
 				padding: 24px !important;
 			}
 
@@ -115,21 +176,33 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 				display: none;
 			}
 
+			// Titre de section : 20/28 px, 800 (rôle « titre-section »), sur toutes les sections, quel que soit
+			// le gabarit (NcSettingsSection, gabarits PHP, apps) : un seul gabarit de titre (revue A-10, B-09).
 			> h2,
 			> .settings-section__name,
 			> h2.settings-section__name {
-				@include titre-carte;
+				@include titre-section;
 				display: flex !important;
 				justify-content: flex-start !important;
 				align-items: center;
-				gap: 6px;
+				gap: $az-s-2;
 				min-height: 0;
 				height: auto;
-				margin: 0 0 6px !important;
-				font-size: 0.9375rem !important;
-				line-height: 1.35 !important;
-				font-weight: $font-bold !important;
+				margin: 0 0 $az-s-4 !important;
+				font-size: $az-t-section !important;
+				line-height: $az-l-section !important;
+				font-weight: $az-g-affiche !important;
 				text-align: start !important;
+			}
+			// Description juste sous le titre : 8 px d'air seulement (titre et description vont ensemble).
+			// Liste simple (pas de :is() à plusieurs classes en fin de sélecteur).
+			> h2 + .settings-section__desc,
+			> h2 + .settings-hint,
+			> .settings-section__name + .settings-section__desc,
+			> .settings-section__name + .settings-hint,
+			> h2 + a.icon-info + .settings-section__desc,
+			> h2 + a.icon-info + .settings-hint {
+				margin-top: -$az-s-2 !important;
 			}
 
 			// Titre suivi de son lien d'aide (gabarits PHP) : l'icône reste sur la ligne du titre.
@@ -137,24 +210,60 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 				display: inline-flex !important;
 				vertical-align: middle;
 			}
-			// Icône centrée sur le titre : même marge basse que lui (6 px), sans quoi leurs
-			// milieux diffèrent ; le fond de Nextcloud (décalé de 4 px vers le bas) est recentré.
+			// Lien d'aide (« ? ») : cible de la zone cliquable (40 px à la souris, 44 au doigt) centrée sur la ligne du
+			// titre (28 px), sans l'agrandir (marges négatives) ; le fond de Nextcloud est recentré.
 			> h2 + a.icon-info {
 				display: inline-block;
-				vertical-align: middle;
-				margin-inline-start: 4px;
-				margin-block-end: 6px;
+				box-sizing: border-box;
+				width: var(--default-clickable-area) !important;
+				height: var(--default-clickable-area) !important;
+				vertical-align: top;
+				margin-block: calc((#{$az-l-section} - var(--default-clickable-area)) / 2) 0;
+				margin-inline-start: $az-s-1;
+				border-radius: $rounded-full;
 				background-position: center;
 			}
 
-			// Sous-titres (h3, h4, h5, légende de NcFormGroup) : 15 px, 600, ink, quel que soit le
-			// gabarit ; jamais plus grands que le titre de la carte (« Adresse source », « Gestion des
-			// étiquettes système », « Priorité de l'application par défaut » passaient à 16-18 px sous
-			// un titre de 15 px). Le remplissage haut reste aux pages qui posent un filet au-dessus.
-			:is(h3, h4, h5):not(.settings-section__name) {
-				margin-block: 20px 8px;
+			// Lien d'aide de NcSettingsSection (« ? » rond, à droite du titre) : même cible que celui des gabarits PHP
+			// (zone cliquable), centrée sur la ligne du titre sans l'agrandir ; icône de 20 px, ink, survol canvas.
+			// Une règle pour toutes les sections (sept feuilles de section le réduisaient à 16 px : revue A-15).
+			.settings-section__info {
+				box-sizing: border-box;
+				display: inline-flex !important;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				width: var(--default-clickable-area) !important;
+				height: var(--default-clickable-area) !important;
+				margin-block: calc((#{$az-l-section} - var(--default-clickable-area)) / 2) !important;
+				margin-inline: 0 !important;
+				border-radius: $rounded-full;
+				color: $colour-forground;
+				opacity: 1;
+				&:hover {
+					background-color: $main-page-bg-dashboard;
+				}
+				svg {
+					width: 20px;
+					height: 20px;
+					fill: currentColor;
+				}
+			}
+
+			// Sous-titres (h3, légende de NcFormGroup) : rôle « titre-carte » (17/24, 700), sous le titre de
+			// section (20 px) et au-dessus du corps, quel que soit le gabarit. Le remplissage haut reste aux
+			// pages qui posent un filet au-dessus.
+			h3:not(.settings-section__name) {
+				@include sous-titre;
+				font-size: $az-t-carte !important;
+				line-height: $az-l-carte !important;
+				font-weight: $az-g-gras !important;
+			}
+			// Titres plus profonds (h4, h5 : Assistant, OpenAI, Groupware…) : corps en 600.
+			:is(h4, h5):not(.settings-section__name) {
+				margin-block: $az-s-4 $az-s-2;
 				padding-inline: 0;
-				font-size: 0.9375rem !important;
+				font-size: $az-t-corps !important;
 				line-height: 1.4 !important;
 				font-weight: $font-semibold !important;
 				color: $colour-forground;
@@ -169,7 +278,7 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			legend#{css-module('formGroup__label')} {
 				margin: 0;
 				padding: 0;
-				font-size: 0.9375rem !important;
+				font-size: $az-t-corps !important;
 				line-height: 1.4 !important;
 				font-weight: $font-semibold !important;
 				color: $colour-forground;
@@ -177,30 +286,21 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 
 			> .settings-section__desc,
 			> p.settings-hint,
-			> .settings-hint,
+			> .settings-hint {
+				@include description;
+				display: block;
+				margin: 0 0 $az-s-4 !important;
+			}
 			> em {
 				@include aide;
 				display: block;
-				max-width: none;
-				margin: 0 0 16px !important;
+				margin: 0 0 $az-s-4 !important;
 			}
 
-			// Lien d'aide (« ? ») collé au titre : rond, muted.
+			// Lien d'aide (« ? ») des gabarits PHP et des apps : opaque.
 			> h2 + a.icon-info,
-			.settings-section__info,
 			.settings-section__name + a {
 				opacity: 1;
-			}
-
-			// Titres plus profonds posés par les apps (h4, h5 : Assistant, OpenAI…) : jamais plus
-			// grands que le titre de la carte ; même format que les sous-titres.
-			:is(h4, h5) {
-				font-size: 0.9375rem !important;
-				line-height: 1.4 !important;
-				font-weight: $font-semibold !important;
-				color: $colour-forground;
-				text-transform: none;
-				letter-spacing: normal;
 			}
 
 			// Une section dans une section : simple bloc, sans carte ni marge propre, sur toute la
@@ -217,8 +317,8 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 
 		// Titres d'enveloppes (h2 posés hors section par certaines apps).
 		> :not(#{$section}):has(#{$section}) > h2:not(.settings-section__name) {
-			@include titre-carte;
-			margin-inline: 4px;
+			@include titre-section;
+			margin-inline: $az-s-1;
 		}
 
 		// Textes d'aide : muted plein (Nextcloud les estompe à 70 %, sous 4,5:1).
@@ -229,16 +329,21 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 		}
 
 		// Liens dans un texte : azure-text souligné (jamais distingués par la seule couleur).
-		:is(p, .settings-hint, [class*='__description'], [class*='__desc']) a:not(.button-vue):not([class*='button']) {
+		// Classes publiques seulement (des fragments bruts « __desc », « button » attrapaient n'importe quel BEM d'app).
+		:is(p, .settings-hint, .settings-section__desc, .checkbox-content__description, #{css-module('formGroup__description')}, #{css-module('formBoxItem__description')}) a:not(.button-vue, .link-button, .button) {
 			color: $colour-blue-600;
 			text-decoration: underline;
 			text-underline-offset: 2px;
 		}
 
-		// Tableaux des réglages : filets line, en-tête muted, sans fond.
+		// Tableaux des réglages (sessions, quotas, LibreSign…) : composant tableau de l'étude (§ 5.7) — en-tête
+		// 13 px 600 muted sans fond ni capitales, filet bas ; rangées de 48 px séparées par un filet (jamais deux :
+		// Nextcloud pose aussi un filet haut de 2 px, revue A-11), survol canvas, sans zébrage ; chiffres
+		// tabulaires.
 		table {
 			border-collapse: collapse;
 			max-width: 100%;
+			font-variant-numeric: tabular-nums;
 			// Téléphone : les libellés passent à la ligne entre les mots (jamais au milieu d'un
 			// mot) ; le lecteur de logs garde son tableau défilant.
 			@media (max-width: $bp-640) {
@@ -249,12 +354,23 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 					}
 				}
 			}
+			// En-têtes et première colonne (libellés) : coupure entre les mots seulement ; la carte coupe les
+			// mots trop longs (overflow-wrap) et rendait « Organiza / tion (O) » au téléphone (revue A-07). Le
+			// tableau défile alors dans sa carte.
+			th,
+			td:first-child {
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: manual;
+			}
 			th {
-				font-size: 0.875rem !important;
+				font-size: $az-t-meta !important;
+				line-height: $az-l-meta;
 				font-weight: $font-semibold !important;
 				color: $colour-forground-1;
 				text-transform: none;
 				letter-spacing: normal;
+				background-color: transparent;
 			}
 			// Filets portés par les rangées (jamais par une seule cellule) : pas de trait coupé.
 			th,
@@ -263,11 +379,23 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 				border-bottom: 0 !important;
 			}
 			tr {
+				border-top: 0 !important;
 				border-bottom: 1px solid $theme-divider;
 			}
 			tbody tr:last-child,
 			tfoot tr:last-child {
 				border-bottom: 0;
+			}
+			// Pas le lecteur de journaux (survol, hauteur de rangée et liste propres à son app).
+			&:where(:not(#logreader-root *)) tbody tr:hover {
+				background-color: $main-page-bg-dashboard;
+			}
+			// Rangées de 48 px en disposition de tableau seulement : au téléphone, des tableaux passent en rangées
+			// empilées (appareils et sessions) où une hauteur fixe ferait se chevaucher leurs lignes.
+			@media (min-width: $bp-640 + 1) {
+				&:where(:not(#logreader-root *)) tbody td {
+					height: 48px;
+				}
 			}
 		}
 	}
@@ -304,13 +432,13 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 			min-width: 0;
 		}
 		.preview-card__name {
-			font-size: 1.125rem !important;
+			font-size: $az-t-carte !important;
 			line-height: 1.3 !important;
 			font-weight: $font-bold !important;
 			color: $colour-forground !important;
 		}
 		.preview-card__secondary {
-			font-size: 0.875rem !important;
+			font-size: $az-t-meta !important;
 			color: $colour-forground-1 !important;
 		}
 	}
@@ -346,40 +474,6 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 		}
 	}
 
-	// Rangées NcFormBox (Profil Nextcloud, Voir le profil, Téléverser…) : liste à filets
-	// dans un cadre, survol canvas — liste du panel. Une rangée de champs (adresse e-mail + domaine,
-	// hôte + port) ou une boîte de champs (mot de passe actuel et nouveau, Sécurité) n'est pas une
-	// liste : ses champs gardent leur écart et ne se touchent pas.
-	.app-settings #{css-module('ncFormBox')}:not(:has(.v-select, .button-vue--vue-primary, .input-field)) {
-		gap: 0 !important;
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-12;
-		background-color: $colour-background;
-		overflow: hidden;
-		#{css-module('formBoxItem')} {
-			min-height: 48px;
-			margin: 0 !important;
-			border: 0 !important;
-			border-radius: 0 !important;
-			background-color: transparent !important;
-			box-shadow: none !important;
-			+ #{css-module('formBoxItem')} {
-				border-top: 1px solid $theme-divider !important;
-			}
-			&:hover,
-			&:focus-within {
-				background-color: $main-page-bg-dashboard !important;
-			}
-		}
-	}
-
-	// Même liste encadrée dans une fenêtre de paramètres (Agenda, Talk… : la fenêtre porte aussi la
-	// classe .app-settings ; contenu .app-settings__content) : les rangées y étaient sans retrait (texte collé au filet du cadre) et la
-	// première sans marge haute. Retrait de 16 px et rembourrage égal sur toutes les rangées.
-	.app-settings__content #{css-module('ncFormBox')}:not(:has(.v-select, .button-vue--vue-primary, .input-field)) #{css-module('formBoxItem')} {
-		padding: 10px 16px !important;
-	}
-
 	// Lecteur de logs : tableau large, la colonne de lecture s'élargit.
 	.app-settings #{$contenu-reglages}:has(#logreader-root) {
 		max-width: none;
@@ -393,14 +487,21 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 	}
 
 	// Lisibilité : aucun texte d'aide sous 13 px dans les réglages (les composants partagés du
-	// thème — encarts, libellés posés sur les champs, descriptions de cases — en mettent à 12).
-	.app-settings #{$contenu-reglages} :is(.notecard :is(p, div, a, span, strong), .input-field__helper-text-message, .checkbox-content__description, #{css-module('formBoxItem__description')}) {
-		font-size: $text-13 !important;
-		line-height: 1.45 !important;
-	}
-	// Libellés posés sur le bord des champs : la taille seule (leur position en dépend).
-	.app-settings #{$contenu-reglages} :is(.input-field:not(.input-field--label-outside) .input-field__label, .textarea__label) {
-		font-size: $text-13 !important;
+	// thème — libellés posés sur les champs, descriptions de cases — en mettent à 12 ; les notes sont à 15 px,
+	// scss/composants/_notecard.scss).
+	// Listes simples (pas de :is() à plusieurs classes en fin de sélecteur, revue de v2).
+	.app-settings #{$contenu-reglages} {
+		.input-field__helper-text-message,
+		.checkbox-content__description,
+		#{css-module('formBoxItem__description')} {
+			font-size: $text-13 !important;
+			line-height: 1.45 !important;
+		}
+		// Libellés posés sur le bord des champs : la taille seule (leur position en dépend).
+		.input-field:not(.input-field--label-outside) .input-field__label,
+		.textarea__label {
+			font-size: $text-13 !important;
+		}
 	}
 
 	// Boutons à long libellé (« Connectez-vous à GitHub… », « Réinitialiser tous les paramètres
@@ -425,10 +526,11 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 		}
 	}
 
-	// Téléphone : champs de sélection, champs natifs et boutons d'icône que des feuilles de page
-	// fixent à 30-34 px (« height: 34px; min-height: unset !important ») : 44 px au doigt. Les
-	// classes répétées donnent à ce plancher le poids nécessaire face à ces règles de page.
-	@media (max-width: $bp-640) {
+	// Au doigt (téléphone et tablette, charte ; une souris ne grossit rien, même sur un écran étroit) : champs
+	// de sélection, champs natifs et boutons d'icône que des feuilles de page fixent à 30-34 px (« height: 34px;
+	// min-height: unset !important ») : la zone cliquable (44 px au doigt). Les classes répétées donnent à ce
+	// plancher le poids nécessaire face à ces règles de page.
+	@media (pointer: coarse) {
 		.app-settings main.app-content #{$contenu-reglages} {
 			.v-select.v-select.select .vs__dropdown-toggle.vs__dropdown-toggle,
 			input:not([type='checkbox'], [type='radio'], [type='hidden'], .vs__search) {
@@ -442,20 +544,32 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 		}
 	}
 
-	// Téléphone : rien ne dépasse de la carte (sans défilement horizontal de la page).
-	@media (max-width: $bp-640) {
+	// Rangées de cases et d'interrupteurs, champs : plusieurs feuilles de page les ramènent à leur
+	// hauteur de texte (« min-height: unset ») ; le doigt garde ses 44 px, tablette comprise. (Pas les
+	// choix en pavés : le pavé fait les 44 px, cadre compris, composants/_segment.scss.)
+	@media (pointer: coarse) {
 		.app-settings #{$contenu-reglages} {
-			// Cibles tactiles de 44 px au doigt : boutons, champs, choix et cases de Nextcloud
-			// suivent tous la zone cliquable officielle (comme le volet de détails).
-			--default-clickable-area: 44px;
-			// Rangées de cases et d'interrupteurs, champs : plusieurs feuilles de page les ramènent
-			// à leur hauteur de texte (« min-height: unset ») ; le doigt garde ses 44 px.
-			.checkbox-radio-switch .checkbox-content,
+			.checkbox-radio-switch:not(.checkbox-radio-switch--button-variant) .checkbox-content,
 			.input-field__input,
 			select {
 				min-height: var(--default-clickable-area) !important;
 			}
+		}
+	}
 
+	// Rangées de cases, radios et interrupteurs à libellé : rangée compacte sur toutes les pages (--az-case-dense,
+	// composants/_case.scss) — glyphe au bord du texte de la section, sans halo de survol, 24 px de haut à la souris
+	// (44 au doigt, plus haut). Elle était posée page par page : les pages qui l'oubliaient (double authentification,
+	// Groupware, Formulaires, LibreSign, stockages externes, Whiteboard, Immich…) gardaient la rangée de Nextcloud,
+	// glyphe 12 px après le bord du texte. Posée sur le contenu de la rangée quand il porte un libellé (classe publique
+	// de NcCheckboxRadioSwitch) : une case sans libellé (tableaux, listes) garde sa zone cliquable ; pavés exclus.
+	.app-settings #{$contenu-reglages} .checkbox-radio-switch:not(.checkbox-radio-switch--button-variant, .checkbox-radio-switch-button) > .checkbox-content--has-text {
+		--az-case-dense: 1;
+	}
+
+	// Téléphone : rien ne dépasse de la carte (sans défilement horizontal de la page).
+	@media (max-width: $bp-640) {
+		.app-settings #{$contenu-reglages} {
 			// Tableaux larges (appareils et sessions, LibreSign, quota, Context Chat…) : ils défilent
 			// dans leur carte ; le tableau des notifications a déjà son conteneur défilant.
 			table:not(.activitysettings, #logreader-root *) {
@@ -509,7 +623,7 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 				.vs__selected {
 					height: auto !important;
 					min-width: 0;
-					padding-block: 5px !important;
+					padding-block: 4px !important;
 				}
 			}
 			.v-select.vs--single:not(.nc-select) .vs__selected,
@@ -543,4 +657,50 @@ $carte: ':is(.settings-section, .section):not(:is(.settings-section, .section) *
 	}
 
 
+}
+
+// Listes encadrées (NcFormBox) des pages de réglages ET des fenêtres de paramètres des apps (Agenda, Talk… : la
+// fenêtre porte aussi la classe .app-settings) : feuille commune finale (css/azure-cadre.css), toutes les pages.
+@mixin reglages-fenetres {
+	// Rangées NcFormBox (Profil Nextcloud, Voir le profil, Téléverser…) : liste à filets
+	// dans un cadre, survol canvas — liste du panel. Une rangée de champs (adresse e-mail + domaine,
+	// hôte + port) ou une boîte de champs (mot de passe actuel et nouveau, Sécurité) n'est pas une
+	// liste : ses champs gardent leur écart et ne se touchent pas. Une rangée de choix segmentés
+	// (NcRadioGroup) non plus : composants/_segment.scss.
+	.app-settings #{css-module('ncFormBox')}:not(#{css-module('ncFormBox_row')}):not(:has(.v-select, .button-vue--vue-primary, .input-field)) {
+		gap: 0 !important;
+		border: 1px solid $theme-divider;
+		border-radius: $rounded-12;
+		background-color: $colour-background;
+		overflow: hidden;
+		#{css-module('formBoxItem')} {
+			min-height: 48px;
+			margin: 0 !important;
+			border: 0 !important;
+			border-radius: 0 !important;
+			background-color: transparent !important;
+			box-shadow: none !important;
+			+ #{css-module('formBoxItem')} {
+				border-top: 1px solid $theme-divider !important;
+			}
+			&:hover,
+			&:focus-within {
+				background-color: $main-page-bg-dashboard !important;
+			}
+			// Focus clavier : Nextcloud trace l'anneau de la rangée AUTOUR d'elle (outline + halo) ; le cadre, qui coupe ce
+			// qui dépasse (overflow: hidden, coins arrondis), l'effaçait et le focus ne se voyait plus que par le fond du
+			// survol (Agenda › « Disponibilités », « Copier l'adresse CalDAV »). Anneau de la charte tracé dedans.
+			&:has(:focus-visible) {
+				outline: 2px solid var(--az-focus);
+				outline-offset: -2px;
+			}
+		}
+	}
+
+	// Même liste encadrée dans une fenêtre de paramètres (Agenda, Talk… : la fenêtre porte aussi la
+	// classe .app-settings ; contenu .app-settings__content) : les rangées y étaient sans retrait (texte collé au filet du cadre) et la
+	// première sans marge haute. Retrait de 16 px et rembourrage égal sur toutes les rangées.
+	.app-settings__content #{css-module('ncFormBox')}:not(:has(.v-select, .button-vue--vue-primary, .input-field)) #{css-module('formBoxItem')} {
+		padding: 8px 16px !important;
+	}
 }

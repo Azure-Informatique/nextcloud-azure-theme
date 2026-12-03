@@ -9,6 +9,7 @@
  * sélection azure/10 + liseré intérieur gauche 3 px #0078D4, méta en muted chiffres tabulaires.
  * Les icônes Nextcloud suivent `currentColor` : on colore le texte, jamais par filtre.
  */
+@forward 'tri';
 @use '../variables' as *;
 @use '../images' as *;
 @use '../themes' as *;
@@ -16,20 +17,12 @@
 @use 'sidebar' as fside;
 @use 'picker' as fpicker;
 @use 'viewer' as fviewer;
+@use '../composants/bouton';
 
-// Flèche de tri (réutilisée par les tableaux des paramètres et des fenêtres).
-@mixin sort-down {
-	width: 20px;
-	height: 20px;
-	background: none;
-	background-color: currentColor;
-	mask: $icon-sort-icon no-repeat center / contain;
-	-webkit-mask: $icon-sort-icon no-repeat center / contain;
-}
 
 // Appui du panel (.panel-appui) : 160 ms, scale .97.
 @mixin appui {
-	transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+	transition: transition-douce();
 	&:active {
 		scale: 0.97;
 	}
@@ -49,14 +42,14 @@
 	height: auto;
 	margin: 0;
 	padding-block: 0;
-	padding-inline: 14px;
+	padding-inline: 16px;
 	border: 1px solid $colour-filet-bouton;
 	border-radius: $rounded-full;
 	background-color: $main-page-bg;
 	color: $colour-forground;
 	box-shadow: none;
 	.button-vue__wrapper {
-		gap: 6px;
+		gap: 8px;
 	}
 	.button-vue__icon {
 		width: 18px;
@@ -67,7 +60,7 @@
 	.button-vue__text {
 		margin: 0;
 		padding: 0;
-		font-size: 13px;
+		font-size: $az-t-meta;
 		line-height: 1.25rem;
 		font-weight: $font-semibold;
 		color: inherit;
@@ -107,9 +100,14 @@
 	}
 }
 
-// Sélection et élément actif d'une liste du panel.
-@mixin rangee-active {
-	background-color: $colour-primary-50;
+// Sélection et élément actif d'une liste du panel. $fort : fond en !important, pour une app qui peint déjà sa rangée
+// active en !important (Tâches) ; une seule déclaration de fond dans les deux cas.
+@mixin rangee-active($fort: false) {
+	@if $fort {
+		background-color: $colour-primary-50 !important;
+	} @else {
+		background-color: $colour-primary-50;
+	}
 	box-shadow: inset var(--azure-liseret, 3px) 0 0 $colour-brand;
 }
 
@@ -119,9 +117,10 @@
 }
 
 @mixin batch-actions {
+	--az-btn-icone-taille: 18px; // icônes des boutons de la barre (composants/_bouton.scss)
 	.files-list__selected {
 		padding-inline: 4px 12px;
-		font-size: 0.875rem;
+		font-size: $az-t-meta;
 		line-height: 1.25rem;
 		font-weight: $font-semibold;
 		color: $colour-forground;
@@ -164,8 +163,28 @@
 		// « Nouveau », le fil d'Ariane et le bouton grille. Même ligne médiane pour tous.
 		#{css-module('fileListFilters')} {
 			align-self: center;
+			gap: 8px;
+			margin: 0;
 			> .v-popper {
 				display: flex;
+				align-items: center; // le bouton garde sa hauteur (34 px), sans s'étirer à 39 px (C1-13)
+			}
+			// Boutons de filtre (Type, Modifié, Personnes) : secondaires du panel, identiques sur 34 (texte nu
+			// chez Nextcloud) et 35 (boutons à contour) — V12 de l'étude 2.0.0.
+			> .v-popper > .button-vue,
+			> .button-vue {
+				@include bouton-secondaire;
+			}
+			// Filtre actif : les deux générations de @nextcloud/vue (listes du composant bouton).
+			> .v-popper > :is(#{bouton.$v-secondaire}, #{bouton.$v-primaire}),
+			> .v-popper--open > .button-vue,
+			> .v-popper[aria-expanded='true'] > .button-vue {
+				@include bouton-secondaire-actif;
+			}
+			// Téléphone : un seul bouton « filtres », rond comme le bouton grille. (Classe de @nextcloud/vue 8, celle de
+			// Fichiers 34 et 35 ; vue 9 n'a pas d'équivalent : à reprendre si Fichiers change de génération.)
+			> .v-popper > .button-vue--icon-only {
+				@include bouton-icone;
 			}
 		}
 
@@ -176,15 +195,15 @@
 			@include appui;
 			min-height: var(--default-clickable-area);
 			height: var(--default-clickable-area);
-			padding-inline: 14px 18px;
+			padding-inline: 16px 18px;
 			border: 0;
 			border-radius: $rounded-full;
 			background-color: $colour-brand;
-			color: $colour-white;
+			color: var(--color-primary-element-text);
 			.button-vue__text {
 				margin: 0;
 				padding: 0;
-				font-size: 0.875rem;
+				font-size: $az-t-meta;
 				font-weight: $font-semibold;
 				color: inherit;
 			}
@@ -196,11 +215,11 @@
 		// Bouton d'affichage liste / grille.
 		.files-list__header-grid-button {
 			@include bouton-icone;
-		}
-
-		// Bouton « partager ce dossier » à droite du fil d'Ariane.
-		.files-list__header-share-button {
-			@include bouton-icone;
+			// Icône de 20 px comme les filtres voisins (24 px chez Fichiers : plus lourde à côté ; revue de design F1).
+			svg {
+				width: 20px;
+				height: 20px;
+			}
 		}
 
 		// Bouton d'actions de la vue (ex. « Vider la corbeille »).
@@ -210,16 +229,20 @@
 
 		// Téléphone : un bouton d'action à long libellé (« Vider les fichiers supprimés ») reste entier,
 		// comme sans thème ; le fil d'Ariane prend la place restante. S'il ne reste qu'un éclat de pilule
-		// (moins de 64 px), il est masqué : le nom de la vue est déjà dans la navigation. Avec les boutons
-		// de 44 px, les deux étaient tronqués (« Fichiers… », « Vider l… »).
+		// (96 px au plus : $bp-ariane-fichiers), il est masqué : le nom de la vue est déjà dans la navigation.
+		// Avec les boutons de 44 px, les deux étaient tronqués (« Fichiers… », « Vider l… »).
 		@media (max-width: $bp-512) {
 			.files-list__breadcrumbs {
 				flex: 1 1 0;
 				min-width: 0;
 				container-type: inline-size;
 			}
+			// Le bouton d'action de la vue passe AVANT le fil d'Ariane : quand celui-ci est masqué (Corbeille à 390 px :
+			// 18 px restants), sa place vide n'est plus entre le bouton de la navigation et « Vider les fichiers
+			// supprimés » (30 px au lieu de 8), mais avant les filtres, comme l'espace d'une barre d'outils.
 			.files-list__header-actions {
 				flex: 0 0 auto;
+				order: -1;
 			}
 			// Dossier courant (menu) : retraits de Nextcloud (16 et 4 px) et chevron de 40 px ; avec les
 			// boutons de 44 px, « Photos vacances » finissait en « Photos vaca… » alors qu'il est entier
@@ -264,7 +287,7 @@
 				white-space: nowrap;
 			}
 		}
-		@container (max-width: 64px) {
+		@container (width <= #{$bp-ariane-fichiers}) {
 			.files-list__breadcrumbs > * {
 				visibility: hidden;
 			}
@@ -282,7 +305,7 @@
 			@include appui;
 			min-height: var(--default-clickable-area);
 			height: var(--default-clickable-area);
-			padding-inline: 10px;
+			padding-inline: 8px;
 			border: 0;
 			border-radius: $rounded-full;
 			background-color: transparent;
@@ -291,7 +314,7 @@
 			.button-vue__text {
 				margin: 0;
 				padding: 0;
-				font-size: 0.9375rem;
+				font-size: $az-t-corps;
 				font-weight: $font-semibold;
 				color: inherit;
 			}
@@ -313,9 +336,46 @@
 
 	// ---------- Liste ----------
 	.files-list {
+		// Recherche : « Rechercher partout » (petit bouton à contour de la bande des filtres, hors de l'en-tête) avait
+		// son texte à 4 px du contour (invariant « libellé collé ») ; 8 px, l'air des pastilles voisines. Par la
+		// variable du bouton aussi : le composant bouton pose padding-inline: var(--button-padding) à poids égal.
+		.files-list__filters > .button-vue {
+			--button-padding: 8px;
+			padding-inline: 8px;
+		}
 		// Readme.md du dossier (espace de travail riche) : aucun cadre, marge resserrée.
-		.files-list__header-workspace {
+		// Marge seulement si le Readme est affiché : Readme désactivé ou absent, le conteneur gardait 8 px de marge,
+		// bande vide au-dessus de l'en-tête du tableau. En 35, le conteneur vide garde le point de montage de Vue
+		// (<span data-v-app>) : « :empty » ne suffit pas, on teste la présence du Readme.
+		.files-list__header-workspace:has(#rich-workspace) {
 			margin-top: 8px;
+		}
+		// Readme.md du dossier (Text, #rich-workspace) : Text force `overflow: scroll` sur la zone du texte ; avec des
+		// barres de défilement classiques (Windows, Linux de bureau), deux barres vides restaient peintes autour d'un
+		// texte qui tient. `auto` : une barre n'apparaît que si le texte dépasse la hauteur que Text lui laisse (30 %
+		// de l'écran), jamais rien de masqué. Classe doublée : la règle de Text est en !important, de poids (1,1,1).
+		#rich-workspace .editor__content-wrapper.editor__content-wrapper {
+			overflow: auto !important;
+			scrollbar-width: thin;
+		}
+		// Titres du Readme : hiérarchie des pages du thème (titre de page, de section, de carte), pas celle d'un
+		// document (Text : 36 px et plus, 44 px au téléphone, au-dessus de la liste qu'il présente).
+		#rich-workspace .ProseMirror {
+			h1 {
+				font-size: $az-t-page;
+				line-height: 1.25;
+				font-weight: $az-g-affiche;
+			}
+			h2 {
+				font-size: $az-t-section;
+				line-height: 1.3;
+				font-weight: $az-g-affiche;
+			}
+			h3 {
+				font-size: $az-t-carte;
+				line-height: 1.35;
+				font-weight: $az-g-gras;
+			}
 		}
 
 		// Recommandations : rangée de raccourcis plats (cartes du panel : paper, filet, 12 px).
@@ -325,6 +385,9 @@
 			max-height: 72px;
 			gap: 8px;
 			padding-block: 8px;
+			// Même espace au-dessus et au-dessous de la bande (16 px) : Recommendations ajoutait 20 px dessous,
+			// le haut de la liste paraissait décollé de l'en-tête du tableau.
+			margin-bottom: 8px;
 			li {
 				height: 56px;
 			}
@@ -335,17 +398,17 @@
 				margin: 0;
 				padding: 8px 12px;
 				border: 1px solid $theme-divider;
-				border-radius: $rounded-8;
+				border-radius: $az-r-lg; // carte de la charte (16 px)
 				background-color: $main-page-bg;
 				box-shadow: none;
-				gap: 10px;
+				gap: 8px;
 				&:hover,
 				&:focus-visible {
 					background-color: $main-page-bg-dashboard;
 				}
 				.details .file-name {
 					color: $colour-forground;
-					font-weight: $font-medium;
+					font-weight: $az-g-liste;
 				}
 				.details .file-name .extension {
 					color: $colour-forground-1;
@@ -367,21 +430,27 @@
 				}
 				th {
 					color: $colour-forground-1;
-					font-size: 13px;
+					font-size: $az-t-meta;
 					font-weight: $font-semibold;
 				}
+				// Un intitulé plus long que sa colonne passe sur deux lignes au lieu d'être tronqué (corbeille :
+				// « Emplacement d'origine » réduit à 64 px sur 138, « Supprimé par » à 64 sur 81 — C1-21) ;
+				// deux lignes de 16 px tiennent dans la rangée d'en-tête de 44 px.
 				.files-list__column-sort-button {
 					min-height: 36px;
-					height: 36px;
-					padding-inline: 8px 6px;
+					height: auto;
+					padding-inline: 8px 8px;
 					border-radius: $rounded-full;
 					color: $colour-forground-1;
 					.button-vue__text,
 					.files-list__column-sort-button-text {
 						margin: 0;
-						font-size: 13px;
+						font-size: $az-t-meta;
+						line-height: $leading-16;
 						font-weight: $font-semibold;
 						color: inherit;
+						white-space: normal;
+						text-wrap: balance;
 					}
 					&:hover:not(:disabled) {
 						background-color: $main-page-bg-dashboard;
@@ -389,6 +458,12 @@
 					}
 					&.files-list__column-sort-button--active {
 						color: $colour-forground;
+					}
+					// Flèche de tri : boîte de la taille de l'icône (24 px) et non de la zone cliquable (40 px au doigt),
+					// qui ne laissait que 30 px au libellé : « Ta… » à 768 px (revue de design I9).
+					.button-vue__icon {
+						width: 24px;
+						min-width: 24px;
 					}
 				}
 			}
@@ -415,12 +490,72 @@
 			// Nom : ink 15 px 500, extension muted.
 			.files-list__row-name-text {
 				color: $colour-forground;
-				font-size: 0.9375rem;
-				font-weight: $font-medium;
+				font-size: $az-t-corps;
+				font-weight: $az-g-liste;
 			}
 			.files-list__row-name-ext {
 				color: $colour-forground-1;
 				font-weight: $font-normal;
+			}
+
+			// Colonnes propres à une vue (corbeille : « Emplacement d'origine », « Supprimé par », « Supprimé ») :
+			// 110 px chez Nextcloud, dont 44 pour la flèche de tri et les marges ; « Emplacement » n'y tenait pas,
+			// même sur deux lignes (« Emplac… »). 143 px : chaque mot de l'intitulé tient sur sa ligne.
+			th.files-list__row-column-custom,
+			td.files-list__row-column-custom {
+				width: calc(var(--row-height, 44px) * 3.25); // repli : valeur de Fichiers 34/35 si la variable interne change de nom
+			}
+			// Actions en dernière colonne (vues sans taille ni date : Étiquettes) : « … » à 8 px du bord de la fenêtre
+			// comme ailleurs, et non collé à lui (revue de design F16).
+			td.files-list__row-actions:last-child {
+				padding-inline-end: 8px;
+			}
+			// « Modifié » : 121 px au lieu de 110 ; « la semaine dernière » y était coupé pour 4 px (Récents ;
+			// revue de design F14). Vue liste seulement : en grille, Fichiers pose la date sous la vignette, à la largeur
+			// de l'aperçu ; cette largeur l'emportait et la date sortait de la tuile (le « … » restait seul sur sa ligne).
+			th.files-list__row-mtime,
+			td.files-list__row-mtime:not(.files-list--grid *) {
+				width: calc(var(--row-height, 44px) * 2.75);
+			}
+
+			// Liste étroite d'une vue à colonnes propres (corbeille : emplacement d'origine, supprimé par, date de
+			// suppression) : Fichiers donne à toutes les colonnes une largeur fixe (taille 88, date 110, colonnes de la vue
+			// 143 px, « Restaurer » 166 à 189 px) et seul le nom absorbe le manque : 0 px à 768 px (tablette) et à 1 024 px
+			// rail ouvert, aucun élément supprimé lisible et la liste défilait de côté (même sans le thème). Les colonnes
+			// secondaires cèdent la place : sous 1 280 px de liste, taille et date de modification (génériques, remplacées
+			// par celles de la vue) ; sous 1 080 px, « Supprimé par » ; sous 800 px, l'emplacement d'origine (tablette). Restent le nom, l'action et
+			// la date de suppression. Mêmes règles pour l'en-tête et les rangées (colonnes alignées). Requête sur la largeur
+			// de la liste (tableau, en bloc chez Fichiers) : elle dépend du rail et de la barre latérale, pas de l'écran.
+			// Vues sans colonnes propres et téléphone (Fichiers y masque déjà ces colonnes) : rien ne change. Vue liste
+			// seulement (en grille, la date est sous la vignette ; sans conteneur, les requêtes ne s'appliquent pas).
+			&:not(.files-list--grid *) {
+				container: liste-fichiers / inline-size;
+			}
+			// Taille et date de modification dès 1 280 px de liste (revue de design I16) : à 1 440 px, rail ouvert (liste de
+			// 1 139 px), toutes les colonnes laissaient au nom 151 px à côté de « Restaurer » (« Ancienne … .csv »).
+			@container liste-fichiers (width < #{$bp-liste-meta}) {
+				// Vue à colonnes propres reconnue à l'en-tête (un seul élément observé, pas chaque rangée recyclée au défilement).
+				.files-list__thead:has(.files-list__row-column-custom) .files-list__row-size,
+				.files-list__thead:has(.files-list__row-column-custom) .files-list__row-mtime,
+				.files-list__thead:has(.files-list__row-column-custom) ~ .files-list__tbody .files-list__row-size,
+				.files-list__thead:has(.files-list__row-column-custom) ~ .files-list__tbody .files-list__row-mtime {
+					display: none;
+				}
+			}
+			@container liste-fichiers (width < #{$bp-liste-courte}) {
+				:is(.files-list__thead, .files-list__tbody, .files-list__tfoot) :is(.files-list__row-size, .files-list__row-mtime) {
+					display: none;
+				}
+			}
+			@container liste-fichiers (width < #{$bp-liste-colonnes}) {
+				.files-list__row-trashbin-files_trashbin--deleted-by {
+					display: none;
+				}
+			}
+			@container liste-fichiers (width < #{$bp-liste-etroite}) {
+				.files-list__row-trashbin-files_trashbin--original-location {
+					display: none;
+				}
 			}
 
 			// Méta : muted, chiffres tabulaires.
@@ -429,7 +564,7 @@
 			td.files-list__row-mime,
 			td.files-list__row-column-custom {
 				color: $colour-forground-1;
-				font-size: 13px;
+				font-size: $az-t-meta;
 				font-variant-numeric: tabular-nums;
 				.nc-datetime {
 					color: inherit;
@@ -489,7 +624,7 @@
 			// Pied : récapitulatif en muted.
 			.files-list__tfoot {
 				color: $colour-forground-1;
-				font-size: 13px;
+				font-size: $az-t-meta;
 				font-variant-numeric: tabular-nums;
 				tr {
 					border-top: 0;
@@ -497,37 +632,23 @@
 			}
 		}
 
-		// Cases à cocher : contour maxcontrast (≥ 3:1), cochée = bleu de marque.
+		// Cases à cocher (dessin : scss/composants/_case.scss).
 		.files-list__row-checkbox {
-			.checkbox-content__icon,
-			.checkbox-content__icon svg {
-				color: var(--color-border-maxcontrast);
-				fill: currentColor;
-			}
-			.checkbox-radio-switch--checked .checkbox-content__icon,
-			.checkbox-radio-switch--checked .checkbox-content__icon svg,
-			.checkbox-radio-switch--indeterminate .checkbox-content__icon,
-			.checkbox-radio-switch--indeterminate .checkbox-content__icon svg {
-				color: $colour-brand;
-			}
 			// Halo de survol de la case (38 × 34) : coins de liste, pas un ovale.
 			.checkbox-content {
 				border-radius: $rounded-8;
 			}
+			// Focus clavier : l'anneau commun (2 px à 2 px du halo) sortait de la cellule, qui le coupe (overflow de
+			// Fichiers) : seuls ses quatre coins arrondis restaient visibles. Anneau tracé dans le halo (34 × 32 px).
+			.checkbox-radio-switch__input:focus-visible + .checkbox-content {
+				outline-offset: -2px;
+			}
 		}
 
-		// Renommage en ligne : champ du panel (12 px, contour maxcontrast, focus azure).
-		.files-list__row-rename input {
-			min-height: 36px;
-			border: 1px solid var(--color-border-maxcontrast);
-			border-radius: $rounded-8;
-			background-color: $main-page-bg;
-			color: $colour-forground;
-			&:focus,
-			&:focus-visible {
-				border-color: $colour-blue-600;
-				box-shadow: none;
-			}
+		// Renommage en ligne : le champ est celui du composant (composants/_champ.scss) ; centré dans la rangée
+		// (C1-15 : la marge de 6 px que @nextcloud/vue réserve au libellé flottant le décalait vers le bas).
+		.files-list__row-rename .input-field {
+			margin-block: 0;
 		}
 
 		// ---------- Vue en grille : tuiles plates ----------
@@ -549,6 +670,17 @@
 			.files-list__row-icon-preview-container {
 				border-radius: $rounded-8;
 			}
+			// Nom de la tuile : Nextcloud étend le bouton du nom sur toute la largeur et réserve la place du « … »
+			// par une marge intérieure du texte ; le bouton passait sous le « … » (28 × 12 px à la souris, 40 × 42 au
+			// doigt : deux cibles superposées). Il s'arrête désormais avant le « … » (posé à un quart de zone
+			// cliquable du bord), et le texte reprend toute la largeur du bouton.
+			.files-list__row-name-link {
+				align-self: flex-start;
+				width: calc(var(--row-width, 198px) - var(--item-padding, 16px) - 1.25 * var(--clickable-area, var(--default-clickable-area)) - 4px); // replis : valeurs de Fichiers 34/35 (variables internes)
+			}
+			.files-list__row-name-text {
+				padding-inline-end: 4px !important;
+			}
 		}
 	}
 
@@ -556,6 +688,25 @@
 	.files-list__row-head--selected,
 	th.files-list__row-actions-batch {
 		@include batch-actions;
+	}
+	// Case « tout sélectionner » de la barre : sa cellule devient une rangée flex alignée au début, où les actions
+	// groupées (base 100 %) comprimaient la case de 34 à 29,5 px contre le bord : glyphe 5 px à gauche de ceux des
+	// rangées, anneau de focus décentré. Elle garde la colonne des cases (--row-height, la largeur minimale que
+	// Nextcloud donne à la cellule), centrée : glyphe et anneau à l'aplomb de ceux des rangées. Repli de 44 px (valeur de
+	// Fichiers 34/35, comme plus haut) : sans lui, une variable renommée rendrait la base « auto » et la case serait de
+	// nouveau comprimée.
+	.files-list__row-head--selected > .files-list__row-checkbox > .checkbox-radio-switch {
+		flex: 0 0 var(--row-height, 44px);
+		justify-content: center;
+	}
+	// Sélection en champ azur (étude 2.0.0, I4 ; maquette M04) : dès qu'un élément est coché, la rangée d'en-tête
+	// devient un bandeau azur, retour d'état franc. Un bloc de variables (jetons/_champs) : compteur, case, boutons
+	// d'actions groupées et menu « … » suivent le champ sans règle propre (bouton secondaire du champ, case blanche).
+	.files-list__thead .files-list__row-head--selected {
+		@include champ(azur);
+		border-bottom-color: var(--az-fond-champ-couleur);
+		background-color: var(--az-fond-champ-couleur);
+		color: var(--az-ink);
 	}
 
 	// Avis de glisser-déposer : voile canvas, cadre pointillé (état vide du panel).
@@ -568,27 +719,58 @@
 		}
 	}
 
-	// Téléphone : « + Nouveau » flotte en bas à droite, hors du conteneur de l'app (enfant direct de
-	// body). Il ne doit cacher ni la dernière rangée de la liste (ses « … »), ni le bas du panneau
-	// latéral plein écran : 56 px de fin de défilement leur laissent toujours dégager le bouton.
-	@media (max-width: $bp-640) {
-		.files-list {
-			padding-bottom: 56px;
-		}
-		.app-files aside.app-sidebar .app-sidebar-tabs__content {
-			padding-bottom: 56px;
-		}
-	}
-	// Une fenêtre est ouverte (visionneuse et son panneau latéral, boîte de dialogue) : le bouton
-	// flottant de la page dessous n'a plus rien à faire au premier plan ; sans thème, le voile de la
-	// visionneuse le recouvrait, ici le panneau plein écran le laissait capter les appuis.
-	// (Même condition que les autres règles « fenêtre ouverte » du thème : aucun calcul de plus.)
-	// Pas sur les pages publiques : la feuille y est préfixée par #body-public (le <body> lui-même,
-	// la règle ne s'appliquait jamais) et aucun jeton ne remplacerait ce :has() hors sujet ; le
-	// « + » public (34 px) y reste sous le voile de la visionneuse.
+	// « + Nouveau » flottant : quand la liste est étroite (moins de 512 px, téléphone ou liste serrée par la barre
+	// latérale), Nextcloud téléporte le bouton dans <body>, fixé en bas à droite, au-dessus de la liste : il se posait
+	// sur les « … » de la rangée du dessous, quel que soit le défilement (invariant « chevauchement » de la
+	// certification, 3 moteurs). La liste s'arrête désormais 56 px plus haut : le bouton (44 px, à 6 px du bas)
+	// occupe seul une bande au pied de la page, aucune rangée ne passe dessous ; le bas de la liste reste atteignable.
 	@if not $public {
+		body:has(> .files-list__header-upload-button--narrow) .app-content > .files-list {
+			margin-block-end: 56px;
+		}
+		// Barre latérale ouverte : le bouton, fixé dans <body> au-dessus de #content (contexte d'empilement), restait
+		// posé sur le bas du panneau (C1-19). Panneau à côté de la liste (au-delà de 512 px) : le bouton se décale de la
+		// largeur du panneau (celle de NcAppSidebar, clamp(300px, 27vw, 500px), 34 et 35) et reste au pied de la liste
+		// — la fonction ne disparaît jamais. Panneau plein écran (512 px et moins, palier de NcAppSidebar) : il
+		// s'efface tant qu'un fichier y est affiché (le nom n'existe dans l'en-tête que panneau ouvert ; fermé, il est
+		// « __mainname--hidden ») ; fermer le panneau le rend.
+		body:has(.app-sidebar .app-sidebar-header__mainname) .files-list__header-upload-button--narrow {
+			inset-inline-end: calc(clamp(300px, 27vw, 500px) + 1.5 * var(--default-grid-baseline));
+			@media (max-width: $bp-512) {
+				visibility: hidden;
+			}
+		}
+		// Une fenêtre ouverte (visionneuse, boîte de dialogue) le masque : le voile de la visionneuse le recouvrait
+		// sans thème.
 		body:has(.modal-container) .files-list__header-upload-button--narrow {
 			visibility: hidden;
+		}
+		// Un menu ouvert dans la liste (actions d'un fichier) : le « + » recouvrait ses dernières entrées au
+		// téléphone. Il s'efface tant qu'un autre menu est ouvert (classe de floating-vue sur <body>) ; le sien reste
+		// ouvrable.
+		body.v-popper--some-open .files-list__header-upload-button--narrow:not(:has(.v-popper--shown)) {
+			visibility: hidden;
+		}
+	} @else {
+		// Pages publiques (sans moteur de jetons :has()) : 56 px de fin de défilement laissent dégager la dernière
+		// rangée du bouton.
+		@media (max-width: $bp-640) {
+			.files-list {
+				padding-bottom: 56px;
+			}
+		}
+	}
+
+	// Paramètres de Fichiers au téléphone, « Vue par défaut » : deux choix côte à côte dans 330 px, « Fichiers
+	// personnels » passait sur deux lignes (le pavé voisin gardant une ligne : rangée bancale). Sous 640 px, les
+	// choix s'empilent, une ligne chacun, à la manière des interrupteurs de la section (même cadre, même rayon).
+	@media (max-width: $bp-640) {
+		#settings-section_settings #{css-module('ncFormBox_row')} {
+			flex-direction: column;
+			> #{css-module('radioGroupButton')} {
+				justify-content: flex-start;
+				padding-inline: 16px; // aligné sur les libellés des interrupteurs voisins
+			}
 		}
 	}
 
@@ -599,25 +781,14 @@
 			padding-inline: 16px;
 			text-align: center;
 		}
-		.empty-content__icon {
-			color: $colour-forground-1;
-			opacity: 1;
-		}
-		.empty-content__name {
-			color: $colour-forground;
-			font-weight: $font-bold;
-		}
-		.empty-content__description {
-			color: $colour-forground-1;
-		}
 	}
 
 }
 
 // Sélecteur de fichiers et visionneuse : ouverts depuis toutes les apps (feuille commune).
-@mixin files-shared {
+@mixin files-shared($public: false) {
 	// Sélecteur de fichiers (fenêtre commune à toutes les apps).
-	@include fpicker.picker;
+	@include fpicker.picker($public);
 
 	// Visionneuse (images, vidéos, PDF).
 	@include fviewer.viewer;
@@ -633,6 +804,6 @@
 // Tout Fichiers dans l'ordre d'origine (pages publiques de partage, scss/azure-public.scss).
 @mixin files-all {
 	@include files($public: true);
-	@include files-shared;
+	@include files-shared($public: true);
 	@include files-sidebar;
 }

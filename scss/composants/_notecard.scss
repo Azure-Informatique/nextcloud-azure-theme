@@ -1,0 +1,93 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Notes (NcNoteCard) : stylées UNE fois, sur le modèle des encarts du panel du site (fond d'état, texte ink de
+ * 13 px, icône à la couleur d'état). Fond d'état à 10 %, liseré de 3 px à la couleur d'état au bord de début
+ * (même trait arrondi, en retrait des coins, que les notifications), icône d'état de 18 px, coins de 12 px, aucun
+ * contour. La note prend la largeur de son texte ; une note d'une ligne fait 35 px, comme en 1.x : les pages de
+ * réglages qui en portent vingt ne s'allongent pas.
+ *
+ * Variation de contexte = variables, jamais une inclusion :
+ *   --az-note-marge   marge verticale (16 px par défaut) ;
+ *   --az-note-largeur largeur (fit-content par défaut ; 100% pour une note pleine largeur).
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+
+// Icône de la note : NcNoteCard l'expose en .notecard__icon ; un contenu en ligne peut aussi commencer par une
+// icône Material ou un SVG. Uniquement l'enfant direct : jamais les icônes du texte.
+$icone-note: '> :is(.notecard__icon, .icon-vue, .material-design-icon, svg)';
+
+@mixin notecard {
+	// body : passe devant la règle injectée de NcNoteCard, de même poids.
+	body .notecard {
+		--az-note-etat: var(--az-azure-text);
+		--az-note-fond: var(--az-teinte);
+		position: relative;
+		box-sizing: border-box;
+		width: var(--az-note-largeur, fit-content);
+		max-width: 100%;
+		margin-block: var(--az-note-marge, #{$az-s-4});
+		margin-inline: 0;
+		padding-block: $az-s-2;
+		padding-inline: 20px $az-s-4;
+		gap: $az-s-2;
+		border: 0;
+		border-radius: $az-r-md;
+		// !important : NcNoteCard pose son fond et sa couleur en !important.
+		background-color: var(--az-note-fond) !important;
+		color: var(--color-main-text) !important;
+		font-size: $az-t-meta;
+		// Interligne des notes de la 1.x dans les réglages (1,45) : mêmes hauteurs, aucune page décalée.
+		line-height: 1.45;
+		font-weight: $az-g-normal;
+
+		// Liseré d'état.
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: $az-s-2;
+			inset-inline-start: $az-s-2;
+			width: 3px;
+			border-radius: $az-r-xs;
+			background-color: var(--az-note-etat);
+		}
+		#{$icone-note} {
+			flex: none;
+			color: var(--az-note-etat);
+		}
+		#{$icone-note},
+		#{$icone-note} svg {
+			width: 18px;
+			height: 18px;
+		}
+		#{$icone-note} svg {
+			fill: currentColor;
+		}
+		// Icône calée sur la première ligne du texte (18 px de haut).
+		> .notecard__icon:not(.notecard__icon--heading) {
+			margin-block: 0 auto;
+		}
+		// Titre de la note : titre de carte, à la couleur d'état (20 px chez Nextcloud, plus grand que le texte).
+		.notecard__heading {
+			margin: 0 0 $az-s-1;
+			font-size: $az-t-corps;
+			line-height: $az-l-dense;
+			font-weight: $az-g-gras;
+			color: var(--az-note-etat);
+		}
+	}
+	body .notecard--success {
+		--az-note-etat: var(--az-ok);
+		--az-note-fond: var(--az-ok-fond);
+	}
+	body .notecard--warning {
+		--az-note-etat: var(--az-attention);
+		--az-note-fond: var(--az-attention-fond);
+	}
+	body .notecard--error {
+		--az-note-etat: var(--az-err);
+		--az-note-fond: var(--az-err-fond);
+	}
+}

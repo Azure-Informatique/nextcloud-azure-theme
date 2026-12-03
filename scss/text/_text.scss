@@ -6,6 +6,7 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
 
 // Boutons d'icône seule de la barre d'outils : ronds (charte), à la taille de cible de Nextcloud
 // (34 px, 44 px au doigt) : Text compte les boutons qui tiennent avec cette même variable.
@@ -19,6 +20,10 @@
 	border-radius: $rounded-full;
 	background-color: transparent;
 	color: $colour-forground;
+	// Icône à la couleur du texte du bouton dans tous ses états : la barre ne prend pas les couleurs de
+	// l'aspect (un menu de titres actif est un NcActions « primary » : icône blanche sur la teinte claire,
+	// invisible).
+	--az-btn-icone: currentColor;
 	transition: transition-douce();
 	.material-design-icon {
 		width: 18px;
@@ -32,18 +37,26 @@
 		background-color: $colour-gray-100;
 		color: $colour-blue-600;
 	}
-	&:disabled {
-		opacity: 0.4;
-	}
-	&.button-vue--vue-primary {
-		background-color: $colour-primary-50;
-		color: $colour-blue-600;
-	}
+}
+
+// Entrée active de la barre (Gras, liste, titre…) : teinte et texte bleu. Ancrée sur l'état, pas sur la variante de
+// classe (Text 34 : NcButton 8, « --vue-primary » ; Text 35 : NcButton 9, « --primary ») : bouton enfoncé
+// (aria-pressed, NcButton 8 et 9) et menu actif (classe « is-active » que Text pose sur la racine NcActions, 34 et 35).
+@mixin text-menubar-actif {
+	background-color: $colour-primary-50;
+	color: $colour-blue-600;
 }
 
 @mixin text-menubar {
 	.text-menubar {
 		border-bottom: 1px solid $theme-divider;
+		// Text pose z-index: 4 sur la barre ET sur la colonne collante « … » des tableaux (td.row-actions,
+		// fond opaque) : à égalité, la colonne, plus loin dans le DOM, passait par-dessus la barre et ses
+		// boutons (état d'enregistrement, participants) en défilant. 5 : la barre reste au-dessus du contenu,
+		// sous les popovers. Double classe : à poids égal, la feuille de Text, chargée après, l'emporterait.
+		&.text-menubar {
+			z-index: 5;
+		}
 		// Sans écart entre boutons : Text calcule combien de boutons tiennent avec la largeur
 		// --default-clickable-area exacte ; un écart en plus faisait déborder la rangée, qui s'élargissait
 		// et laissait Text afficher encore plus de boutons (barre sortie de l'écran au téléphone).
@@ -57,10 +70,14 @@
 				.entry-action__button {
 					@include text-menubar-button;
 				}
-				&.action-item--open {
-					.action-item__menutoggle {
-						background-color: $colour-primary-50;
-						color: $colour-blue-600;
+				// Déclencheur de NcActions sous div.v-popper : sélecteur descendant. Survolée, l'entrée active le reste
+				// (même poids que le survol, écrit après).
+				&.button-vue[aria-pressed='true'],
+				&.is-active .action-item__menutoggle,
+				&.action-item--open .action-item__menutoggle {
+					&,
+					&:hover:not(:disabled) {
+						@include text-menubar-actif;
 					}
 				}
 			}
@@ -70,7 +87,7 @@
 			.text-editor__session-list {
 				gap: 8px;
 				.button-vue {
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 					--button-size: var(--default-clickable-area);
 					width: var(--default-clickable-area);
 					height: var(--default-clickable-area);
@@ -96,7 +113,7 @@
 					height: var(--default-clickable-area) !important;
 					min-height: var(--default-clickable-area) !important;
 					aspect-ratio: auto !important;
-					padding: 0 6px;
+					padding: 0 8px;
 					border-radius: $rounded-full;
 					.button-vue__wrapper {
 						.button-vue__icon {
@@ -132,7 +149,7 @@
 		gap: 8px;
 		padding-bottom: 12px;
 		.suggestions--button {
-			@include outline-button;
+			@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 			--button-size: 32px;
 			.material-design-icon {
 				svg {
@@ -141,9 +158,9 @@
 				}
 			}
 			.button-vue__text {
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 			}
 		}
 	}
@@ -179,17 +196,18 @@
 							fill: $colour-forground-1;
 						}
 					}
-					&:has(.action-checkbox__input:checked) {
-						.action-checkbox__icon {
-							svg {
-								fill: $colour-blue-600;
-							}
-						}
+					// Case cochée : icône en bleu. La case (.action-checkbox__input) précède l'icône dans .action-checkbox__icon
+					// (NcActionCheckbox de @nextcloud/vue 8 et 9) : un frère suivant, au même poids que l'ancien
+					// :has(.action-checkbox__input:checked). Un :has() à état (:checked) hors de l'élément ciblé faisait
+					// recalculer TOUTES les icônes svg de la page à chaque case cochée ou insérée (Fichiers : +18 % d'éléments
+					// recalculés au chargement, mesuré ; lot performances).
+					.action-checkbox__icon .action-checkbox__input:checked ~ * svg {
+						fill: $colour-blue-600;
 					}
 				}
 				.action-checkbox__text,
 				.action-button__text {
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					font-weight: $font-normal;
 					color: $colour-forground;
@@ -214,7 +232,7 @@
 					.action-text__name {
 						font-size: $text-12;
 						line-height: $leading-16;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground-1;
 					}
 				}
@@ -232,13 +250,13 @@
 				padding: 0;
 				font-size: $text-12;
 				line-height: $leading-16;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground-1;
 			}
 			ul {
 				display: flex;
 				flex-direction: column;
-				gap: 6px;
+				gap: 8px;
 				li {
 					display: flex;
 					align-items: center;
@@ -266,9 +284,9 @@
 			}
 			.session-label {
 				padding: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground;
 			}
 		}
@@ -279,6 +297,60 @@
 	div.ProseMirror a {
 		color: $colour-blue-600;
 	}
+	// Téléphone au doigt : l'ancre « # » d'un titre est posée dans la marge, à gauche du texte ; le survol « collant »
+	// d'un appui la laissait affichée, à moitié hors de l'écran là où la marge est étroite (Notes, lot L10d). Ramenée
+	// dans la colonne, en fin de titre, dans un retrait réservé (elle ne recouvre pas le texte) ; toujours dans la
+	// tabulation. Mise en page et non taille au doigt : sur tablette au doigt (768 px), la marge la contient (ancre à
+	// x = 36 px) ; à la souris, le survol n'est pas collant. Les deux conditions sont nécessaires (lot résidus).
+	// stylelint-disable-next-line azure/palier -- mise en page du téléphone au doigt (largeur ET survol collant), pas une taille au doigt
+	@media (pointer: coarse) and (max-width: $bp-640) {
+		div.ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+			padding-inline-end: 1em;
+			.heading-anchor[contenteditable='false'] {
+				inset-inline: auto 0;
+			}
+		}
+	}
+	// Coloration du code (blocs de code) : Text écrit des pastels pensés pour un fond sombre (#9c9, #fc6, #69c, #999 :
+	// 1,6 à 2,3:1 sur le fond clair des blocs). Couleurs d'état et texte bleu de la charte, ≥ 4,5:1 sur canvas-alt dans
+	// les deux thèmes. :root : au-dessus de la règle de Text (même forme de sélecteur).
+	div.ProseMirror pre code {
+		.hljs-comment,
+		.hljs-quote {
+			color: $colour-forground-1;
+		}
+		.hljs-variable,
+		.hljs-template-variable,
+		.hljs-attribute,
+		.hljs-tag,
+		.hljs-name,
+		.hljs-regexp,
+		.hljs-link,
+		.hljs-selector-id,
+		.hljs-selector-class {
+			color: $colour-red-600;
+		}
+		.hljs-number,
+		.hljs-meta,
+		.hljs-built_in,
+		.hljs-builtin-name,
+		.hljs-literal,
+		.hljs-type,
+		.hljs-params,
+		.hljs-title,
+		.hljs-section {
+			color: $colour-yellow;
+		}
+		.hljs-string,
+		.hljs-symbol,
+		.hljs-bullet {
+			color: $colour-green-700;
+		}
+		.hljs-keyword,
+		.hljs-selector-tag {
+			color: $colour-blue-600;
+		}
+	}
 	// Tableaux : boutons « Ajouter une ligne en dessous » (pleine largeur) et « Ajouter une colonne
 	// après » (pleine hauteur). La règle commune des boutons d'icône seule (carré, rond) en faisait un
 	// disque de la largeur du tableau (340 px au téléphone, 627 px au bureau) au survol ; formes de
@@ -288,4 +360,48 @@
 		min-height: var(--button-size) !important;
 		border-radius: $rounded-6 !important;
 	}
+	// Bloc de code : « Copier le code » et « Options du bloc » sont de petits boutons (24 px) ; zone cliquable au
+	// doigt (revue de design I10).
+	@media (pointer: coarse) {
+		.code-block-header .button-vue {
+			--button-size: var(--default-clickable-area);
+		}
+	}
+	// Conflit d'édition (#resolve-conflicts, au-dessus de la barre d'outils, Notes et Fichiers) : « Abandonner mes
+	// modifications locales et utiliser la version distante » / « Conserver mes modifications locales et écraser la
+	// version distante » : boutons larges de libellés longs, en une rangée qui débordait de la colonne de l'éditeur,
+	// le premier coupé (« …dista… »), signalé en production le 03-12. Rangée dans la largeur de l'éditeur, 8 px entre les
+	// boutons, passage à la ligne des libellés, et des boutons l'un sous l'autre s'ils ne tiennent pas côte à côte.
+	#resolve-conflicts#resolve-conflicts {
+		// Id doublé (2,0,0) : Text pose « #resolve-conflicts[data-v-…] { padding: 0 4px } » (1,1,0), qui l'emportait sur
+		// l'air ci-dessous (boutons collés à l'en-tête et à la barre d'outils, signalé en production le 03-12).
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		max-width: 100%;
+		box-sizing: border-box;
+		padding: 8px;
+		// Boutons à la taille normale du thème (Text pose « large », 48 px, d'où des boutons trop gros), chacun à la
+		// largeur de son libellé ; le libellé ne passe à la ligne que si la place manque (téléphone).
+		.button-vue.button-vue {
+			--button-size: var(--default-clickable-area);
+			flex: 0 1 auto;
+			min-width: 0;
+			max-width: 100%;
+			height: auto;
+			min-height: var(--default-clickable-area);
+			margin: 0;
+			padding-inline: 16px;
+			font-size: $az-t-corps;
+			.button-vue__wrapper,
+			.button-vue__text {
+				max-width: 100%;
+				white-space: normal;
+				text-align: center;
+				overflow-wrap: anywhere;
+			}
+		}
+	}
+
 }

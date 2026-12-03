@@ -6,14 +6,5 @@
 @use '../settings/mixins' as *;
 
 @mixin empty-content {
-	.empty-content{
-		.empty-content__action{
-			.button-vue--primary{
-				@include primary-button;
-			}
-			.button-vue--secondary{
-				@include outline-button;
-			}
-		}
-	}
+	// Boutons de l'état vide : composant commun (composants/_bouton.scss), plus rien de propre à 35.
 }

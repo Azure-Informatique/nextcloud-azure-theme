@@ -7,6 +7,7 @@
 @use '../themes' as *;
 @use './mixins' as *;
 @use '../dashboard/dashboard' as dash;
+@use '../composants/selection';
 
 @mixin usernotification-content {
     #activity-user-settings{
@@ -28,15 +29,15 @@
     .notification-frequency__wrapper{
         margin-bottom: 16px;
         label{
-            font-size: $text-heading-5;
+            font-size: $az-t-corps;
             line-height: $leading-20;
             color: $colour-forground-1;
-            font-weight: $font-medium;
+            font-weight: $font-semibold;
             margin-bottom: 8px;
         }
     }
     .checkbox-radio-switch{
-        @include checkbox-radio-switch;
+        --az-case-dense: 1;
         + .checkbox-radio-switch{
             margin-top: 12px;
         }
@@ -56,7 +57,7 @@
                 tr{
                     th{
                         padding-block: 0;
-                        font-size: $text-heading-5;
+                        font-size: $az-t-dense;
                         line-height: $leading-20;
                         color: $colour-forground-1;
                         font-weight: $font-normal;
@@ -94,110 +95,21 @@
                     }
                 }
             }
+            // Matrice des notifications (ancienne structure de case, sans libellé) : glyphe de 20 px, cible étendue
+            // à la cellule (24 px à la souris, 44 px au doigt : scss/composants/_case.scss) ; focus clavier visible.
             .checkbox-radio-switch{
                 --icon-size : 20px;
-                width: 20px;
-                height: 20px;
+                display: inline-flex;
                 min-height: unset;
                 min-width: unset;
-                .checkbox-radio-switch__input{
-                    margin: 0;
-                    width: 20px;
-                    height: 20px;
-                    min-height: unset;
-                }
-                .checkbox-radio-switch__icon{
-                    margin: 0;
-                    color: $theme-divider;
-                }
-                &.checkbox-radio-switch--checked,
-                &.checkbox-radio-switch--indeterminate{
-                    .checkbox-radio-switch__icon{
-                        color: $colour-blue-600;
-                    }
-                }
-                .checkbox-radio-switch__label,
-                .checkbox-radio-switch__label:hover,
-                .checkbox-radio-switch__label:focus,
-                .checkbox-radio-switch__label:focus-visible,
-                .checkbox-radio-switch__label:focus-within,
-                .checkbox-radio-switch__label:active{
-                    background-color: transparent !important;
-                    box-shadow: none !important;
-                    outline: 0 !important;
-                }
-                .checkbox-radio-switch__label:hover,
-                .checkbox-radio-switch__label:focus,
-                .checkbox-radio-switch__label:focus-visible,
-                .checkbox-radio-switch__label:focus-within,
-                .checkbox-radio-switch__label:active{
-                    .checkbox-radio-switch__icon{
-                        color: $colour-blue-600;
-                    }
-                }
-                &.checkbox-radio-switch--disabled{
-                    .checkbox-radio-switch__label{
-                        opacity: 1 !important;
-                    }
-                    .checkbox-radio-switch__label:hover,
-                    .checkbox-radio-switch__label:focus,
-                    .checkbox-radio-switch__label:focus-visible,
-                    .checkbox-radio-switch__label:focus-within,
-                    .checkbox-radio-switch__label:active{
-                        background-color: transparent !important;
-                        box-shadow: none !important;
-                        outline: 0 !important;
-                    }
-                    &:not(.checkbox-radio-switch--checked):not(.checkbox-radio-switch--indeterminate){
-                        .checkbox-radio-switch__icon{
-                            color: $theme-divider !important;
-                            .material-design-icon{
-                                position: relative;
-                                svg{
-                                    opacity: 0;
-                                }
-                                &::before{
-                                    content: '';
-                                    position: absolute;
-                                    top: 50%;
-                                    inset-inline-start: 50%;
-                                    transform: translate(-50%, -50%);
-                                    width: 16px;
-                                    height: 16px;
-                                    box-sizing: border-box;
-                                    border: 1.5px solid $theme-divider;
-                                    border-radius: $rounded-4;
-                                }
-                            }
-                        }
-                    }
-                    &.checkbox-radio-switch--checked,
-                    &.checkbox-radio-switch--indeterminate{
-                        .checkbox-radio-switch__icon{
-                            color: $colour-blue-600 !important;
-                        }
-                    }
-                }
+                vertical-align: middle;
                 .checkbox-radio-switch__label{
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
                     padding: 0;
-                    min-height: unset;
-                    width: 20px;
-                    height: 20px;
                     margin: 0;
-                    border-radius: $rounded-4;
-                }
-                .material-design-icon{
-                    width: 20px;
-                    height: 20px;
-                    overflow: visible;
-                    margin: 0;
-                    svg{
-                        width: 20px;
-                        height: 20px;
-                        flex-shrink: 0;
-                        transform: scale(1.15);
-                        transform-origin: center;
-                    }
+                    border-radius: $az-r-xs;
                 }
             }
         }
@@ -208,13 +120,13 @@
             p{
                 display: flex;
                 align-items: center;
-                gap: 6px;
+                gap: 8px;
                 label{
                     margin-top: 0;
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                     color: $colour-forground;
-                    font-weight: $font-medium;
+                    font-weight: $font-semibold;
                 }
                 &:has(select){
                     display: inline-flex;
@@ -231,7 +143,7 @@
                         height: auto;
                         min-height: unset;
                         padding: 6px 32px 6px 12px;
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground;
                     }
@@ -249,32 +161,6 @@
             }
         }
     }
-    .checkbox-radio-switch{
-        input{
-            margin: 0;
-        }
-        .checkbox-content{
-            gap: 8px;
-            svg{
-                fill: $theme-divider;
-            }
-            .checkbox-content__icon{
-                &.checkbox-content__icon--checked{
-                    svg{
-                        fill: $colour-blue-600;
-                    }
-                }
-            }
-            .checkbox-content__wrapper{
-                .checkbox-content__text{
-                    font-size: $text-heading-5;
-                    line-height: $leading-20;
-                    color: $colour-forground;
-                    font-weight: $font-medium;
-                }
-            }
-        }
-    }
 }
 
 @mixin usernotification {
@@ -282,8 +168,12 @@
     &#{reglage(activity)}{
         .v-select{
             margin: 0;
-            @include select-field;
-            @include select-box;
+            @extend %az-liste-libelle;
+            @extend %az-liste-boite;
+            @extend %az-liste-valeur;
+            @extend %az-liste-sans-marge;
+            @extend %az-liste-boite;
+            @extend %az-liste-valeur;
             width: 100%;
             max-width: 392px;
             // Valeur d'un choix unique : sans fond ni filet, mais avec la marge intérieure de
@@ -315,7 +205,7 @@
             }
             p,
             em{
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
                 font-weight: $font-normal;
                 color: $colour-forground-1;

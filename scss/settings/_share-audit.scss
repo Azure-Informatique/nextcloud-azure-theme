@@ -10,6 +10,7 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use 'mixins' as *;
+@use '../composants/bouton';
 
 $sad: ':is(#share-audit-dashboard, #share-audit-personal)';
 
@@ -27,6 +28,24 @@ $sad: ':is(#share-audit-dashboard, #share-audit-personal)';
 	}
 
 	#{$sad} {
+		// « Tout sélectionner » : en-tête de la liste des alertes, aligné par l'app (marge de −16 px) sur les cases des
+		// rangées, sans libellé, qui gardent la rangée de Nextcloud ; il la garde aussi (pas la rangée compacte des
+		// réglages, settings/_reglages.scss : elle le décalait de 10 px à gauche des cases de la liste).
+		.sad-alertlist__select-all > .checkbox-content {
+			--az-case-dense: 0;
+		}
+		// Pastille de gravité (« CRITIQUE ») et étiquette de l'anneau : casse normale, sans interlettrage (charte :
+		// jamais de capitales espacées, revue A-21) ; la pastille à 13 px / 600 (10 px dans l'app).
+		.sad-alert__badge {
+			font-size: $az-t-meta;
+			font-weight: $az-g-semi;
+			letter-spacing: normal;
+			text-transform: none;
+		}
+		.sad-donut__label {
+			letter-spacing: normal;
+			text-transform: none;
+		}
 		// L'app pose ses titres sans marge haute ; la règle commune des sous-titres de carte
 		// (20 px au-dessus) les décollait du haut de chaque panneau.
 		h3 {
@@ -99,7 +118,7 @@ $sad: ':is(#share-audit-dashboard, #share-audit-personal)';
 				box-shadow: inset 3px 0 0 $colour-yellow;
 			}
 			.button-vue--tertiary {
-				@include outline-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				&:hover {
 					border-color: $colour-blue-600;
 					background-color: $colour-primary-50;
@@ -113,7 +132,7 @@ $sad: ':is(#share-audit-dashboard, #share-audit-personal)';
 		.sad-tabs {
 			flex-wrap: wrap;
 			row-gap: 8px;
-			padding-bottom: 9px;
+			padding-bottom: 8px;
 		}
 		.sad-tab-wrap {
 			flex: none;

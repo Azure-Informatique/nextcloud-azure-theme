@@ -43,7 +43,10 @@ final class PurgeSettingsTest extends TestCase {
 		self::assertSame(0, $tester->execute(['--force' => true]));
 		self::assertSame([
 			[ThemeConfig::APP_ID, ThemeConfig::APP_CONFIG_KEY_LOGIN_STYLE],
-			[ThemeConfig::APP_ID, ThemeConfig::APP_CONFIG_KEY_APP_MENU],
+			// Réglages des versions antérieures, s'ils sont restés (réparation de mise à jour pas encore passée).
+			[ThemeConfig::APP_ID, 'app_menu'],
+			[ThemeConfig::APP_ID, 'cadre_default'],
+			[ThemeConfig::APP_ID, 'cadre_enforced'],
 		], $deleted);
 	}
 }

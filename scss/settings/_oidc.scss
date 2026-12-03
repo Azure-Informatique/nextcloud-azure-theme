@@ -8,10 +8,11 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
 
 @mixin oidc {
 	.app-settings :is(#oidc, #oidc-personal) .settings-section h2.settings-section__name {
-		font-size: 0.9375rem !important;
+		font-size: $az-t-corps !important;
 		line-height: 1.35 !important;
 		font-weight: $font-bold !important;
 	}
@@ -145,7 +146,7 @@
 			}
 		}
 		.scope-badges {
-			gap: 6px;
+			gap: 8px;
 		}
 		.scope-badge {
 			border-radius: $rounded-full;
@@ -158,7 +159,7 @@
 			gap: 8px;
 			max-width: 100%;
 			> button {
-				@include outline-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				width: auto;
 				max-width: 100%;
 				margin: 0;

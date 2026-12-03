@@ -5,16 +5,20 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/etat-vide' as vide;
 
 @mixin music-main {
-	// Musique (AngularJS) : navigation comme les autres apps — fond canvas, filet à droite,
-	// élément actif azure/10 + liseré bleu de marque, survol canvas-alt.
+	// Musique (AngularJS) : navigation comme les autres apps — fond canvas, élément actif azure/10 + liseré bleu de
+	// marque, survol canvas-alt. Sans filet à droite : Fichiers et les autres apps n'en ont pas (la barre se joint au
+	// cadre du contenu) ; celui de Musique, la couleur de filet des cartes sur le fond bleu de la barre, ressortait
+	// en trait plus clair le long de son bord. Le filet de Nextcloud (var(--color-border)) est neutralisé aussi.
 	#content.app-music,
 	#app.app-music,
 	.app-music {
 		#app-navigation {
 			background-color: $colour-sidebar-bg;
-			border-inline-end: 1px solid $theme-divider;
+			border-inline-end: 0;
 			li.music-navigation-item {
 				border-radius: $rounded-8;
 				&:hover {
@@ -28,6 +32,62 @@
 					}
 				}
 			}
+		}
+	}
+
+	// Bouton de navigation (gabarit AngularJS, icône de fond .icon-menu nue à 60 %, dans la barre du lecteur) : le
+	// bouton commun des autres apps (composant bouton, bouton-navigation), disque de la zone cliquable (revue de design
+	// I11). Focus clavier : l'anneau de la charte, distinct du survol (Nextcloud n'en dessine aucun sur ce <div>).
+	// Dans le cadre Profond, il prend le disque du champ (scss/cadre/_champ.scss).
+	#app-navigation-toggle.icon-menu {
+		@include bouton.bouton-navigation;
+		@extend %az-bouton-focus;
+		box-sizing: border-box;
+		width: var(--default-clickable-area);
+		height: var(--default-clickable-area);
+		margin: 8px;
+		background-size: 20px;
+		opacity: 1;
+		// Au doigt : bouton rond de la rangée sous l'en-tête, comme celui des autres apps (disque de 36 px, cible de
+		// 44 px, composant bouton), à 16 px du bord et centré dans la bande de 56 px ($az-bande-rangee) : un disque de
+		// 44 px à 8 px du bord, 2 px plus bas que celui de Fichiers. Position et plan restent ceux de Musique (posé en
+		// absolu dans la barre du lecteur, au-dessus de la liste).
+		@media (pointer: coarse) {
+			@include bouton.bouton-rond-rangee($placer: false);
+			margin: calc((#{$az-bande-rangee} - var(--az-disque)) / 2) 0 0 $az-s-4;
+		}
+	}
+
+	// États vides et bannières de la bibliothèque (« Aucune musique trouvée », « Nouvelle musique disponible »…) :
+	// Musique estompe le bloc et chacun de ses enfants (opacités de 0,85 empilées : aide à 3,86:1, revue 1.1.5
+	// C2-09) et titre en 27 px. Texte plein, titre de l'échelle des états vides de page (titre de section, 800),
+	// aide « muted » (7,8:1). Les bannières repliées (classe collapsed, posées en tête de liste) gardent leur
+	// rendu compact.
+	#app-content .emptycontent:not(.collapsed) {
+		@include vide.echelle-page;
+		&,
+		> *,
+		h2,
+		p {
+			opacity: 1;
+		}
+		// Icône (image de fond grise à 40 %) : médaillon des états vides de page (composant état vide, medaillon-image ;
+		// revue de design I11).
+		> .icon-audio,
+		> .icon-podcast,
+		> .icon-radio {
+			@include vide.medaillon-image;
+		}
+		h2 {
+			font-size: $az-t-section;
+			line-height: $az-l-section;
+			font-weight: $az-g-affiche;
+			color: $colour-forground;
+		}
+		p {
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			color: $colour-forground-1;
 		}
 	}
 }

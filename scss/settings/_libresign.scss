@@ -4,12 +4,14 @@
  *
  * Administration › LibreSign. L'app range une vingtaine de sections (NcSettingsSection) dans
  * un seul bloc .section : tout tenait dans une carte unique, sections collées les unes aux
- * autres (boutons contre le titre suivant) et titres à 20 px. Le bloc devient une enveloppe
- * transparente et chaque section une carte, comme sur les autres pages.
+ * autres (boutons contre le titre suivant). Le bloc devient une enveloppe transparente et chaque
+ * section une carte, comme sur les autres pages, titre au rôle « titre de section » (20 px, revue
+ * de design F3).
  */
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../libresign/libresign';
 
 @mixin libresign-admin {
 	.app-settings #{$contenu-reglages} > #libresign-admin-settings {
@@ -27,6 +29,8 @@
 			}
 		}
 
+		@include libresign.politiques;
+
 		> div > .settings-section {
 			@include carte;
 			width: auto !important;
@@ -41,11 +45,11 @@
 				padding: 24px !important;
 			}
 
+			// Titre de carte : rôle « titre de section » (20 px) comme les autres cartes des réglages (15 px en
+			// 2.0.0 initiale ; revue de design F3).
 			> h2.settings-section__name {
 				@include titre-carte;
-				font-size: 0.9375rem !important;
-				line-height: 1.35 !important;
-				margin: 0 0 6px !important;
+				margin: 0 0 8px !important;
 			}
 
 			&:empty {
@@ -123,7 +127,7 @@
 					grid-template-columns: 4.5rem minmax(0, 1fr);
 					column-gap: 12px;
 					row-gap: 2px;
-					padding: 10px 0;
+					padding: 8px 0;
 					border-bottom: 1px solid $theme-divider;
 				}
 				tr.group-header {

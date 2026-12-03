@@ -31,7 +31,7 @@ $options = [
 ];
 ?>
 <div id="azure_theme-settings" class="section">
-	<h3><?php p($l->t('Azure theme')); ?></h3>
+	<h2><?php p($l->t('Azure theme')); ?></h2>
 	<p class="settings-hint">
 		<?php p($l->t('The Azure theme gives the standard Nextcloud apps a consistent, modern look.')); ?>
 		<?php p($l->t('Turn on "Enable Azure theme" below, then choose System, Light or Dark. When you turn it off, your account goes back to your standard Nextcloud appearance.')); ?>
@@ -91,24 +91,9 @@ $options = [
 					} ?>>
 				<label for="azure_theme-login-style-enabled"><?php p($l->t('Use Azure look on the login page')); ?></label>
 			</p>
-			<?php /* Chaque explication suit son interrupteur, comme celle du menu des applications. */ ?>
 			<p class="settings-hint" id="azure_theme-login-style-hint">
 				<?php p($l->t('Shows the Azure look on the login page for everyone. Turn it off to use the standard Nextcloud login page.')); ?>
 				<strong><?php p($l->t('Only admins see this setting.')); ?></strong>
-			</p>
-			<p class="azure_theme-switch">
-				<input type="checkbox"
-					id="azure_theme-app-menu-shown"
-					class="checkbox"
-					aria-describedby="azure_theme-app-menu-hint"
-					autocomplete="off"
-					<?php if ($_['appMenuShown']) {
-						print_unescaped(' checked');
-					} ?>>
-				<label for="azure_theme-app-menu-shown"><?php p($l->t('Show Azure Theme in the app menu')); ?></label>
-			</p>
-			<p class="settings-hint" id="azure_theme-app-menu-hint">
-				<?php p($l->t('When hidden, everyone still chooses their variant here, in Appearance and accessibility.')); ?>
 			</p>
 		</div>
 	<?php endif; ?>

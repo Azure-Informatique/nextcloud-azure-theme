@@ -1,0 +1,21 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Badges et compteurs (NcCounterBubble) : pilule de 20 px, 13 px en 600, chiffres tabulaires (un compteur qui
+ * change ne fait pas bouger sa rangée). Les couleurs viennent des variables de Nextcloud, fixées par la palette :
+ * accent = teinte + texte bleu profond, non lu (--highlighted) = bleu de marque + blanc.
+ */
+@use '../variables' as *;
+
+@mixin badge {
+	// body : passe devant la règle injectée de NcCounterBubble, de même poids.
+	body .counter-bubble__counter {
+		--counter-bubble-height: 20px;
+		padding: 0 $az-s-2;
+		border-radius: $az-r-pill;
+		font-size: $az-t-meta;
+		font-weight: $az-g-semi;
+		font-variant-numeric: tabular-nums;
+	}
+}

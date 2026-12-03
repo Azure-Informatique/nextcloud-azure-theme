@@ -1,0 +1,195 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Notifications toast (@nextcloud/dialogs : .toastify.dialogs) : compactes et légères, à la couleur de leur type.
+ * Fond teinté de la couleur d'état (jetons -fond), filet de cette couleur, trait d'état à gauche, texte encre ;
+ * succès vert, erreur rouge, avertissement ambre, information et chargement bleus, annulation et toast sans type
+ * neutres. Même dessin en clair et en sombre (les jetons changent, pas les règles). Nextcloud 35 et suivants :
+ * nouveau composant, voir toast-nc35. Incluses dans la feuille finale (azure-cadre.css).
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+
+// Couleur d'état de chaque type (jeton du texte et du trait) et teinte de son fond (jeton -fond). Mêmes jetons
+// que les états des champs, des bandeaux et des pastilles : une valeur par rôle et par thème.
+@mixin toast-vert {
+	--az-toast-etat: var(--az-ok);
+	--az-toast-fond: var(--az-ok-fond);
+}
+@mixin toast-rouge {
+	--az-toast-etat: var(--az-err);
+	--az-toast-fond: var(--az-err-fond);
+}
+@mixin toast-ambre {
+	--az-toast-etat: var(--az-attention);
+	--az-toast-fond: var(--az-attention-fond);
+}
+@mixin toast-bleu {
+	--az-toast-etat: var(--az-azure-text);
+	--az-toast-fond: var(--az-teinte);
+}
+
+// Boîte du toast, commune à 34 et 35 : valeurs lues sur les variables ci-dessus (neutres par défaut).
+@mixin toast-boite {
+	box-sizing: border-box;
+	min-height: 40px;
+	min-width: 0;
+	max-width: min(380px, calc(100vw - 32px));
+	margin-block-end: 0;
+	padding-block: $az-s-1;
+	padding-inline: $az-s-4 $az-s-1;
+	--az-toast-filet: color-mix(in srgb, var(--az-toast-etat, var(--az-line-fort)) 40%, transparent);
+	border: 1px solid var(--az-toast-filet);
+	border-radius: $rounded-12;
+	background-color: var(--az-toast-fond, var(--az-canvas-alt));
+	color: $colour-forground;
+	font-size: $az-t-meta;
+	font-weight: $font-normal;
+	line-height: $leading-20;
+	box-shadow: $box-shadow-3;
+	// Trait d'état : arrondi, posé à l'intérieur en retrait des coins (le bord coloré de Nextcloud suivait
+	// l'arrondi de la boîte et se lisait comme un croissant).
+	&::before {
+		content: "";
+		position: absolute;
+		inset-block: 8px;
+		inset-inline-start: 6px;
+		width: 3px;
+		border-radius: $az-r-xs;
+		background-color: var(--az-toast-etat, var(--az-muted));
+		filter: none;
+	}
+	// Téléphone : gouttières de 16 px des deux côtés, comme les cartes ; plus étroit que l'écran, jamais.
+	@media (max-width: $bp-640) {
+		max-width: calc(100vw - 32px);
+	}
+}
+
+@mixin toast {
+	// ── Notifications toast (Nextcloud 34 : toastify, position fixe en haut à droite) ──
+	.toastify.dialogs {
+		@include toast-boite;
+		--az-toast-croix: 28px;
+		display: flex;
+		align-items: center;
+		@media (max-width: $bp-640) {
+			&.toastify-right {
+				inset-inline-end: 16px;
+			}
+		}
+		&.toast-success {
+			@include toast-vert;
+		}
+		&.toast-error {
+			@include toast-rouge;
+		}
+		&.toast-warning {
+			@include toast-ambre;
+		}
+		&:is(.toast-info, .toast-loading) {
+			@include toast-bleu;
+		}
+		// Bords de Nextcloud (liseré gauche par type) : remplacés par le filet et le trait ci-dessus, au même
+		// poids que les règles de type de Nextcloud (0,4,0 ici contre 0,3,0).
+		&:is(.toast-success, .toast-error, .toast-warning, .toast-info, .toast-loading, .toast-undo) {
+			border: 1px solid var(--az-toast-filet);
+		}
+		// Croix et « Annuler » : ronds ; croix en trait de la couleur du texte, atténuée (≥ 3:1 sur la teinte).
+		// Classes doublées : Nextcloud pose la hauteur, la marge et le minimum de 44 px par une classe doublée.
+		.toast-close.toast-close,
+		.toast-undo-button.toast-undo-button {
+			box-sizing: border-box;
+			min-width: var(--az-toast-croix);
+			height: var(--az-toast-croix);
+			min-height: 0;
+			margin: 0;
+			margin-inline-start: #{$az-s-2};
+			padding: 0;
+			border-radius: $rounded-full;
+			color: $colour-forground;
+			@media (pointer: coarse) {
+				// Au doigt : la zone cliquable de Nextcloud (44 px) ; la marge négative la fait déborder le
+				// remplissage du toast au lieu de l'agrandir (44 px en tout).
+				--az-toast-croix: var(--default-clickable-area);
+				margin-block: calc(#{$az-s-1} * -1);
+			}
+			&:hover,
+			&:focus-visible {
+				background-color: color-mix(in srgb, var(--az-ink) 10%, transparent);
+			}
+		}
+		// Croix (icône noire en image de fond, inversée par Nextcloud en sombre : même rendu qu'une icône du
+		// thème, sans inversion supplémentaire). !important : Nextcloud pose l'opacité (0,4) et le filtre de
+		// l'icône par une classe doublée.
+		.toast-close.toast-close {
+			opacity: 0.75 !important;
+			&:hover,
+			&:focus-visible {
+				opacity: 1 !important;
+			}
+		}
+		.toast-undo-button.toast-undo-button {
+			min-width: 0;
+			padding-inline: #{$az-s-3};
+			color: var(--az-azure-text);
+			font-weight: $font-semibold;
+			font-size: $az-t-meta;
+			// Le bouton ne cède jamais sa largeur au message : au téléphone, un message de deux lignes le réduisait
+			// à 66 px pour un libellé de 80 (« Annule » coupé net, overflow de Nextcloud) ; c'est le message qui passe
+			// à la ligne.
+			flex-shrink: 0;
+		}
+	}
+}
+
+// Nextcloud 35 et suivants : nouveau composant de toast (classes de module CSS sans nom public : on vise la boîte par
+// son rôle dans le conteneur, la croix et le message par l'aide css-module()). Inclus par azure-theme-v35.scss
+// seulement (règle propre à une version). Même dessin que sur 34 ; le trait d'état est le ::before de la boîte.
+//  - Sous 1024 px (navigation en tiroir) : Nextcloud décale le conteneur de la largeur de la navigation quand il la
+//    croit ouverte, et le toast sortait de l'écran au téléphone (seuls 90 px visibles sur 244 à 390 px). Gouttières
+//    de 16 px (8 px de bord + 8 px de remplissage du conteneur), toast jamais plus large que l'écran.
+@mixin toast-nc35 {
+	#{css-module('toastContainer')} > * > [role] {
+		--color-main-background: var(--az-toast-fond, var(--az-canvas-alt));
+		--color-main-text: #{$colour-forground};
+		--color-text-maxcontrast: #{$colour-forground};
+		--color-background-hover: color-mix(in srgb, var(--az-ink) 10%, transparent);
+		position: relative;
+		@include toast-boite;
+		// Message : le remplissage vertical de 12 px de Nextcloud est celui de la boîte ci-dessus.
+		#{css-module('toastMessage')} {
+			padding-block: 0;
+		}
+		// Croix : bouton d'icône de 28 px (44 au doigt) ; sa taille est la zone cliquable du composant bouton, lue
+		// sur la boîte ; la marge négative la fait déborder le remplissage au lieu d'agrandir le toast.
+		--default-clickable-area: 28px;
+		@media (pointer: coarse) {
+			--default-clickable-area: 44px;
+			> button {
+				margin-block: calc(#{$az-s-1} * -1);
+			}
+		}
+	}
+	#{css-module('toast_success')} {
+		@include toast-vert;
+	}
+	#{css-module('toast_error')} {
+		@include toast-rouge;
+	}
+	#{css-module('toast_warning')} {
+		@include toast-ambre;
+	}
+	#{css-module('toast_info')},
+	#{css-module('toast_loading')} {
+		@include toast-bleu;
+	}
+	@media (max-width: $bp-1023) {
+		#{css-module('toastContainer')} {
+			inset-inline: 8px;
+			> * {
+				max-width: 100%;
+			}
+		}
+	}
+}

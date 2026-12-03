@@ -6,30 +6,39 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin square($size) {
 	width: $size;
 	height: $size;
 }
 
+// Icônes du rail colorées sans filtre de coloration, dans tous les rails : icônes Material et NcIconSvgWrapper par
+// color (suivie par fill: currentColor), ce qui suit aussi le champ du cadre ; icônes en image par la variable
+// officielle --background-invert-if-dark (inversées en sombre, blanches dans un champ de couleur). Une icône SVG à
+// couleurs propres les garde (charte : icônes de type jamais recolorées).
 @mixin nav-entry-rows {
 	// Navigation d'app du panel Azure (Dossiers de Mails) : rangées de 40 px, rayon 12 px,
 	// libellé 600 muted ; survol canvas-alt + ink ; actif azure/10 + liseré intérieur
 	// gauche de 3 px #0078D4, texte ink.
+	// 40 px à la souris, la zone cliquable au doigt (44 px : la rangée était la seule cible de 40 px de l'écran).
 	gap: 2px;
+	// 40 px à la souris ; au doigt, la zone cliquable de Nextcloud (44 px), tablette comprise (revue v2, T3 ; la règle
+	// de 40 px battait celle de Nextcloud : entrées de 40 px dans le tiroir de navigation au téléphone, relevé du lot L9a).
 	.app-navigation-entry{
-		min-height: 40px;
+		min-height: max(40px, var(--default-clickable-area));
 		border-radius: $rounded-8;
 		a,
 		.app-navigation-entry-link,
 		.app-navigation-entry-button{
-			min-height: 40px;
-			padding: 0 12px 0 6px;
+			min-height: max(40px, var(--default-clickable-area));
+			padding: 0 12px 0 8px;
 			gap: 4px;
 			align-items: center;
 			border-radius: $rounded-8;
 			.app-navigation-entry__name{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				font-weight: $font-semibold;
 				color: $colour-forground-1;
@@ -43,11 +52,21 @@
 				.icon-vue{
 					@include square(100%);
 				}
-				img,
-				svg{
+				// Icônes seulement : un avatar posé dans l'emplacement d'icône (membres d'un projet Cospend, NcAvatar) garde
+				// sa taille et ses couleurs (photo, initiales sur fond de couleur) ; inversé en sombre, il passait en négatif.
+				// :where() : spécificité inchangée.
+				:is(img, svg):not(:where(.avatardiv *)){
 					@include square(18px);
-					filter: $filter-forground-1;
 					flex-shrink: 0;
+					color: $colour-forground-1;
+				}
+				// Icône en image (Paramètres : img de NcAppNavigationItem ; Deck : classe d'icône sur un conteneur vide) : à la
+				// couleur du texte de l'entrée, comme les icônes vectorielles (elle était noire ou blanche par l'inversion de
+				// Nextcloud, à côté d'un texte muted). Dans le champ du cadre Profond : son filtre muted (--az-filtre-entree).
+				// (--az-entree-filtre : encre au survol et sur l'élément actif, posée une fois par la règle commune des
+				// entrées, ui/_cadre.scss.)
+				img:not(:where(.avatardiv *)), &:empty{
+					filter: var(--az-entree-filtre, var(--az-filtre-entree, var(--az-filtre-muted)));
 				}
 			}
 		}
@@ -60,9 +79,8 @@
 			.app-navigation-entry__name{
 				color: $colour-forground;
 			}
-			.app-navigation-entry-icon img,
 			.app-navigation-entry-icon svg{
-				filter: $filter-forground;
+				color: $colour-forground;
 			}
 		}
 		&.active,
@@ -73,9 +91,8 @@
 			.app-navigation-entry__name{
 				color: $colour-forground;
 			}
-			.app-navigation-entry-icon img,
 			.app-navigation-entry-icon svg{
-				filter: $filter-forground;
+				color: $colour-forground;
 			}
 		}
 		.action-item{
@@ -89,7 +106,10 @@
 				background-color: transparent !important;
 			}
 		}
-		button{
+		// Hors du formulaire de renommage d'une entrée (NcAppNavigationItem modifiable : « Confirmer » est un bouton
+		// principal, blanc dans le champ bleu, icône à sa couleur de texte) : le filtre blanchissait sa flèche (blanc sur
+		// blanc, disque vide) et le survol effaçait son fond. :where() : spécificité inchangée.
+		button:not(:where(.app-navigation-input-confirm *)){
 			&:hover,
 			&:focus,
 			&:focus-visible,
@@ -97,26 +117,17 @@
 				background-color: transparent !important;
 			}
 			svg{
-				filter: $filter-forground;
+				color: $colour-forground;
 			}
 		}
-		// Compteur : pastille azure/12, texte azure-text (badge du panel).
-		.app-navigation-entry__counter-wrapper{
-			.counter-bubble__counter{
-				min-width: 20px;
-				height: 20px;
-				padding: 0 6px;
-				border-radius: $rounded-full;
-				background-color: $colour-primary-50;
-				font-size: $text-12;
-				line-height: 20px;
-				font-weight: $font-bold;
-				color: $colour-blue-600;
-				text-align: center;
-				&.counter-bubble__counter--highlighted{
-					background-color: $colour-brand;
-					color: $colour-white;
-				}
+		// Compteur : forme dans scss/composants/_badge.scss ; couleurs du badge du panel (teinte, texte azure-text),
+		// fixées ici tant que la navigation n'est pas un champ de couleur (lot cadre).
+		.app-navigation-entry__counter-wrapper .counter-bubble__counter{
+			background-color: $colour-primary-50;
+			color: $colour-blue-600;
+			&.counter-bubble__counter--highlighted{
+				background-color: $colour-brand;
+				color: $colour-white;
 			}
 		}
 		.app-navigation-entry__actions{
@@ -179,48 +190,9 @@
 			}
 		}
 	}
+	// Champ : celui du composant (composants/_champ.scss : 34 px, filet, fond paper, focus de 2 px).
 	.input-field__main-wrapper{
-		padding: 0;
 		display: flex;
-		input{
-			height: auto !important;
-			min-height: unset;
-			padding-block: 10px;
-			padding-inline: var(--input-padding-start, 10px) var(--input-padding-end, 10px);
-			border-radius: $rounded-6;
-			box-shadow: none;
-			border: 1px solid var(--color-border-maxcontrast);
-			background-color: transparent;
-			outline: 0;
-			font-size: $text-heading-5;
-			line-height: $leading-20;
-			color: $colour-forground;
-			font-weight: $font-medium;
-			&:focus,
-			&:focus-visible,
-			&:focus-within{
-				background-color: $colour-background;
-				outline: 0;
-				box-shadow: none !important;
-				border-color: $colour-blue-600;
-				+ label{
-					color: $colour-blue-600;
-				}
-			}
-			&::placeholder,
-			+ label{
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				color: $colour-forground-1;
-				font-weight: $font-medium;
-			}
-			&:focus,
-			&:not(:placeholder-shown){
-				+ label{
-					font-size: $text-12;
-				}
-			}
-		}
 		button{
 			&:hover{
 				background-color: transparent;
@@ -242,7 +214,7 @@
 		margin: $margin;
 	}
 	.button-vue__wrapper{
-		gap: 6px;
+		gap: 8px;
 		.button-vue__icon{
 			@include square(36px);
 			svg{
@@ -252,10 +224,10 @@
 		.button-vue__text{
 			margin: 0;
 			padding: 0;
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
 			color: $colour-forground;
-			font-weight: $font-medium;
+			font-weight: $font-semibold;
 		}
 	}
 	&:hover{
@@ -278,10 +250,11 @@
 			gap: 4px;
 		}
 		.input-field{
-			@include input;
+			@extend %az-champ-saisie;
+			@extend %az-champ-colle;
 		}
 		.button-vue--tertiary{
-			@include outline-button;
+			@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 		}
 	}
 	.app-navigation-entry__children{
@@ -332,9 +305,9 @@
 		}
 		.import-and-new-contact-buttons{
 			flex-direction: column;
-			gap: 5px;
+			gap: 4px;
 			.button-vue--secondary{
-				@include primary-button;
+				@extend %az-aspect-primaire;
 			}
 		}
 	}
@@ -342,11 +315,11 @@
 		.app-navigation-list .scroller{
 			.app-navigation-caption{
 				height: auto !important;
-				padding-block: 12px 6px;
+				padding-block: 12px 8px;
 			}
 			.app-navigation-hint{
 				padding-inline: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 			}
@@ -360,6 +333,25 @@
 			border-top: 1px solid $theme-divider;
 			background-color: $colour-sidebar-bg;
 		}
+		// Entrées posées HORS des listes (pied de navigation : « Paramètres de Mail », NcAppNavigationItem ; « Paramètres
+		// de Photos », NcButton tertiaire large ; boutons de Talk : règle .left-sidebar-button plus bas) : texte et
+		// icône muted au repos, comme les entrées des listes et les pieds de Fichiers, Deck et l'Agenda (ils restaient à
+		// l'encre : blancs sur le champ du cadre Profond, à côté des entrées bleu pâle) ; encre au survol et au focus.
+		// L'élément actif garde sa pastille (règles ci-dessous et cadre). Couleurs seules : aucune position ne change.
+		.app-navigation-entry:not(.active, :where(.app-navigation-list, .app-navigation__list, .app-navigation-entry__settings) *){
+			:is(.app-navigation-entry__name, .app-navigation-entry-icon svg){
+				color: $colour-forground-1;
+			}
+			&:is(:hover, :focus-within) :is(.app-navigation-entry__name, .app-navigation-entry-icon svg){
+				color: $colour-forground;
+			}
+		}
+		.button-vue--tertiary.button-vue--wide:not(.active, [aria-current="page"], .left-sidebar-button){
+			color: $colour-forground-1;
+			&:is(:hover, :focus-visible){
+				color: $colour-forground;
+			}
+		}
 		// Élément actif d'une liste de navigation (conversation Talk, page Collectives…) et
 		// bouton de navigation actif (Accueil de Talk) : azure/10 + liseré de 3 px, comme les entrées.
 		.list-item__wrapper--active .list-item,
@@ -372,14 +364,14 @@
 		}
 		.list-item__wrapper{
 			.list-item{
-				padding: 6px 12px;
+				padding: 8px 12px;
 				height: auto;
 				border-radius: $rounded-6;
 				&::before{
 					display: none;
 				}
 				.list-item__anchor{
-					gap: 6px;
+					gap: 8px;
 					.conversation-icon{
 						--icon-size: 32px !important;
 						width: 32px;
@@ -443,9 +435,9 @@
 					}
 				}
 				.list-item-content__name{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $az-g-liste;
 					color: $colour-forground;
 				}
 				.list-item-content__subname{
@@ -456,9 +448,9 @@
 				}
 				.list-item-details__counter,
 				.counter-bubble__counter{
-					font-size: $text-heading-5;
+					font-size: $az-t-dense;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 					color: $colour-forground-1;
 					background-color: transparent;
 					&.counter-bubble__counter--highlighted{
@@ -467,44 +459,47 @@
 				}
 			}
 		}
+		// Boutons de la navigation de Talk (Accueil, Fils de discussion, Archives, Paramètres de l'application) : texte et
+		// icône muted au repos, comme les entrées de navigation ; encre au survol, au focus et sur le bouton actif (blancs
+		// sur le champ du cadre Profond, ils tranchaient sur les conversations bleu pâle). L'icône suit currentColor.
 		.left-sidebar-button{
 			padding: 2px 12px;
 			height: auto;
 			min-height: 40px;
 			border-radius: $rounded-8;
 			border: 0;
-			color: $colour-forground;
+			color: $colour-forground-1;
 			&::before{
 				display: none;
 			}
 			.button-vue__wrapper{
-				gap: 6px;
+				gap: 8px;
 				justify-content: start;
 			}
 			.button-vue__icon{
 				@include square(36px);
 				min-width: unset;
 				min-height: unset;
-				color: $colour-forground;
+				color: inherit;
 				svg{
 					@include square(18px);
 					fill: currentColor;
-					filter: $filter-forground;
 				}
 			}
 			.button-vue__text{
 				margin: 0;
 				padding: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground;
+				font-weight: $font-semibold;
+				color: inherit;
 			}
 			&:hover,
 			&:focus,
 			&:focus-visible,
 			&.left-sidebar-button--active{
 				background-color: $colour-sidebar-link-bg !important;
+				color: $colour-forground;
 			}
 		}
 		.app-navigation__content{
@@ -521,129 +516,6 @@
 					flex-shrink: 0;
 				}
 			}
-			@at-root body:has(.account-management__navigation){
-				.v-popper__inner{
-					padding: 8px !important;
-					border-radius: $rounded-6;
-					max-height: 100% !important;
-					height: auto;
-					overflow: hidden !important;
-					ul{
-						display: flex;
-						flex-direction: column;
-						gap: 6px;
-						li{
-							.action-text,
-							.action-input{
-								padding-inline-end: 0;
-								.icon-vue,
-								.action-input__icon-wrapper{
-									display: none !important;
-								}
-								.action-text__text{
-									font-size: $text-heading-5;
-									line-height: $leading-20;
-									font-weight: $font-medium;
-									color: $colour-forground-1;
-								}
-							}
-							.action-input__icon{
-								&:empty{
-									padding: 0;
-								}
-							}
-							&:has(.action-text__text){
-								&:hover{
-									background-color: transparent;
-								}
-							}
-							.action-input__form{
-								margin: 0;
-								padding-inline-end: 0;
-								.action-input__container{
-									display: flex;
-									flex-direction: column;
-									gap: 12px;
-								}
-								.action-input__text-label{
-									padding: 0;
-									font-size: $text-heading-5;
-									line-height: $leading-20;
-									font-weight: $font-medium;
-									color: $colour-forground-1;
-								}
-								.input-field{
-									margin-top: 0;
-									.input-field__main-wrapper{
-										padding: 0;
-										input{
-											min-height: unset;
-											padding: 10px;
-											border-radius: $rounded-6;
-											box-shadow: none;
-											border: 1px solid var(--color-border-maxcontrast);
-											background-color: transparent;
-											outline: 0;
-											font-size: $text-heading-5;
-											line-height: $leading-20;
-											color: $colour-forground-1;
-											font-weight: $font-medium;
-											&::placeholder,
-											+ label{
-												font-size: $text-heading-5;
-												line-height: $leading-20;
-												color: $colour-forground-1;
-												font-weight: $font-medium;
-											}
-											&:focus,
-											&:not(:placeholder-shown){
-												+label{
-													font-size: $text-12;
-												}
-											}
-											&:not(:placeholder-shown){
-												+label{
-													color: $colour-forground-1;
-												}
-											}
-											&:focus,
-											&:focus-visible,
-											&:focus-within{
-												background-color: $colour-background;
-												outline: 0;
-												box-shadow: none !important;
-												border-color: $colour-blue-600;
-												+label{
-													color: $colour-blue-600;
-												}
-											}
-										}
-										button{
-											padding: 0;
-											svg{
-												fill: $colour-forground-1;
-											}
-										}
-									}
-								}
-							}
-							&:has(.action-input__form){
-								margin-bottom: 0 !important;
-								margin-top: 6px;
-								.action-input{
-									padding: 0;
-								}
-								&:hover{
-									background-color: transparent;
-								}
-							}
-						}
-					}
-					&:has(.app-menu__grid){
-						padding: 0 !important;
-					}
-				}
-			}
 		}
 		&.files-navigation{
 			.app-navigation__body{
@@ -653,64 +525,10 @@
 					li{
 						&:last-child{
 							margin-top: 0;
-							margin-bottom: 6px;
+							margin-bottom: 8px;
 						}
 					}
 				}
-			}
-		}
-	}
-	&:has(.photos-filters-input) .vs__dropdown-menu{
-		border: 1px solid $theme-divider !important;
-		box-shadow: none !important;
-		box-sizing: border-box !important;
-		margin-top: 5px;
-		border-radius: $rounded-6;
-		padding: 8px !important;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		li{
-			padding: 6px 10px;
-			span.option{
-				height: auto;
-				gap: 6px;
-				.avatardiv{
-					margin:0;
-					--avatar-size: 30px !important;
-					line-height: 30px !important;
-					font-size: $text-12 !important;
-				}
-				.option__lineone{
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-			}
-			&:hover,
-			&.vs__dropdown-option--highlight{
-				background-color: $colour-gray-100;
-			}
-			&.vs__no-options{
-				font-size: $text-12;
-				line-height: $leading-16;
-				font-weight: $font-medium;
-				color: $colour-forground;
-				&:hover{
-					background-color: transparent;
-				}
-			}
-		}
-	}
-	.contacts-settings{
-		background-color: $colour-sidebar-bg;
-		padding: 12px 16px;
-		border-top: 1px solid $theme-divider;
-		@include nav-footer;
-		button{
-			&:hover{
-				background-color: $colour-sidebar-link-bg !important;
 			}
 		}
 	}
@@ -736,17 +554,17 @@
 		@include nav-search-base;
 	}
 	.app-navigation-caption{
-		padding: 10px 16px;
-		margin-bottom: 6px;
+		padding: 8px 16px;
+		margin-bottom: 8px;
 		align-items: center;
 		&.app-navigation-caption--heading:not(:first-child){
-			padding: 10px 16px;
+			padding: 8px 16px;
 		}
 		.app-navigation-caption__name{
 			margin: 0;
 			padding: 0;
 			// Titre de groupe : casse normale, 13 px, 600, muted (jamais de capitales espacées).
-			font-size: 13px;
+			font-size: $az-t-meta;
 			line-height: $leading-20;
 			letter-spacing: normal;
 			font-weight: $font-semibold;
@@ -757,14 +575,14 @@
 			padding-block: 0;
 			&:last-of-type{
 				padding-bottom: 12px;
-				padding-top: 10px;
+				padding-top: 8px;
 			}
 		}
 	}
 	.app-navigation-entry__settings{
 		padding: 12px 16px;
 		background-color: $colour-sidebar-bg;
-		gap: 6px;
+		gap: 8px;
 		padding-top: 12px !important;
 		border-top: 1px solid $theme-divider;
 		@include nav-entry-rows;
@@ -780,15 +598,131 @@
 			}
 			.app-navigation-entry .app-navigation-entry-link{
 				.app-navigation-entry__name{
-					margin-top: var(--app-navigation-quota-margin, 5px);
+					margin-top: var(--app-navigation-quota-margin, 4px);
 					line-height: 16px;
 				}
+				// Icône centrée sur le bloc « texte + barre » (et non calée sur le texte, au-dessus du centre ; signalé en
+				// production le 03-12) : centrée dans la hauteur de l'entrée, qui va du haut du texte au bas de la barre.
 				.app-navigation-entry-icon{
-					margin-top: calc(var(--app-navigation-quota-margin, 5px) - 9px);
+					align-self: center;
+					margin-top: 0;
+				}
+			}
+			// Barre : Nextcloud la fait partir après la zone cliquable (34 px à la souris) ; le texte, lui, part à 46 px du
+			// bord de l'entrée (retrait du lien + icône) : à l'ordinateur la barre dépassait de 12 px à gauche sous l'icône
+			// (signalé en production le 03-12 ; au doigt, zone de 44 px, elle tombait juste). Barre alignée sur le texte,
+			// même marge à droite que Nextcloud. Valeur hors grille de 4 : position mesurée du texte.
+			progress.progress-bar{
+				margin-inline-start: 46px;
+				width: calc(100% - 46px - 17px);
+			}
+		}
+	}
+}
+
+// Navigation de la gestion des comptes (/settings/users) : feuille des réglages (autrefois dans la feuille commune,
+// chargée sur toutes les pages).
+@mixin sidebar-comptes {
+	// Menu « Ajouter un groupe » de la navigation des comptes (le seul de la page à porter une saisie) : autrefois
+	// dans la feuille commune, sous un « body:has() » évalué sur toutes les pages (revue de v2 et revue du lot L9a).
+	// La règle visait tous les menus de la page (menu « … » d'une rangée compris) et y bloquait hauteur et défilement
+	// (dernières entrées coupées dans une fenêtre basse, lot L8) : bornée à ce menu, défilement de Nextcloud rendu.
+	.v-popper__inner:has(.action-input__form){
+		padding: 8px !important;
+		border-radius: $rounded-6;
+		height: auto;
+		ul{
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			li{
+				.action-text,
+				.action-input{
+					padding-inline-end: 0;
+					.icon-vue,
+					.action-input__icon-wrapper{
+						display: none !important;
+					}
+					.action-text__text{
+						font-size: $az-t-corps;
+						line-height: $leading-20;
+						font-weight: $font-normal;
+						color: $colour-forground-1;
+					}
+				}
+				.action-input__icon{
+					&:empty{
+						padding: 0;
+					}
+				}
+				&:has(.action-text__text){
+					&:hover{
+						background-color: transparent;
+					}
+				}
+				.action-input__form{
+					margin: 0;
+					padding-inline-end: 0;
+					.action-input__container{
+						display: flex;
+						flex-direction: column;
+						gap: 12px;
+					}
+					.action-input__text-label{
+						padding: 0;
+						font-size: $az-t-corps;
+						line-height: $leading-20;
+						font-weight: $font-normal;
+						color: $colour-forground-1;
+					}
+					.input-field{
+						margin-top: 0;
+						.input-field__main-wrapper{
+							padding: 0;
+							// Saisie : celle du composant champ (survol, focus, erreur, texte ink).
+							input{
+								&::placeholder,
+								+ label{
+									font-size: $az-t-corps;
+									line-height: $leading-20;
+									color: $colour-forground-1;
+									font-weight: $font-normal;
+								}
+								&:focus,
+								&:not(:placeholder-shown){
+									+label{
+										font-size: $text-12;
+									}
+								}
+								&:not(:placeholder-shown){
+									+label{
+										color: $colour-forground-1;
+									}
+								}
+							}
+							button{
+								padding: 0;
+								svg{
+									fill: $colour-forground-1;
+								}
+							}
+						}
+					}
+				}
+				&:has(.action-input__form){
+					margin-bottom: 0 !important;
+					margin-top: 8px;
+					.action-input{
+						padding: 0;
+					}
+					&:hover{
+						background-color: transparent;
+					}
 				}
 			}
 		}
 	}
+	
 	.account-management__navigation .app-navigation__content{
 		background-color: $colour-sidebar-bg;
 		.app-navigation-new{
@@ -797,12 +731,12 @@
 				background-color: $colour-brand;
 				border: 1px solid $colour-brand;
 				box-shadow: none;
-				padding: 8px 12px;
+				padding: 4px 12px; // hauteur de la zone cliquable (38 px avec 8 px)
 				margin: 0;
 				border-radius: $rounded-8;
 				transition: transition-douce();
 				.button-vue__wrapper{
-					gap: 6px;
+					gap: 8px;
 					.button-vue__icon,
 					.icon-vue {
 						@include square(16px);
@@ -815,10 +749,10 @@
 					}
 					.button-vue__text{
 						margin: 0;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground-white;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						padding: 0;
 					}
 				}
@@ -884,333 +818,6 @@
 }
 
 // Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-cookbook {
-	@at-root &:has(.app-cookbook){
-		.app-navigation__body{
-			overflow: hidden;
-			.app-navigation-new{
-				&.create{
-					padding: 0 16px;
-					.button-vue--primary{
-						@include primary-button;
-					}
-				}
-			}
-		}
-		.app-navigation-list{
-			li.action.download{
-				&:hover,
-				&:focus,
-				&:focus-within{
-					background-color: transparent;
-				}
-				.action-input{
-					padding: 0;
-					gap: 6px;
-					align-items: center;
-					.action-input__icon-wrapper{
-						@include square(36px);
-						flex: none;
-						.action-input__icon{
-							@include square(36px);
-							padding: 0;
-							background-position: center;
-							background-size: 16px;
-							filter: $filter-forground-1;
-						}
-					}
-					.action-input__form{
-						padding: 0;
-						flex: 1 1 auto;
-					}
-					.input-field{
-						@include input;
-					}
-					.input-field__trailing-button{
-						&:hover,
-						&:focus,
-						&:focus-visible,
-						&:active{
-							background-color: transparent;
-						}
-					}
-				}
-			}
-		}
-		.app-navigation__content > .app-navigation-new:last-child{
-			@include nav-footer;
-			background-color: $colour-sidebar-bg;
-			button{
-				width: 100%;
-				border: 0;
-				background-color: transparent;
-				height: 40px;
-				.button-vue__wrapper{
-					justify-content: flex-start;
-				}
-				.button-vue__icon:empty{
-					display: none;
-				}
-			}
-		}
-	}
-}
-
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-news {
-	@at-root &:has(.app-news){
-		.app-navigation__body{
-			overflow: hidden;
-			.app-navigation-new{
-				padding: 0 16px;
-				.button-vue--primary{
-					@include primary-button;
-				}
-			}
-			.new-folder-container{
-				margin-top: 12px;
-				padding: 0 16px;
-				
-				.app-navigation-entry{
-					&:hover,
-					&.app-navigation-entry--newItemActive{
-						background-color: transparent !important;
-					}
-					.app-navigation-entry-button{
-						height: 40px;
-						padding: 2px 12px;
-						border-radius: $rounded-6;
-						gap: 6px;
-						background-color: transparent !important;
-						align-items: center;
-						&:hover{
-							background-color: transparent !important;
-						}
-						.app-navigation-entry-icon{
-							width: 36px;
-							height: 36px;
-							.material-design-icon{
-								width: 18px;
-								height: 18px;
-								svg{
-									width: 18px;
-									height: 18px;
-								}
-							}
-						}
-						.newItemContainer{
-							display: flex;
-							.app-navigation-input-confirm{
-								flex: 0;
-								form{
-									padding: 0;
-									input{
-										margin: 0 !important;
-										height: auto !important;
-										min-height: unset;
-										padding: 7px 10px;
-										border-radius: 6px;
-										box-shadow: none;
-										border: 1px solid var(--color-border-maxcontrast);
-										background-color: transparent;
-										outline: 0;
-										font-size: $text-heading-5 !important;
-										line-height: $leading-20;
-										color: $colour-forground;
-										font-weight: $font-medium;
-										&::placeholder{
-											font-size: $text-heading-5 !important;
-											line-height: $leading-20;
-											color: $colour-forground-1;
-											font-weight: $font-medium;
-										}
-									}
-									.button-vue--primary{
-										@include primary-button;
-									}
-									.button-vue--tertiary{
-										@include outline-button;
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-			+.app-navigation-list{
-				padding-top: 4px;
-				.app-navigation-entry__children{
-					&:empty{
-						margin: 0;
-						display: none;
-					}
-				}
-			}
-		}
-		.footer-container{
-			background-color: $colour-sidebar-bg;
-			padding: 12px 16px;
-			border-top: 1px solid $theme-divider;
-			display: flex;
-			flex-direction: column;
-			@include nav-entry-rows;
-		}
-	}
-}
-
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-tables {
-	@at-root &:has(.app-tables){
-		.app-navigation-list{
-			.app-navigation-list__highlight{
-				&:empty{
-					display: none;
-				}
-			}
-			.filter-box{
-				.input-field{
-					padding: 0;
-					@include input;
-				}
-			}
-			ul{
-				display: flex;
-				flex-direction: column;
-				gap: 4px;
-			}
-		}
-	}
-}
-
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-maps {
-	@at-root &:has(.app-maps){
-		.app-navigation-list{
-			.item-disabled,
-			.subitem-disabled{
-				opacity: 1;
-			}
-			.app-navigation-entry__children{
-				--app-navigation-item-child-offset: 0;
-				padding-inline-start: 0;
-			}
-			.app-navigation-new{
-				padding: 0;
-				.button-vue--primary{
-					@include primary-button;
-					width: 100%;
-				}
-			}
-		}
-		.app-navigation__content #{css-module('container')}{
-			background-color: $colour-sidebar-bg;
-			padding: 12px 16px;
-			border-top: 1px solid $theme-divider;
-			#{css-module('header')}{
-				margin: 0;
-				button{
-					padding: 2px 12px !important;
-					margin: 0;
-					border: 0;
-					align-items: center;
-					border-radius: $rounded-6;
-					.button-vue__wrapper{
-						gap: 6px;
-					}
-					.button-vue__icon,
-					.icon-vue{
-						@include square(36px);
-						min-width: unset;
-						min-height: unset;
-					}
-					.button-vue__text{
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground;
-						margin: 0;
-						padding: 0;
-					}
-					&:hover{
-						background-color: $colour-sidebar-link-bg;
-					}
-				}
-			}
-			#{css-module('content')}{
-				padding-top: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 12px;
-				.checkbox-radio-switch{
-					height: auto;
-					@include checkbox-radio-switch-icon;
-				}
-				.checkbox-content{
-					padding: 0;
-					min-height: unset;
-					align-items: center;
-					margin-top: 0;
-					gap: 8px;
-					.checkbox-content__icon{
-						margin: 0;
-					}
-					&:hover{
-						background-color: transparent;
-					}
-					.checkbox-content__wrapper{
-						display: flex;
-						.checkbox-radio-switch__text,
-						.checkbox-content__text{
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							color: $colour-forground;
-							font-weight: $font-medium;
-						}
-					}
-				}
-				button:not(.action-button),
-				.button-vue{
-					@include outline-button;
-					margin: 0;
-					height: auto !important;
-					min-height: unset;
-					width: 100%;
-				}
-				p,
-				label:not(.checkbox-content){
-					margin: 0;
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-normal;
-					color: $colour-forground-1;
-					a{
-						color: $colour-blue-600;
-					}
-				}
-			}
-		}
-		.v-popper__inner{
-			.action-button__icon{
-				width: 16px !important;
-				height: 16px !important;
-				min-width: 16px !important;
-				min-height: 16px !important;
-				flex: none;
-				opacity: 1;
-				mask-size: 16px auto;
-				-webkit-mask-size: 16px auto;
-				&.icon-hand,
-				&.icon-hand-slash,
-				&.icon-reload{
-					background-color: $colour-forground;
-				}
-			}
-		}
-	}
-}
-
-
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
 @mixin sidebar-office {
 	.app-office .app-navigation__content{
 		.app-navigation-list{
@@ -1223,7 +830,7 @@
 @mixin sidebar-activity {
 	.app-activity .app-navigation__content{
 		.app-navigation-list{
-			@include nav-list-base(12px 16px);
+			@include nav-list-base;
 			@include scrollbar;
 		}
 		#{css-module('container')}{
@@ -1239,7 +846,7 @@
 					align-items: center;
 					border-radius: $rounded-6;
 					.button-vue__wrapper{
-						gap: 6px;
+						gap: 8px;
 					}
 					.button-vue__icon,
 					.icon-vue{
@@ -1248,9 +855,9 @@
 						min-height: unset;
 					}
 					.button-vue__text{
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						color: $colour-forground;
 						margin: 0;
 						padding: 0;
@@ -1265,83 +872,35 @@
 				.checkbox-radio-switch{
 					height: auto;
 				}
+				// Lien du flux RSS (lecture seule) : boîte du composant champ (34 px, 44 px et 16 px au doigt, survol et focus) ;
+				// la hauteur, la taille et le filet écrits ici la sortaient de la règle tactile (38 px, 15 px : revue v2).
 				.input-field{
 					margin-top: 22px;
-					.input-field__main-wrapper{
-						padding: 0;
-						input{
-							height: auto !important;
-							min-height: unset;
-							padding: 8px 10px;
-							border-radius: $rounded-6;
-							border: 1px solid var(--color-border-maxcontrast);
-							box-shadow: none;
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							color: $colour-forground;
-							&:focus,
-							&:focus-visible,
-							&:focus-within{
-								border-color: $colour-blue-600;
-								box-shadow: none !important;
-								+label{
-									color: $colour-blue-600;
-								}
-							}
-							+label{
-								background-color: $colour-sidebar-bg;
-								font-size: $text-12;
-								line-height: $leading-16;
-								border-radius: $rounded-6;
-								color: $colour-forground;
-							}
-						}
-						button{
-							background-color: $colour-background;
-							svg{
-								fill: $colour-forground-1;
-								&:hover{
-									fill: $colour-blue-600;
-								}
-							}
-						}
+					.input-field__main-wrapper input + label{
+						background-color: $colour-sidebar-bg;
 					}
 				}
 				.checkbox-content{
-					padding: 0;
-					min-height: unset;
-					align-items: center;
+					--az-case-dense: 1;
 					margin-top: 12px;
-					gap: 8px;
-					.checkbox-content__icon{
-						margin: 0;
-					}
-					&:hover{
-						background-color: transparent;
-					}
 					.checkbox-content__wrapper{
-						display: flex;
-						.checkbox-radio-switch__text{
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							color: $colour-forground;
-							font-weight: $font-medium;
-						}
+						display: flex
 					}
 				}
+				// « Réglages personnels des notifications » : bouton-lien, zone cliquable de Nextcloud (44 px au doigt).
 				a{
 					margin-top: 12px;
-					padding-block: 10px;
+					padding-block: 8px;
 					height: auto !important;
-					min-height: unset;
+					min-height: var(--default-clickable-area);
 					width: 100%;
 					.button-vue__text{
 						margin: 0;
 						padding: 0;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 					}
 					&:hover{
 						background-color: $colour-sidebar-link-bg;
@@ -1354,17 +913,64 @@
 
 // Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
 @mixin sidebar-photos {
+	// Listes déroulantes des filtres de Photos (personnes, lieux…). Dans la feuille commune jusqu'à la 2.0.0 : sur
+	// toute page Photos, TOUTES les listes ouvertes perdaient l'ombre float du composant (filet et
+	// « box-shadow: none » en !important, revue v2 T5). Ici, chargé sur les seules pages de Photos ; filet et ombre
+	// du composant liste.
+	&:has(.photos-filters-input) .vs__dropdown-menu{
+		box-sizing: border-box !important;
+		margin-top: 4px;
+		border-radius: $rounded-6;
+		padding: 8px !important;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		li{
+			padding: 8px 8px;
+			span.option{
+				height: auto;
+				gap: 8px;
+				.avatardiv{
+					margin:0;
+					--avatar-size: 30px !important;
+					line-height: 30px !important;
+					font-size: $text-12 !important;
+				}
+				.option__lineone{
+					font-size: $text-12;
+					line-height: $leading-16;
+					font-weight: $font-normal;
+					color: $colour-forground;
+				}
+			}
+			&:hover,
+			&.vs__dropdown-option--highlight{
+				background-color: $colour-gray-100;
+			}
+			&.vs__no-options{
+				font-size: $text-12;
+				line-height: $leading-16;
+				font-weight: $font-normal;
+				color: $colour-forground;
+				&:hover{
+					background-color: transparent;
+				}
+			}
+		}
+	}
 	.app-photos .app-navigation__content{
 		background-color: $colour-sidebar-bg;
 		.app-navigation__search{
 			padding-inline: 16px;
 			display: flex;
 			flex-direction: column;
+			// Un seul contour, celui de la liste (comme le champ de recherche juste au-dessus : filet du champ, fond
+			// paper) : l'enveloppe en portait un second, collé au premier (filet haut de 2 px, double arc aux coins, fond
+			// du champ de navigation au lieu de celui des champs). Le filtre fait 34 px comme la recherche (36 avec les deux
+			// filets) : la navigation qui suit remonte des 2 px du filet en trop, écarts inchangés.
 			.photos-filters-input{
 				padding-inline: 0;
 				padding-top: 0;
-				border: 1px solid var(--color-border-maxcontrast);
-				border-radius: $rounded-6;
 				width: 100%;
 				.v-select{
 					min-width: unset;
@@ -1378,19 +984,17 @@
 					.vs__selected-options{
 						height: 100%;
 						min-height: unset;
-						padding-inline: 10px !important;
+						padding-inline: 8px !important;
 						input{
 							padding-inline: 0 !important;
 							display: flex;
 							height: 100% !important;
 							width: 100% !important;
-							letter-spacing: $tracking-05;
 							&::placeholder{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground-1 !important;
-								font-weight: $font-medium;
-								letter-spacing: $tracking-05;
+								font-weight: $font-normal;
 								opacity: 1;
 							}
 						}
@@ -1405,24 +1009,20 @@
 				}
 				.vs__dropdown-toggle{
 					box-shadow: none;
-					border: 0;
+					border: 1px solid var(--color-border-maxcontrast);
+					border-radius: $rounded-6;
 					outline: none !important;
 					box-sizing: border-box;
 					width: 100%;
-					background-color: transparent !important;
+					background-color: var(--az-paper) !important;
 					max-height: 100%;
-				}
-				&:has(.vs--open){
-					border: 1px solid var(--color-border-maxcontrast);
-					border-radius: $rounded-6;
-					box-sizing: border-box;
 				}
 			}
 		}
 		.photos-filters-display{
 			display: flex;
 			flex-direction: column;
-			margin-top: 6px;
+			margin-top: 8px;
 			gap: 4px;
 			.photos-filters-display__filter{
 				align-items: start;
@@ -1443,19 +1043,20 @@
 				.nc-chip{
 					margin: 0;
 					background-color: $colour-sidebar-link-bg;
-					gap: 6px;
+					gap: 8px;
 					padding: 4px 8px;
 					border: 1px solid $theme-divider-2;
 					height: auto;
 					border-radius: $rounded-full;
+					// Croix « retirer » : dessin de 16 px, cible de 24 px (marge négative : la pastille ne bouge pas).
 					button{
 						padding: 0;
-						width: 16px !important;
-						height: 16px;
+						width: 24px !important;
+						height: 24px;
 						flex: none;
 						min-width: unset;
 						min-height: unset;
-						margin: 0;
+						margin: -4px;
     							border: 0;
 						.button-vue__wrapper,
 						.button-vue__icon{
@@ -1482,17 +1083,17 @@
 						display: flex;
 						height: auto;
 						align-items: center;
-						gap: 3px;
+						gap: 4px;
 						font-size: $text-12;
 						line-height: $leading-16;
 						color: $colour-forground;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						flex-wrap: wrap;
 						span{
 							font-size: $text-12;
 							line-height: $leading-16;
 							color: $colour-forground;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 						}
 						.nc-datetime{
 							display: flex;
@@ -1503,7 +1104,7 @@
 			}
 		}
 		.app-navigation-list{
-			@include nav-list-base(12px 16px);
+			@include nav-list-base;
 			@include scrollbar;
 		}
 		&:has(.app-navigation__search:empty) .app-navigation-list{
@@ -1539,10 +1140,11 @@
 			}
 			.app-navigation-entry-link,
 			.app-navigation-entry-button{
-				height: 40px;
+				height: auto;
+				min-height: 40px;
 				padding: 2px 12px;
 				border-radius: $rounded-6;
-				gap: 6px;
+				gap: 8px;
 				background-color: transparent !important;
 				align-items: center;
 				&:hover{
@@ -1566,56 +1168,25 @@
 						flex: 0;
 						form{
 							padding: 0;
+							// Renommage d'une catégorie : boîte, couleurs, survol et focus des champs natifs du composant
+							// (#content, composants/_champ.scss, retrait de 12 px compris) ; ici la marge dans la rangée et 16 px
+							// au doigt. Le bouton « Confirmer » (primaire) garde les couleurs du composant bouton.
 							input{
 								margin: 0 !important;
-								height: auto !important;
-								min-height: unset;
-								padding: 7px 10px;
-								border-radius: 6px;
-								box-shadow: none;
-								border: 1px solid var(--color-border-maxcontrast);
-								background-color: transparent;
-								outline: 0;
-								font-size: $text-heading-5 !important;
+								font-size: var(--az-champ-police, #{$az-t-corps}) !important;
 								line-height: $leading-20;
-								color: $colour-forground;
-								font-weight: $font-medium;
+								font-weight: $font-normal;
 								&::placeholder{
-									font-size: $text-heading-5 !important;
-									line-height: $leading-20;
 									color: $colour-forground-1;
-									font-weight: $font-medium;
 								}
 							}
-							.button-vue--primary{
-								@include primary-button;
-								color: $colour-forground-white;
-								.material-design-icon svg,
-								.material-design-icon__svg{
-									filter: none;
-									fill: $colour-forground-white !important;
-									color: $colour-forground-white;
-								}
-								&:hover{
-									color: $colour-blue-600;
-									.material-design-icon svg,
-									.material-design-icon__svg{
-										fill: $colour-blue-600 !important;
-										color: $colour-blue-600;
-									}
-								}
-								&:active{
-									background-color: $colour-brand;
-									color: $colour-forground-white;
-									.material-design-icon svg,
-									.material-design-icon__svg{
-										fill: $colour-forground-white !important;
-										color: $colour-forground-white;
-									}
-								}
+							// « Confirmer » (bouton principal du champ : blanc, icône profonde) : sans le filtre qui blanchit les
+							// icônes des boutons de la navigation (icône blanche sur le bouton blanc, invisible).
+							.button-vue--primary svg{
+								filter: none;
 							}
 							.button-vue--tertiary{
-								@include outline-button;
+								@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-svg;
 							}
 						}
 					}
@@ -1627,6 +1198,19 @@
 
 // Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
 @mixin sidebar-contacts {
+	// Pied du rail (« Paramètres de Contacts ») : dans la feuille de Contacts, au même poids qu'avant (il était dans
+	// la feuille commune, chargée sur toutes les pages).
+	.contacts-settings{
+		background-color: $colour-sidebar-bg;
+		padding: 12px 16px;
+		border-top: 1px solid $theme-divider;
+		@include nav-footer;
+		button{
+			&:hover{
+				background-color: $colour-sidebar-link-bg !important;
+			}
+		}
+	}
 	@at-root &:has(.app-contacts){
 		.app-navigation-caption{
 			margin-top: 0 !important;
@@ -1646,69 +1230,6 @@
 }
 
 // Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-mail {
-	@at-root &:has(.app-mail){
-		.mail-navigation__new-message-button{
-			padding: 0;
-			gap: 8px;
-			.button-vue--vue-secondary{
-				@include primary-button;
-				--button-size: 36px;
-				flex: 1 1 auto;
-			}
-			.refresh__button{
-				&.button-vue{
-					@include outline-button;
-					@include square(36px);
-					--button-size: 36px;
-					min-width: 36px;
-					padding: 0;
-					flex: none;
-					.button-vue__wrapper{
-						justify-content: center;
-					}
-				}
-			}
-		}
-		.mail-navigation .app-navigation__content{
-			> .app-navigation__list ~ *{
-				width: 100%;
-				margin: 0;
-				padding: 2px 16px;
-				border: 0;
-				background-color: $colour-sidebar-bg;
-				@include nav-entry-rows;
-				.app-navigation-entry{
-					width: 100%;
-				}
-				.outbox,
-				.mail-settings__button{
-					margin: 0;
-					padding: 0;
-				}
-			}
-			> .app-navigation__list + *{
-				padding-top: 12px;
-				border-top: 1px solid $theme-divider;
-			}
-			> .app-navigation__list ~ :last-child{
-				padding-bottom: 12px;
-			}
-		}
-		.mail-navigation .counter-bubble__counter{
-			&,
-			&.counter-bubble__counter--highlighted{
-				background-color: transparent !important;
-				font-size: $text-heading-5;
-				line-height: $leading-20;
-				font-weight: $font-medium;
-				color: $colour-forground !important;
-			}
-		}
-	}
-}
-
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
 @mixin sidebar-forms {
 	@at-root &:has(.app-forms){
 		.app-navigation__body{
@@ -1716,9 +1237,6 @@
 			.app-navigation-new{
 				padding: 0;
 				margin-bottom: 16px;
-				.button-vue--primary{
-					@include primary-button;
-				}
 			}
 			.app-navigation-caption{
 				padding-inline: 0;
@@ -1732,7 +1250,7 @@
 				li{
 					padding: 0;
 					.list-item{
-						padding: 3px 12px;
+						padding: 4px 12px;
 					}
 				}
 			}
@@ -1746,7 +1264,8 @@
 		.app-navigation-entry-edit{
 			padding: 4px 0;
 			.input-field{
-				@include input;
+				@extend %az-champ-saisie;
+				@extend %az-champ-colle;
 				.input-field__main-wrapper{
 					input{
 						+label{
@@ -1822,7 +1341,7 @@
 					align-items: center;
 					border-radius: $rounded-6;
 					.button-vue__wrapper{
-						gap: 6px;
+						gap: 8px;
 					}
 					.button-vue__icon,
 					.icon-vue{
@@ -1831,9 +1350,9 @@
 						min-height: unset;
 					}
 					.button-vue__text{
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-semibold;
 						color: $colour-forground;
 						margin: 0;
 						padding: 0;
@@ -1856,10 +1375,16 @@
 						gap: 8px;
 						margin: 0;
 						padding: 0;
+						// Libellé trop long pour la colonne (« Aujourd'hui », « Cette semaine » à côté de la liste) :
+						// coupé avec « … » plutôt que rogné en pleine lettre.
 						label{
-							font-size: $text-heading-5;
+							display: block;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							white-space: nowrap;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 							color: $colour-forground;
 						}
 						.material-design-icon{
@@ -1874,19 +1399,15 @@
 						}
 						.label-container{
 							flex: 1;
+							min-width: 0;
 						}
+						// Boîte, hauteur, survol et focus : champs natifs du composant (composants/_champ.scss) ;
+						// 16 px au doigt (pas d'agrandissement sur iPhone).
 						select{
-							height: 34px;
-							min-height: unset;
 							margin: 0;
 							padding: 0 8px;
-							border: 1px solid var(--color-border-maxcontrast);
-							border-radius: $rounded-6;
-							background-color: transparent;
-							box-shadow: none;
-							font-size: $text-heading-5;
+							font-size: var(--az-champ-police, #{$az-t-corps});
 							line-height: $leading-20;
-							color: $colour-forground;
 						}
 						&:first-child{
 							select{
@@ -1910,25 +1431,94 @@
 // Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
 @mixin sidebar-calendar {
 	@at-root &:has(.app-calendar){
+		// Entrée épinglée « Paramètres de l'Agenda » : rangée de la navigation (comme nav-entry-rows), mais
+		// l'icône (Material, fill: currentColor) prend la couleur du texte au lieu d'un filtre de coloration.
+		// Résidu volontaire plutôt que nav-entry-rows paramétré : le mixin complet (toutes ses variantes de lien,
+		// d'actions et de compteur, sans objet pour cette entrée unique) ajoutait 5,2 Ko et portait la feuille de
+		// l'Agenda à 96,9 Ko, au-delà de son budget de 90 Ko (revue du 30-11, M3).
 		.navigation-calendar-settings{
 			padding: 12px 16px;
 			background-color: $colour-sidebar-bg;
 			border-top: 1px solid $theme-divider;
-			@include nav-entry-rows;
+			gap: 2px;
+			.app-navigation-entry{
+				// 40 px à la souris ; au doigt, la zone cliquable (44 px), tablette comprise, comme nav-entry-rows (socle, T3).
+				min-height: max(40px, var(--default-clickable-area));
+				border-radius: $rounded-8;
+				&::before{
+					display: none;
+				}
+				.app-navigation-entry-link{
+					min-height: max(40px, var(--default-clickable-area));
+					padding: 0 12px 0 8px;
+					gap: 4px;
+					align-items: center;
+					border-radius: $rounded-8;
+				}
+				.app-navigation-entry__name{
+					font-size: $az-t-corps;
+					line-height: $leading-20;
+					font-weight: $font-semibold;
+				}
+				.app-navigation-entry__name,
+				.app-navigation-entry-icon{
+					color: $colour-forground-1;
+				}
+				.app-navigation-entry-icon{
+					@include square(34px);
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					flex: none;
+					svg{
+						@include square(18px);
+						flex-shrink: 0;
+						// Aucun filtre, au repos comme au survol (la feuille commune en pose sur les icônes de
+						// navigation survolées) : l'icône suit la couleur du texte.
+						filter: none;
+					}
+				}
+				&:hover,
+				&:focus-within{
+					background-color: $colour-sidebar-link-bg !important;
+					:is(.app-navigation-entry__name, .app-navigation-entry-icon){
+						color: $colour-forground;
+					}
+				}
+				&.active,
+				&.active:hover,
+				&.active:focus-within{
+					background-color: $colour-primary-50 !important;
+					box-shadow: inset var(--azure-liseret, 3px) 0 0 $colour-brand;
+					:is(.app-navigation-entry__name, .app-navigation-entry-icon){
+						color: $colour-forground;
+					}
+				}
+			}
 		}
 		.app-navigation-header{
 			padding: 12px 16px 0;
 			.app-navigation-search{
 				padding: 0;
-				margin-bottom: 10px;
+				margin-bottom: 8px;
 			}
 			.datepicker-button-section{
 				width: 100%;
 				min-width: 0;
 				align-items: center;
-				border: 1px solid $theme-divider;
+				// Contour des champs (celui du filtre juste au-dessus) : le filet line ne faisait que 1,6:1 sur le rail.
+				border: 1px solid var(--color-border-maxcontrast);
 				border-radius: $rounded-6;
-				overflow: hidden;
+				// Pas de « overflow: hidden » : le mini-calendrier (menu du sélecteur de date, posé dans ce groupe)
+				// était rogné, donc invisible, au clic sur la date. Les boutons des bouts prennent eux-mêmes l'arrondi.
+				// Bouts du groupe : l'arrondi du groupe (__left est toujours à gauche, même de droite à gauche : l'Agenda
+				// échange les classes).
+				.datepicker-button-section__left{
+					border-radius: $rounded-6 0 0 $rounded-6 !important;
+				}
+				.datepicker-button-section__right{
+					border-radius: 0 $rounded-6 $rounded-6 0 !important;
+				}
 				.datepicker-button-section__left,
 				.datepicker-button-section__right{
 					flex: none;
@@ -1936,7 +1526,6 @@
 					min-width: unset;
 					min-height: unset;
 					border: 0;
-					border-radius: 0 !important;
 					background-color: transparent !important;
 					.button-vue__icon,
 					.material-design-icon{
@@ -1952,16 +1541,18 @@
 					&:active{
 						background-color: transparent !important;
 					}
-					// Survol et focus clavier : marche canvas-alt sur la partie visée ; l'anneau de
-					// focus est porté par le groupe (celui du bouton serait rogné par ses coins).
+					// Survol et focus clavier : marche canvas-alt sur la partie visée. Au focus clavier s'y ajoute
+					// l'anneau du composant bouton (2 px --az-focus) sur la flèche elle-même, tracé à l'intérieur (à
+					// 2 px de la forme, il chevauchait le contour du groupe) : il suit les coins de la flèche et
+					// désigne la partie visée, ce que le survol ne fait pas (sans anneau, le décalage est sans effet).
 					&:hover,
 					&:focus-visible{
-						outline: 0 !important;
-						box-shadow: none !important;
+						outline-offset: -2px;
 						background-color: $colour-sidebar-link-bg !important;
 					}
 				}
-				&:has(:focus-visible){
+				// Date (champ du milieu) au focus clavier : le contour de champ, porté par le groupe.
+				&:has(.datepicker-button-section__datepicker :focus-visible){
 					border-color: $colour-blue-600;
 					box-shadow: 0 0 0 1px $colour-blue-600;
 				}
@@ -1976,9 +1567,9 @@
 						border-radius: 0 !important;
 						background-color: transparent !important;
 						box-shadow: none !important;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 						color: $colour-forground;
 						cursor: pointer;
 						&:hover,
@@ -1990,17 +1581,12 @@
 			}
 		}
 		.new-event-today-view-section{
-			margin-top: 10px;
-			gap: 6px;
-			.button-vue--primary{
-				@include primary-button;
-			}
-			.button-vue--secondary{
-				@include outline-button;
-			}
+			margin-top: 8px;
+			gap: 8px;
 			.action-item{
 				button{
-					@include outline-button;
+					// Aspect secondaire sans filtre d'icône en image (l'Agenda n'a que des icônes Material).
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
 				}
 			}
 			
@@ -2018,400 +1604,3 @@
 	}
 }
 
-// Navigation propre à l'app : incluse par scss/azure-app-*.scss, chargée sur ses seules pages.
-@mixin sidebar-collectives {
-	@at-root &:has(.app-collectives){
-		.page-list-headerbar{
-			@include nav-search-base;
-			// The wrapper keeps these declarations after the mixin's nested rules without a Sass warning.
-			// stylelint-disable-next-line no-duplicate-selectors
-			& {
-				flex-direction: row;
-				align-items: center;
-				min-height: unset;
-				margin-inline-end: 0;
-				padding-bottom: 12px;
-			}
-			.page-filter{
-				padding-bottom: 0;
-				.input-field{
-					margin-block-start: 0;
-				}
-				input{
-					&::placeholder{
-						opacity: 0;
-					}
-					+ label{
-						margin-inline: 8px;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground-1;
-						background-color: $colour-sidebar-bg;
-					}
-					&:focus,
-					&:not(:placeholder-shown){
-						+ label{
-							font-size: $text-12;
-							line-height: $leading-16;
-						}
-					}
-					&:focus,
-					&:focus-visible{
-						+ label{
-							color: $colour-blue-600;
-						}
-					}
-				}
-			}
-			> .action-item,
-			> button{
-				@include square(36px);
-				flex-shrink: 0;
-			}
-			> .action-item button,
-			> button{
-				@include square(36px);
-				min-width: unset;
-				min-height: unset;
-				padding: 0;
-				border: 1px solid $theme-divider;
-				border-radius: $rounded-6;
-				background-color: transparent;
-				svg{
-					@include square(16px);
-					filter: $filter-forground;
-				}
-				&:hover,
-				&:focus,
-				&:focus-visible,
-				&:active,
-				&[aria-expanded="true"]{
-					background-color: transparent !important;
-					border-color: $theme-divider;
-				}
-			}
-		}
-		.page-list-item-actions{
-			align-items: center;
-		}
-		.page-list-home{
-			padding: 4px 16px 0;
-		}
-		.action-button--user-bubble{
-			align-items: center;
-			gap: 12px;
-			min-height: 36px;
-			padding: 8px 12px;
-			line-height: $leading-20;
-			> .material-design-icon{
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: 16px;
-				height: 16px;
-				flex-shrink: 0;
-				svg{
-					@include square(16px);
-					filter: $filter-forground-1;
-				}
-			}
-			> div{
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				min-width: 0;
-			}
-			.timestamp{
-				font-size: $text-12;
-				line-height: $leading-16;
-				color: $colour-forground-1;
-				white-space: nowrap;
-			}
-			.user-bubble__wrapper{
-				display: flex;
-				align-items: center;
-			}
-			.user-bubble__content{
-				align-items: center;
-				background-color: $colour-gray-100;
-				.user-bubble__name{
-					color: $colour-forground;
-					font-size: $text-12;
-					line-height: $leading-16;
-					font-weight: $font-medium;
-				}
-			}
-		}
-		.v-popper__inner:has(.action--user-bubble){
-			.action-checkbox{
-				align-items: center;
-				gap: 12px;
-				min-height: 36px;
-				padding: 8px 12px;
-				.action-checkbox__icon{
-					@include square(16px);
-					min-width: unset;
-					svg{
-						@include square(16px);
-						fill: $colour-forground;
-					}
-				}
-				.action-checkbox__text{
-					padding: 0;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground;
-				}
-			}
-		}
-		.v-popper__inner ul:has(> li.toggle-button){
-			display: flex;
-			flex-direction: column;
-			gap: 4px;
-			li{
-				margin: 0 !important;
-			}
-		}
-		.page-trash{
-			@include nav-footer;
-			background-color: $colour-sidebar-bg;
-			margin-top: auto;
-			.page-trash-button{
-				width: 100%;
-				border: 0;
-				background-color: transparent;
-				.button-vue__wrapper{
-					justify-content: flex-start;
-				}
-				.button-vue__icon,
-				.button-vue__text{
-					margin-inline-start: 0;
-				}
-				.button-vue__text{
-					font-weight: $font-medium;
-				}
-				svg{
-					filter: $filter-forground;
-				}
-				&:hover,
-				&:focus,
-				&:focus-visible,
-				&:active{
-					background-color: $colour-sidebar-link-bg !important;
-				}
-			}
-		}
-		.collective-selector{
-			padding: 12px 16px 0;
-			background-color: $colour-sidebar-bg;
-			.collective-selector-trigger-row{
-				padding-inline-start: 0;
-			}
-			.collective-selector-trigger{
-				padding: 2px 12px;
-				border: 0;
-				border-radius: $rounded-6;
-				height: auto;
-				min-height: unset;
-				background-color: transparent;
-				.button-vue__wrapper{
-					justify-content: flex-start;
-					gap: 6px;
-				}
-				.button-vue__icon{
-					@include square(36px);
-				}
-				.button-vue__text{
-					gap: 6px;
-					margin: 0;
-					padding: 0;
-				}
-				.collective-selector-icon{
-					@include square(36px);
-					font-size: $text-heading-4;
-					svg{
-						@include square(18px);
-						filter: $filter-forground;
-					}
-				}
-				.collective-selector-label{
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					font-weight: $font-medium;
-					color: $colour-forground;
-				}
-				.collective-selector-chevron{
-					svg{
-						@include square(18px);
-						filter: $filter-forground;
-					}
-				}
-				&:hover,
-				&:focus,
-				&:focus-visible,
-				&:active,
-				&[aria-expanded="true"]{
-					background-color: $colour-sidebar-link-bg !important;
-				}
-			}
-			.collective-selector-actions{
-				--open-background-color: transparent;
-				button{
-					&:hover,
-					&:focus,
-					&:focus-visible,
-					&:active,
-					&[aria-expanded="true"]{
-						background-color: transparent !important;
-					}
-				}
-			}
-		}
-		.v-popper__inner:has(.collective-selector-popover-content){
-			padding: 8px;
-			border-radius: $rounded-8;
-			box-shadow: $box-shadow-3;
-			.collective-selector-popover-content{
-				gap: 4px;
-				.app-navigation-caption{
-					padding: 8px 12px;
-					margin: 0;
-					.app-navigation-caption__name{
-						margin: 0;
-						padding: 0;
-						font-size: 13px;
-						line-height: $leading-20;
-						letter-spacing: normal;
-						font-weight: $font-semibold;
-						color: $colour-forground-1;
-						text-transform: none;
-					}
-				}
-				.collective-selector-divider{
-					margin: 0;
-					border-top-color: $theme-divider;
-				}
-				.app-navigation-entry{
-					margin: 0;
-					width: 100%;
-					border-radius: $rounded-6;
-					background-color: transparent;
-					a,
-					.app-navigation-entry-link{
-						height: 38px;
-						min-height: 38px;
-						padding: 0 12px;
-						gap: 8px;
-						align-items: center;
-						border-radius: $rounded-6;
-					}
-					&:hover,
-					&.active{
-						background-color: $secondary-card-bg !important;
-						a,
-						.app-navigation-entry-link{
-							background-color: transparent !important;
-						}
-						.app-navigation-entry__name{
-							color: $colour-forground;
-						}
-					}
-					&::before{
-						display: none;
-					}
-				}
-				.new-collective-button,
-				#collectives-trash,
-				.collective-selector-global-settings{
-					padding: 0 !important;
-					margin: 0;
-				}
-				.collective-selector-global-settings{
-					.input-field{
-						@include input;
-						margin: 8px 0 4px;
-						padding-inline: 4px;
-						.input-field__main-wrapper{
-							input{
-								height: 36px !important;
-								font-size: $text-heading-5;
-								font-weight: $font-medium;
-								color: $colour-forground;
-							}
-							label{
-								margin-inline: 8px;
-								background-color: $colour-background;
-							}
-						}
-					}
-				}
-				button{
-					width: 100%;
-					height: auto;
-					min-height: unset;
-					padding: 8px 12px !important;
-					border-radius: $rounded-6;
-					background-color: transparent;
-					.button-vue__wrapper{
-						justify-content: flex-start;
-						gap: 8px;
-					}
-					&:hover,
-					&:focus,
-					&:focus-visible,
-					&:active{
-						background-color: $secondary-card-bg !important;
-					}
-				}
-				.button-vue__icon,
-				.app-navigation-entry-icon{
-					width: 16px;
-					height: 16px;
-					min-width: unset;
-					min-height: unset;
-					flex: none;
-					.icon-vue,
-					.material-design-icon{
-						width: 16px;
-						height: 16px;
-						min-width: unset;
-						min-height: unset;
-					}
-					svg{
-						width: 16px;
-						height: 16px;
-						filter: $filter-forground;
-					}
-				}
-				.button-vue__text,
-				.app-navigation-entry__name{
-					margin: 0;
-					padding: 0;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground;
-					font-weight: $font-normal !important;
-				}
-			}
-		}
-		.page-filter-tags{
-			&:has(.page-tags:empty){
-				display: none;
-			}
-			.page-tags{
-				&:empty{
-					display: none;
-				}
-			}
-		}
-		.app-navigation-entry__children{
-			&:empty{
-				display: none;
-			}
-		}
-		.page-list{
-			padding: 0 16px;
-		}
-	}
-}

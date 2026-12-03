@@ -6,6 +6,7 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/champ';
 
 @mixin sharing {
 	&#{reglage(sharing)}{
@@ -14,13 +15,23 @@
 				padding:20px 0;
 				p{
 					margin-top: 0;
-					@include secondary-checkbox;
+					// Libellé d'une case du cœur (dessin : scss/composants/_case.scss).
+					input.checkbox + label{
+						color: $colour-forground;
+						em{
+							color: $colour-forground-1;
+						}
+					}
 				}
 				.share-folder{
 					margin-top: 20px;
 					form{
+						// Libellé posé sur le contour plus long que le champ de 300 px de Nextcloud (A-18 :
+						// « Définir le dossier par défaut pour les partages acceptés » abrégé) : 400 px.
 						.input-field{
-							@include input;
+							@extend %az-champ-saisie;
+							@extend %az-champ-colle;
+							max-width: 400px;
 							@media (max-width: $bp-512) {
 								width: 100%;
 								max-width: 100%;
@@ -33,32 +44,21 @@
 				padding:0 0 20px;
 				border-bottom: 1px solid $theme-divider;
 				h2{
-					gap: 6px;
-					.settings-section__info{
-						width: 16px;
-						height: 16px;
-						display: block;
-						margin: 0;
-						svg{
-							width: 16px;
-							height: 16px;
-							fill: $colour-forground;
-						}
-					}
+					gap: 8px;
 				}
 				.input-field{
-					@include input(16px);
+					@extend %az-champ-saisie;
+					margin-top: 16px;
 				}
 				.social-button{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $font-normal;
 					color: $colour-forground;
 					// Boutons en ligne dans un paragraphe : l'écart est porté à droite de chacun (et non
 					// à gauche sauf le premier), pour que chaque ligne repliée commence au même bord
 					// (au téléphone, les lignes suivantes étaient décalées de 7,5 px).
 					.button-vue--secondary{
-						@include outline-button;
 						width: fit-content !important;
 						margin-top: 8px;
 						margin-inline: 0 8px;

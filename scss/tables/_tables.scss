@@ -1,0 +1,33 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Tables (2.5, mêmes versions sur Nextcloud 34 et 35).
+ * 2.0.0 : feuille réécrite. Navigation, tableau, boutons, champs, listes, menus et fenêtres viennent des composants
+ * communs du thème ; la 1.x ne posait qu'une retouche de la navigation, couverte par le composant : retirée.
+ */
+@use '../variables' as *;
+
+@mixin tables {
+	// Fenêtres NcDialog de Tables (« Créer une ligne », « Paramètres du tableau », import…) : Tables ajoute 20 px autour
+	// du contenu, en plus de la marge du composant fenêtre ; le contenu était à 37 px du bord, le titre à 17 px. Les
+	// côtés s'alignent sur le titre (haut et bas gardés).
+	.modal-container .dialog__content > .modal__content {
+		padding-inline: 0;
+		margin-inline: 0;
+	}
+	// Pagination sous le tableau (« Page 1 / 1 », lignes par page, flèches) : Tables l'interdit de rétrécir
+	// (flex-shrink: 0) dans une rangée centrée ; au téléphone, elle dépassait de l'écran des deux côtés (première et
+	// dernière flèches rognées ; mesuré aussi SANS le thème : 505 px pour 390). Bornée à la largeur disponible, elle passe
+	// à la ligne (Tables lui donne déjà flex-wrap: wrap).
+	.pagination-block > .pagination-items {
+		flex-shrink: 1;
+		min-width: 0;
+		max-width: 100%;
+		// Numéro de page et lignes par page : Tables fixe leur boîte à 36 px de haut ; le champ du thème (44 px au doigt)
+		// en débordait et touchait la rangée suivante une fois la pagination sur deux rangées. Hauteur du contenu.
+		> .page-number {
+			height: auto;
+		}
+	}
+}

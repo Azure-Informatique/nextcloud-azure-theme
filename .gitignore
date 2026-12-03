@@ -2,10 +2,11 @@
 # SPDX-FileCopyrightText: 2026 Azure Informatique
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Build output, rebuilt by `npm run build` (css/ from scss/, js/page/ and js/azure-has.js from src/)
+# Build output, rebuilt by `npm run build` (css/ from scss/, js/azure-has.js from src/azure-has.js)
 /css/
-/js/page/
 /js/azure-has.js
+# Ancien bundle webpack de la page de présentation (retirée en 2.0.0) : laissé par les compilations antérieures.
+/js/page/
 # App Store package, written by `make appstore`
 /build/
 

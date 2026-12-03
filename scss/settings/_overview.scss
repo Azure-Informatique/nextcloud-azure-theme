@@ -6,6 +6,8 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/selection';
 
 @mixin overview {
     &#{reglage(overview)}{
@@ -28,7 +30,7 @@
                 font-size: $text-heading-4;
                 line-height: $leading-20;
                 color: $colour-forground;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 margin-bottom: 16px;
             }
         }
@@ -40,7 +42,7 @@
                 padding-block: 8px;
                 border-bottom: 1px solid $theme-divider;
                 border-radius: 0;
-                gap: 6px;
+                gap: 8px;
                 &:first-child{
                     padding-top: 0;
                 }
@@ -58,10 +60,10 @@
                     padding: 0;
                     gap: 4px;
                     .settings-setup-checks-item__name{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground;
-                        font-weight: $font-medium;
+                        font-weight: $az-g-liste;
                     }
                     .settings-setup-checks-item__description{
                         font-size: $text-13;
@@ -85,14 +87,14 @@
         }
         .settings-security-warnings__hint,
         .settings-security-warnings__footer{
-            font-size: $text-heading-5;
+            font-size: $az-t-corps;
             line-height: $leading-20;
             color: $colour-forground-1;
             font-weight: $font-normal;
             a{
                 text-decoration: underline;
                 color: $colour-forground;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 transition: transition-douce();
                 &:hover{
                     color: $colour-blue-600;
@@ -110,13 +112,13 @@
                     margin-bottom: 16px;
                 }
                 p{
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                     color: $colour-forground;
-                    font-weight: $font-medium;
+                    font-weight: $font-normal;
                     margin-bottom: 0;
                     strong{
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                         a{
                             transition: transition-douce();
                             &:hover{
@@ -136,17 +138,17 @@
                 > * + :not(.icon-info){
                     margin-top: 8px;
                 }
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
                 color: $colour-forground;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 padding-bottom: 20px;
                 border-bottom: 1px solid $theme-divider;
                 max-width: 100% !important;
                 .icon-info{
                     display: inline-block;
                     vertical-align: middle;
-                    padding: 0px 9px;
+                    padding: 0px 8px;
                 }
                 p{
                     margin-bottom: 0 !important;
@@ -159,11 +161,11 @@
                         margin: 0 !important;
                         li{
                             a{
-                                font-size: $text-heading-5;
+                                font-size: $az-t-corps;
                                 line-height: $leading-20;
-                                font-weight: $font-medium;
+                                font-weight: $font-normal;
                                 color: $colour-forground;
-                                transition: color $duree-douce ease-in-out;
+                                transition: transition-douce();
                                 &:hover{
                                     color: $colour-blue-600;
                                 }
@@ -174,7 +176,7 @@
                 div{
                     display: flex;
                     flex-direction: column;
-                    gap: 6px;
+                    gap: 8px;
                     a{
                         &.button{
                             display: flex;
@@ -184,7 +186,7 @@
                             border: 1px solid $theme-divider;
                             background-color: transparent;
                             font-weight: $font-normal;
-                            font-size: $text-heading-5;
+                            font-size: $az-t-corps;
                             line-height: $leading-20;
                             color: $colour-forground;
                             transition: transition-douce();
@@ -210,7 +212,7 @@
                 margin-bottom: 16px;
             }
             p{
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
                 font-weight: $font-normal;
                 color: $colour-forground-1;
@@ -220,7 +222,7 @@
                         display: block;
                         margin-top: 16px;
                         color: $colour-forground;
-                        font-weight: $font-medium;
+                        font-weight: $font-normal;
                         transition: transition-douce();
                         &:hover{
                             color: $colour-blue-600;
@@ -230,15 +232,15 @@
             }
             .update-channel-selector{
                 gap: 8px !important;
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 color: $colour-forground;
                 margin-bottom: 16px;
                 .action-item{
                     .v-popper{
                         button{
-                            @include outline-button;
+                            @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
                             .button-vue__wrapper{
                                 flex-direction: row-reverse;
                             }
@@ -247,8 +249,12 @@
                 }
             }
             .v-select{
-                @include select-field;
-                @include select-box;
+                @extend %az-liste-libelle;
+                @extend %az-liste-boite;
+                @extend %az-liste-valeur;
+                @extend %az-liste-sans-marge;
+                @extend %az-liste-boite;
+                @extend %az-liste-valeur;
                 .vs__selected{
                     border: 0 !important;
                     background-color: transparent !important;

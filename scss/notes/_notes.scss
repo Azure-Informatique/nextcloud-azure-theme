@@ -4,8 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 @use '../variables' as *;
+@use '../ui/detail-sidebar' as detail;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
+@use '../files/files' as files;
+
 
 @mixin notes-help-mobile {
 	display: flex;
@@ -16,7 +22,7 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: 12px;
-			margin-inline-start: -10px;
+			margin-inline-start: -8px;
 		}
 		.badge {
 			margin: 0;
@@ -29,7 +35,7 @@
 			height: 60px;
 			margin: 0;
 			&.badge-playstore-fix {
-				padding: 10px;
+				padding: 8px;
 			}
 		}
 	}
@@ -37,6 +43,9 @@
 
 @mixin notes-main {
 	.app-notes {
+		// Barre latérale d'une note (Partage, Versions, Détails) : titre et détails à 4 px du bord ; marges de 12 px
+		// (contenu d'un flottant), comme dans Formulaires et Signets.
+		@include detail.marges-contenu;
 		main.app-content {
 			background-color: $main-page-bg;
 			.splitpanes__splitter {
@@ -53,25 +62,26 @@
 					border-bottom: 1px solid $theme-divider;
 					.content-list__actions {
 						padding-inline-start: 36px;
+						// Au doigt : « Nouvelle note » à 12 px du disque de navigation (il finit à 52 px du bord ; 0 px avant,
+						// signalé en production le 03-12) : 16 + 36 = 52, plus 12.
+						@media (pointer: coarse) {
+							padding-inline-start: 48px;
+						}
 						.button-vue--primary {
-							@include primary-button;
-							--button-size: 34px;
 							width: 100%;
 						}
 					}
 					.input-field {
-						@include input;
-						.input-field__main-wrapper {
-							height: 34px;
-							input {
-								padding: 0 10px;
-							}
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
+						.input-field__main-wrapper input {
+							padding: 0 8px;
 						}
 					}
 				}
 				@include scrollbar($thumb-colour: $colour-scrollbar-main);
 				.notes-list {
-					padding: 6px 8px;
+					padding: 8px 8px;
 				}
 				> .name {
 					margin: 0;
@@ -85,13 +95,13 @@
 				.content-list__search-more {
 					padding: 8px;
 					.button-vue {
-						@include outline-button;
-						--button-size: 34px;
+						@extend %az-bouton-couleurs, %az-bouton-forme;
+						@extend %az-aspect-secondaire-svg;
 						width: 100%;
 						.button-vue__text {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 						}
 					}
 				}
@@ -104,11 +114,12 @@
 				.list-item__wrapper {
 					padding: 2px 0;
 					.list-item {
-						height: 36px;
-						padding: 8px 10px;
+						// 36 px à la souris, la zone cliquable au doigt (44 px) : la rangée et son bouton « … ».
+						height: max(36px, var(--default-clickable-area));
+						padding: 8px 8px;
 						border-radius: $rounded-6;
 						background-color: transparent;
-						transition: background-color $duree-douce ease-in-out;
+						transition: transition-douce();
 						&::before {
 							display: none;
 						}
@@ -133,6 +144,11 @@
 									height: 18px;
 								}
 							}
+							// Étoile des favoris : Notes la peint en #FC0 (1,6:1 sur paper) ; ambre de la charte, comme
+							// l'étoile des favoris de Fichiers.
+							> .star-icon svg {
+								fill: $colour-yellow;
+							}
 						}
 						.list-item-content {
 							padding-inline-start: 0;
@@ -144,9 +160,9 @@
 						}
 					}
 					.list-item-content__name {
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
-						font-weight: $font-medium;
+						font-weight: $az-g-liste;
 						color: $colour-forground;
 					}
 					.list-item-content__subname,
@@ -155,16 +171,23 @@
 						line-height: $leading-16;
 						color: $colour-forground-1;
 					}
+					// Bouton « … » de la rangée : rond (bouton d'icône seule), 28 px à la souris dans la rangée de 36 px,
+					// zone cliquable au doigt (44 px, posé sur les marges de la rangée).
 					.list-item-content__actions {
 						margin-block: -4px;
+						@media not ((hover: hover) and (pointer: fine)) {
+							margin-block: -12px;
+						}
 						.button-vue {
-							--button-size: 28px;
-							width: 28px;
-							height: 28px;
-							min-width: 28px;
-							min-height: 28px;
-							border-radius: $rounded-6;
+							border-radius: $rounded-full;
 							background-color: transparent;
+							@media (hover: hover) and (pointer: fine) {
+								--button-size: 28px;
+								width: 28px;
+								height: 28px;
+								min-width: 28px;
+								min-height: 28px;
+							}
 							.material-design-icon {
 								svg {
 									width: 16px;
@@ -174,31 +197,37 @@
 							}
 						}
 					}
+					// Note ouverte : sélection de la charte (teinte + liseré), distincte du survol.
 					&.list-item__wrapper--active {
 						.list-item {
-							background-color: $colour-gray-100;
+							@include files.rangee-active;
 						}
 					}
 				}
 			}
 			.app-content-details {
 				background-color: $main-page-bg;
+				// Boutons ronds de l'éditeur (Notes 6 : « Échec de l'enregistrement », NcActions .action-error) : le bouton
+				// lui-même porte l'aspect ; celui de l'échec en danger (rouge plein), jamais recouvert d'un fond paper.
+				// Déclencheur de NcActions sous div.v-popper (sélecteur descendant). Échec et conflit : Notes 6 n'y met
+				// qu'une action, que NcActions rend en NcButton en ligne, qui porte lui-même .action-error.
 				.action-buttons {
-					.action-item__menutoggle {
-						@include outline-button;
-						--button-size: 32px;
+					.action-item:not(.action-error) .action-item__menutoggle {
+						@extend %az-bouton-couleurs, %az-bouton-forme;
+						@extend %az-aspect-secondaire-svg;
 						padding: 0;
 						background-color: $colour-background;
 					}
-					.action-error {
-						border-radius: $rounded-6;
-						background-color: $colour-red-600;
+					.action-error.button-vue {
+						@extend %az-bouton-couleurs, %az-bouton-forme;
+						@extend %az-aspect-danger;
+						padding: 0;
 					}
 				}
 				.upload-button {
 					.action-item__menutoggle {
-						@include outline-button;
-						--button-size: 32px;
+						@extend %az-bouton-couleurs, %az-bouton-forme;
+						@extend %az-aspect-secondaire-svg;
 						padding: 0;
 						background-color: $colour-background;
 					}
@@ -227,16 +256,14 @@
 					align-items: center;
 					min-height: 20px;
 					margin: 0;
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground;
 					.button-vue--secondary {
-						@include outline-button;
-						--button-size: 34px;
 						.button-vue__text {
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 						}
 						.material-design-icon {
 							svg {
@@ -252,7 +279,7 @@
 					fieldset {
 						legend {
 							padding: 0;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							font-weight: $font-semibold;
 							color: $colour-forground;
@@ -261,12 +288,16 @@
 				}
 			}
 		}
+		// Téléphone : la flèche de retour à la liste (NcAppContent) reste posée en haut à gauche pendant le défilement ;
+		// sans fond, elle passait sur le titre et le texte de la note. Disque du fond de la page, comme les boutons ronds.
+		.app-details-toggle {
+			border-radius: $rounded-full;
+			background-color: $colour-background;
+		}
 		.zen-controls {
 			display: flex;
 			gap: 8px;
 			.button-vue--secondary {
-				@include outline-button;
-				--button-size: 32px;
 				padding: 0;
 				background-color: $colour-background;
 			}
@@ -277,12 +308,12 @@
 			.note-info__label {
 				font-size: $text-12;
 				line-height: $leading-16;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				color: $colour-forground-1;
 			}
 			.note-info__value {
 				margin-top: 4px;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground;
 			}
@@ -290,8 +321,8 @@
 	}
 }
 
-// Fenêtres reconnues à leur contenu (modèles, conflit, aide de l'éditeur) : elles peuvent s'ouvrir
-// hors de Notes, elles restent dans la feuille commune.
+// Fenêtres reconnues à leur contenu (modèles, conflit, aide de l'éditeur) : elles n'existent que dans
+// l'app Notes (notes-main.js ; ni le widget du tableau de bord ni une autre app), feuille de l'app.
 @mixin notes-dialogs-shared {
 	.modal-container#{$fenetre}:has(.template-picker__list) {
 		.dialog__content {
@@ -305,7 +336,7 @@
 			border: 1px solid $theme-divider;
 			border-radius: $rounded-8;
 			background-color: $colour-background;
-			transition: border-color $duree-douce ease-in-out;
+			transition: transition-douce();
 			&.template-picker__preview--icon {
 				background-color: $colour-gray-100;
 			}
@@ -323,9 +354,9 @@
 		}
 		.template-picker__title {
 			padding: 8px 0 0;
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
-			font-weight: $font-medium;
+			font-weight: $font-semibold;
 			color: $colour-forground;
 		}
 		.dialog__actions {
@@ -334,10 +365,8 @@
 			padding: 12px 16px;
 			border-top: 1px solid $theme-divider;
 			.button-vue--tertiary {
-				@include outline-button;
-			}
-			.button-vue--primary {
-				@include primary-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme;
+				@extend %az-aspect-secondaire-svg;
 			}
 		}
 	}
@@ -357,7 +386,7 @@
 			}
 			p {
 				margin: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 			}
@@ -367,12 +396,6 @@
 			margin-top: 12px;
 			button {
 				margin: 0;
-			}
-			.button-vue--secondary {
-				@include outline-button;
-			}
-			.button-vue--primary {
-				@include primary-button;
 			}
 		}
 	}
@@ -386,9 +409,9 @@
 			gap: 8px;
 			padding: 0 0 16px;
 			border-bottom: 1px solid $theme-divider;
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
-			font-weight: $font-medium;
+			font-weight: $font-normal;
 			color: $colour-forground;
 		}
 		.conflict-solution {
@@ -401,9 +424,24 @@
 				border-radius: $rounded-8;
 				background-color: $colour-gray-100;
 			}
+			// Bouton de chaque version (« Abandonner / Conserver mes modifications locales ») : centré sous sa colonne et
+			// jamais plus large qu'elle ; le libellé passe à la ligne au lieu de déborder à droite (signalé en production le
+			// 03-12 : boutons décentrés, l'un sortait de la fenêtre).
 			button {
-				@include outline-button;
-				margin-top: 12px;
+				@extend %az-bouton-couleurs, %az-bouton-forme;
+				@extend %az-aspect-secondaire-svg;
+				display: flex;
+				max-width: 100%;
+				height: auto;
+				min-height: var(--default-clickable-area);
+				margin: 12px auto 0;
+				.button-vue__wrapper,
+				.button-vue__text {
+					max-width: 100%;
+					white-space: normal;
+					text-align: center;
+					overflow-wrap: anywhere;
+				}
 			}
 		}
 	}
@@ -421,16 +459,20 @@
 				.action-input {
 					.action-input__form {
 						.input-field {
-							@include input;
-							.input-field__main-wrapper {
-								height: 34px;
-								input {
-									padding: 0 34px 0 10px;
-								}
+							@extend %az-champ-saisie;
+							@extend %az-champ-colle;
+							// place de la flèche « valider » (zone cliquable) à droite
+							.input-field__main-wrapper input {
+								padding: 0 var(--default-clickable-area) 0 8px;
 							}
 						}
 						.v-select {
-							@include single-select(false);
+							@extend %az-liste-colle;
+							@extend %az-liste-boite;
+							@extend %az-liste-valeur;
+							&:not(.nc-select.vs--single) {
+								@extend %az-liste-libelle;
+							}
 							width: 100%;
 							min-width: 200px;
 							.vs__dropdown-menu {
@@ -454,26 +496,13 @@
 					gap: 0;
 					fieldset {
 						margin-bottom: 24px;
-						#{css-module('formGroup__content')} {
-							#{css-module('ncFormBox')} {
-								#{css-module('radioGroupButton')} {
-									padding: 6px 10px;
-									#{css-module('radioGroupButton__label')} {
-										font-size: $text-heading-5;
-										line-height: $leading-20;
-									}
-								}
-							}
-						}
 					}
 					.input-field {
-						@include input;
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
 						margin-bottom: 24px;
-						.input-field__main-wrapper {
-							height: 34px;
-							input {
-								padding: 0 10px;
-							}
+						.input-field__main-wrapper input {
+							padding: 0 8px;
 						}
 					}
 				}
@@ -509,7 +538,7 @@
 				font-size: $text-12;
 				line-height: $leading-16;
 				color: $colour-forground-1;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 			}
 		}
 	}

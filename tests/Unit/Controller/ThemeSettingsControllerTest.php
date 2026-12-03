@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace OCA\AzureTheme\Tests\Unit\Controller;
 
 use OCA\AzureTheme\Controller\ThemeSettingsController;
-use OCA\AzureTheme\Service\AppMenuEntry;
 use OCA\AzureTheme\Service\CoreTheming;
 use OCA\AzureTheme\Service\LoginStyle;
 use OCA\AzureTheme\ThemeConfig;
@@ -37,7 +36,7 @@ final class ThemeSettingsControllerTest extends TestCase {
 		return $session;
 	}
 
-	private function controller(IUserConfig $userConfig, CoreTheming $coreTheming, IUserSession $session, ?LoginStyle $loginStyle = null, ?AppMenuEntry $appMenuEntry = null): ThemeSettingsController {
+	private function controller(IUserConfig $userConfig, CoreTheming $coreTheming, IUserSession $session, ?LoginStyle $loginStyle = null): ThemeSettingsController {
 		$l = $this->createStub(IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		return new ThemeSettingsController(
@@ -48,7 +47,6 @@ final class ThemeSettingsControllerTest extends TestCase {
 			$session,
 			$l,
 			$loginStyle ?? $this->createStub(LoginStyle::class),
-			$appMenuEntry ?? $this->createStub(AppMenuEntry::class),
 		);
 	}
 
@@ -150,23 +148,30 @@ final class ThemeSettingsControllerTest extends TestCase {
 		self::assertSame([], $method->getAttributes(NoAdminRequired::class));
 	}
 
-	#[DataProvider('loginStyleValues')]
-	public function testSavesAppMenu(bool $shown): void {
-		$appMenuEntry = $this->createMock(AppMenuEntry::class);
-		$appMenuEntry->expects(self::once())->method('setShown')->with($shown);
-		$userConfig = $this->createMock(IUserConfig::class);
-		$userConfig->expects(self::never())->method('setValueString');
-
-		$response = $this->controller($userConfig, $this->createStub(CoreTheming::class), $this->session('admin'), null, $appMenuEntry)
-			->setAppMenu($shown);
-
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame(['shown' => $shown], $response->getData());
+	/**
+	 * Les seuls réglages enregistrables : la variante du compte et, pour les administrateurs, l'apparence
+	 * de la page de connexion. Le choix du cadre et l'entrée du menu des applications n'existent plus.
+	 */
+	public function testOnlyTheVariantAndTheLoginPageCanBeSaved(): void {
+		$actions = [];
+		foreach ((new \ReflectionClass(ThemeSettingsController::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->getDeclaringClass()->getName() === ThemeSettingsController::class && !$method->isConstructor()) {
+				$actions[] = $method->getName();
+			}
+		}
+		sort($actions);
+		self::assertSame(['setLoginStyle', 'setVariant'], $actions);
 	}
 
-	public function testAppMenuIsAdminOnly(): void {
-		// Hiding the entry changes the menu for everyone: setAppMenu must not carry #[NoAdminRequired].
-		$method = new \ReflectionMethod(ThemeSettingsController::class, 'setAppMenu');
-		self::assertSame([], $method->getAttributes(NoAdminRequired::class));
+	/** Aucune méthode du contrôleur ne se passe du jeton CSRF ni de la connexion. */
+	public function testNoMethodSkipsCsrfOrLogin(): void {
+		foreach ((new \ReflectionClass(ThemeSettingsController::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			foreach ($method->getAttributes() as $attribute) {
+				self::assertNotContains($attribute->getName(), [
+					'OCP\\AppFramework\\Http\\Attribute\\NoCSRFRequired',
+					'OCP\\AppFramework\\Http\\Attribute\\PublicPage',
+				], $method->getName());
+			}
+		}
 	}
 }

@@ -6,56 +6,39 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
 
 @mixin privacy{
     &#{reglage(privacy)}{
         .button-vue--vue-tertiary,
         .button-vue--secondary{
-            @include outline-button;
-        }
-        .button-vue--vue-primary{
-            @include primary-button;
+            @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
         }
         #{$contenu-reglages}{
             p{
-                font-size: $text-heading-5;
+                font-size: $az-t-corps;
                 line-height: $leading-20;
-                font-weight: $font-medium;
+                font-weight: $font-normal;
                 color: $colour-forground-1;
             }
         }
         .checkbox-radio-switch{
-            input{
-                margin: 0;
-            }
-            .checkbox-content{
-                gap: 8px;
-                padding: 0;
-                align-items: center;
-                svg{
-                    fill: $theme-divider;
-                }
-                .checkbox-content__icon{
-                    margin: 0;
-                    &.checkbox-content__icon--checked{
-                        svg{
-                            fill: $colour-blue-600;
-                        }
-                    }
-                }
-                
-                .checkbox-content__wrapper{
-                    flex: auto;
-                    .checkbox-content__text{
-                        font-size: $text-heading-5;
-                        line-height: $leading-20;
-                        color: $colour-forground;
-                        font-weight: $font-medium;
-                    }
-                }
-                &:hover{
-                    background-color: transparent;
-                }
+            --az-case-dense: 1
+        }
+        // Avatars des personnes ayant accès (Nextcloud 35, revue 1.1.5 B-11 : 28 px, seuls sur leur ligne) : au doigt,
+        // cible de la zone cliquable. Marge intérieure de (zone − taille de l'avatar) / 2, compensée par une marge
+        // négative ; taille lue dans --avatar-size, que NcAvatar pose : l'avatar garde sa taille et sa place.
+        @media (pointer: coarse) {
+            .avatar-profile-popover__trigger{
+                --az-avatar-marge: max(0px, calc((var(--default-clickable-area) - var(--avatar-size, 0px)) / 2));
+                box-sizing: border-box;
+                // !important : une règle de Nextcloud plus lourde fixe la boîte à la taille de l'avatar (28 px mesurés).
+                width: calc(var(--avatar-size, 100%) + 2 * var(--az-avatar-marge)) !important;
+                height: calc(var(--avatar-size, 100%) + 2 * var(--az-avatar-marge)) !important;
+                padding: var(--az-avatar-marge);
+                margin: calc(-1 * var(--az-avatar-marge));
             }
         }
         .settings-section{
@@ -89,20 +72,20 @@
                 }
                 // Lien seul sur sa ligne : 24 px de haut au bureau (cible minimale), texte à la même place.
                 .manifesto__link{
-                    margin-top: 14px;
+                    margin-top: 16px;
                     margin-bottom: -2px;
                     padding-block: 2px;
                     display: block;
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                     color: $colour-forground-1;
-                    font-weight: $font-medium;
+                    font-weight: $font-normal;
                     width: fit-content;
                     &:hover{
                         color: $colour-blue-600;
                     }
-                    // Téléphone : zone tactile de 44 px de haut, texte à la même place.
-                    @media (pointer: coarse) and (max-width: $bp-640) {
+                    // Au doigt : zone tactile de 44 px de haut, texte à la même place.
+                    @media (pointer: coarse) {
                         margin-top: 4px;
                         margin-bottom: -12px;
                         padding-block: 12px;
@@ -117,19 +100,19 @@
                     font-size: $text-heading-3;
                     line-height: $leading-22;
                     color: $colour-forground;
-                    font-weight: $font-medium;
+                    font-weight: $font-semibold;
                     margin: 0;
                 }
                 .access__section{
                     display: flex;
                     flex-direction: column;
-                    gap: 10px;
+                    gap: 8px;
                     margin: 0;
                     h3{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground;
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                     }
                     p{
                         margin-bottom: 0;
@@ -141,7 +124,8 @@
                         margin-top: 16px;
                         gap: 16px;
                         .input-field{
-                            @include input;
+                            @extend %az-champ-saisie;
+                            @extend %az-champ-colle;
                         }
                     }
                 }
@@ -154,14 +138,14 @@
                         border-radius: $rounded-6;
                         .admin__user,
                         .shared__user{
-                            gap: 10px;
+                            gap: 8px;
                             .avatardiv{
                                 --avatar-size: 28px !important;
                                 line-height: 29px !important;
-                                font-size: $text-heading-5 !important;
-                                // Téléphone : le bouton invisible posé sur l'avatar (menu du compte)
+                                font-size: $az-t-corps !important;
+                                // Au doigt : le bouton invisible posé sur l'avatar (menu du compte)
                                 // déborde de 8 px de chaque côté pour une cible de 44 px, avatar inchangé.
-                                @media (pointer: coarse) and (max-width: $bp-640) {
+                                @media (pointer: coarse) {
                                     .action-item{
                                         inset-block-start: -8px;
                                         inset-inline-start: -8px;
@@ -176,10 +160,10 @@
                             }
                             .admin__displayname,
                             .shared__displayname{
-                                font-size: $text-heading-5 !important;
+                                font-size: $az-t-corps !important;
                                 line-height: $leading-20;
                                 color: $colour-forground;
-                                font-weight: $font-medium;
+                                font-weight: $az-g-liste;
                             }
                         }
                         button{
@@ -222,16 +206,20 @@
                 max-width: 100%;
                 .location__select{
                     gap: 4px;
-                    margin-top: 10px;
+                    margin-top: 8px;
                     label{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground-1;
-                        font-weight: $font-medium;
+                        font-weight: $font-semibold;
                     }
                     .v-select{
-                        @include select-field;
-                        @include select-box;
+                        @extend %az-liste-libelle;
+                        @extend %az-liste-boite;
+                        @extend %az-liste-valeur;
+                        @extend %az-liste-sans-marge;
+                        @extend %az-liste-boite;
+                        @extend %az-liste-valeur;
                         max-width: 392px;
                         .vs__selected{
                             border: 0 !important;
@@ -257,16 +245,16 @@
                 }
                 .location__description{
                     span{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground;
-                        font-weight: $font-medium;
+                        font-weight: $font-normal;
                     }
                     button{
-                        @include outline-button;
+                        @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
                         // « Modifier l'emplacement des données » : petit rond de Nextcloud (29 px), cible
-                        // tactile de 44 px au téléphone comme les autres boutons d'icône des réglages.
-                        @media (max-width: $bp-512) {
+                        // tactile de 44 px au doigt comme les autres boutons d'icône des réglages.
+                        @media (pointer: coarse) {
                             --button-size: 44px;
                             flex-shrink: 0;
                             width: 44px;

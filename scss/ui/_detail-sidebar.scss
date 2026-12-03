@@ -5,8 +5,8 @@
  * Barre latérale de détail (NcAppSidebar) de toutes les apps.
  * La mise en page reste celle de Nextcloud : sur ordinateur, la barre se range à côté du
  * contenu ; sur téléphone (≤ 512 px), elle passe en plein écran. Le thème ne règle que
- * l'apparence : fond paper, filet line, onglets en contrôle segmenté du panel (une seule
- * ligne, icône au-dessus du libellé, case active pleine), champs à 44 px.
+ * l'apparence : fond paper, filet line, onglets en cases (une seule ligne, icône au-dessus du
+ * libellé, onglet actif plein au bleu de marque, dessin de la 1.x), champs à 44 px.
  * Deux générations d'onglets coexistent : NcCheckboxRadioSwitch (@nextcloud/vue 8) et le
  * bouton en module CSS _sidebarTabsButton_ (@nextcloud/vue 9, présent dans les apps
  * Vue 3 dès Nextcloud 34) : les deux reçoivent le même dessin.
@@ -16,54 +16,74 @@
 
 $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 
+// Marges de contenu d'une barre latérale d'app (contenu d'un flottant, 12 px) : Nextcloud laisse le titre à 8 px du
+// bord et le contenu des onglets à 4–10 px selon l'app. Inclus par les apps qui en ont besoin (Notes, Formulaires,
+// Signets), sous leur racine.
+@mixin marges-contenu {
+	.app-sidebar {
+		--app-sidebar-padding: calc(var(--default-grid-baseline) * 3);
+		.app-sidebar__tab {
+			padding-inline: calc(var(--default-grid-baseline) * 3);
+		}
+	}
+}
+
+// Onglets en cases (demande du 03-12 : retrouver les « bulles carrées » de la 1.x, qui remplacent les
+// onglets soulignés de l'étude 2.0.0, I8) : une rangée cernée d'un filet `line` (rayon lg, 4 px d'air), des cases
+// aux coins md, libellé et icône `muted` ; l'onglet actif est plein au bleu de marque, texte et icône `sur-azure`.
+// Icône de 20 px au-dessus du libellé (13 px / 600) : une barre latérale de 360 à 400 px porte quatre ou cinq
+// onglets (Partage, Discussion, Activité, Versions…) ; côte à côte, icône et libellé de 15 px ne tenaient pas
+// (≈ 420 px pour quatre onglets, libellés tronqués). Colonnes égales, cible de 48 px (≥ 44 au doigt).
 @mixin onglets {
 	.app-sidebar-tabs__nav {
 		flex-wrap: nowrap;
-		gap: 2px;
-		margin: 8px 8px 4px;
-		padding: 3px;
-		border: 1px solid $theme-divider;
-		border-radius: $rounded-12;
-		background-color: $main-page-bg;
+		gap: 4px;
+		margin: 8px 12px 4px;
+		padding: 4px;
+		border: 1px solid var(--az-line);
+		border-radius: $az-r-lg;
+		background-color: transparent;
 	}
-	// Surlignage animé de @nextcloud/vue 9 : remplacé par la case pleine.
+	// Surlignage animé de @nextcloud/vue 9 : remplacé par la case pleine de l'onglet actif.
 	.app-sidebar-tabs__highlight {
 		display: none;
 	}
-	// Une case : colonnes égales, icône au-dessus, libellé tronqué ; les !important répondent
-	// aux valeurs fixées en dur par NcCheckboxRadioSwitch (fond, bordure, largeur mini).
+	// Un onglet : colonnes égales, libellé tronqué ; les !important répondent aux valeurs fixées en dur par
+	// NcCheckboxRadioSwitch (fond, bordure, largeur mini).
 	.app-sidebar-tabs__nav .app-sidebar-tabs__tab {
 		flex: 1 1 0 !important;
 		min-width: 0 !important;
 		margin: 0;
 		border: 0 !important;
-		border-radius: $rounded-8 !important;
+		border-radius: $az-r-md !important;
 		background-color: transparent !important;
-		color: $colour-forground-1;
+		box-shadow: none;
+		color: var(--az-muted);
+		transition: transition-douce();
 		&::after {
 			display: none;
 		}
 		&:hover:not(#{$onglet-actif}) {
-			background-color: $main-page-bg-dashboard !important;
-			color: $colour-forground;
+			background-color: var(--az-canvas) !important;
+			color: var(--az-ink);
 		}
-		// Onglet actif : bleu de marque au repos, au survol et après un toucher (le survol de
-		// Nextcloud lui donnait le gris de survol sous un libellé blanc : 1,2:1).
+		// Onglet actif : plein au bleu de marque, au repos, au survol et après un toucher (le survol de Nextcloud lui
+		// donnait le gris de survol sous un libellé clair).
 		&#{$onglet-actif},
 		&#{$onglet-actif}:hover,
 		&#{$onglet-actif}:focus-visible {
-			background-color: $colour-brand !important;
-			color: $colour-white !important;
+			background-color: var(--az-azure) !important;
+			color: var(--az-sur-azure) !important;
 		}
+		// Focus clavier : l'anneau du thème autour de la case (4 px d'air dans la rangée : rien n'est rogné).
 		&:focus-visible,
 		&:has(:focus-visible) {
-			outline: 2px solid $colour-brand;
+			outline: 2px solid var(--az-focus);
 			outline-offset: 1px;
 		}
-		// Icône de la case : même couleur que le libellé (blanche sur l'onglet actif). Nextcloud
-		// impose var(--color-main-text) !important à l'icône (0,6,0, feuille chargée après la nôtre) :
-		// en clair, l'icône restait encre sur le bleu de l'onglet actif, sous un libellé blanc.
-		// Classe doublée pour passer devant à coup sûr, sans toucher aux autres cases à cocher.
+		// Icône de l'onglet : même couleur que le libellé. Nextcloud impose var(--color-main-text) !important à
+		// l'icône (0,6,0, feuille chargée après la nôtre) : classe doublée pour passer devant à coup sûr, sans
+		// toucher aux autres cases à cocher.
 		.checkbox-content__icon.checkbox-content__icon,
 		.checkbox-content__icon.checkbox-content__icon > * {
 			color: inherit !important;
@@ -74,11 +94,11 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 		justify-content: center;
 		gap: 2px;
 		min-height: 48px;
-		padding: 4px 2px;
+		padding: 4px;
 	}
 	#{css-module('sidebarTabsButton__name')} {
 		max-width: 100%;
-		font-size: 13px;
+		font-size: $az-t-meta;
 		line-height: 1.25rem;
 		font-weight: $font-semibold;
 	}
@@ -91,7 +111,7 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 			gap: 2px;
 			min-height: 48px;
 			height: auto;
-			padding: 4px 2px;
+			padding: 4px;
 			background-color: transparent !important;
 		}
 		.checkbox-content__wrapper {
@@ -99,9 +119,8 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 			min-width: 0;
 			max-width: 100%;
 		}
-		// !important et classe doublée : Nextcloud 35 impose var(--color-main-text) !important au
-		// contenu de l'onglet coché, à spécificité égale ; sur le bleu de marque, le libellé restait
-		// encre (4,2:1) au lieu de blanc.
+		// !important et classe doublée : Nextcloud 35 impose var(--color-main-text) !important au contenu de
+		// l'onglet coché, à spécificité égale.
 		.checkbox-content.checkbox-radio-switch__content,
 		.checkbox-content__wrapper,
 		.checkbox-content__text {
@@ -118,7 +137,7 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 		.app-sidebar-tabs__tab-caption {
 			display: block;
 			overflow: hidden;
-			font-size: 13px;
+			font-size: $az-t-meta;
 			line-height: 1.25rem;
 			font-weight: $font-semibold;
 			text-overflow: ellipsis;
@@ -130,12 +149,28 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 
 @mixin detail-sidebar {
 	.app-sidebar:not(.modal__card *) {
+		// Marge intérieure de l'en-tête (variable de NcAppSidebar, 8 px) : 12 px, comme tout ce qui flotte ou se
+		// range à côté du contenu ; le nom du fichier n'est plus à 9 px du bord, ni le menu « … » à 8 px.
+		--app-sidebar-padding: 12px;
 		border-inline-start: 1px solid $theme-divider;
 		background-color: $main-page-bg;
 
 		// En-tête : titre et sous-titre en casse d'origine (noms de fichiers intacts).
 		.app-sidebar-header__subname {
 			color: $colour-forground-1;
+		}
+		// Retraits du panneau, une fois pour toutes les apps : tout le contenu à 12 px des bords, aligné sur le
+		// nom (règle des flottants). Mesuré sur v2 : 4 à 11 px selon l'app (NcAppSidebar 8-10 px, et des apps qui
+		// annulent ses retraits : Tâches et Talk mettent le panneau d'onglet à 0, Tâches la description à 0 en
+		// !important ; Fichiers la décale à 16 px).
+		// - bloc de description sous le titre (propriétés d'une tâche, actions d'une app du magasin) ;
+		.app-sidebar-header__description {
+			margin-inline: 12px !important;
+		}
+		// - en-tête propre à l'app (créneau « header » de NcAppSidebar, sans le bloc __info : Talk) : les apps
+		//   le posent sur la grille de 8 px de Nextcloud ; 4 px de plus l'amènent à 12 px ;
+		.app-sidebar-header:not(:has(> .app-sidebar-header__info, > .app-sidebar-header__mainname--hidden)) {
+			padding-inline: 4px;
 		}
 		// Aperçu : marche de ton canvas + filet, pour qu'une page blanche ne disparaisse pas.
 		.app-sidebar-header--with-figure .app-sidebar-header__figure {
@@ -151,25 +186,28 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 
 		@include onglets;
 
-		// Panneau d'onglet : pas de halo de focus programmatique autour de tout le contenu.
-		.app-sidebar__tab:focus {
+		// - panneau d'onglet (défileur : la barre de défilement reste au bord). !important : des apps l'annulent
+		//   en !important (Tâches).
+		// Panneau d'onglet : arrêt de la touche Tab dès qu'il y a deux onglets. Jamais d'ombre : Nextcloud y pose une
+		// ombre floue de 0,2 em à toute prise de focus (programme, souris, clavier), hors charte (rien de flou) ;
+		// la règle de repos, plus forte que la sienne, l'ôte sans viser le focus. Au clavier, l'anneau de la charte,
+		// tracé dedans (le panneau défile et rognerait un anneau extérieur).
+		.app-sidebar__tab {
+			padding-inline: 12px !important;
+			box-shadow: none;
+		}
+		.app-sidebar__tab:focus-visible {
+			outline: 2px solid var(--az-focus);
+			outline-offset: -2px;
 			box-shadow: none;
 		}
 
-		// Champs de recherche du partage : 44 px au doigt, contour ink/50 de la charte. La hauteur
-		// passe par la variable de Nextcloud (écart de Nextcloud 36 dans _files-v36).
-		.sharing-search {
-			--default-clickable-area: 44px;
-		}
+		// Champs de recherche du partage : boîte de liste du composant (34 px à la souris, 44 au doigt, comme
+		// les boutons voisins), texte à 12 px du contour. !important : Nextcloud colore ce contour en dur ; la
+		// variable garde le survol et le focus du composant.
 		.sharing-search .vs__dropdown-toggle:not(.nc-select.vs--single *) {
-			min-height: 44px;
 			padding-inline: 12px 4px;
-			border-color: var(--color-border-maxcontrast) !important;
-			// Focus clavier visible (la règle ci-dessus effaçait celui des sélecteurs).
-			&:focus-within {
-				border-color: $colour-blue-600 !important;
-				box-shadow: 0 0 0 1px $colour-blue-600;
-			}
+			border-color: var(--az-champ-contour) !important;
 		}
 	}
 }

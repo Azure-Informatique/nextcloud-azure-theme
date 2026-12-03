@@ -18,12 +18,17 @@
                 }
                 .row{
                     margin: 0;
-                    display: grid;
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 16px;
-                    @media (max-width: $bp-992) {
-                        display: flex;
-                        flex-direction: column;
+                    // Grille de la page de Nextcloud 34 seulement : la page de 35 (rangées .row--tiles et .row--cards,
+                    // grilles « auto-fit » de Nextcloud, _serverinfo-v35.scss) n'en reçoit plus rien (deux colonnes
+                    // forcées, puis une seule sous 992 px : revue de v2).
+                    &:not(.row--tiles):not(.row--cards){
+                        display: grid;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        @media (max-width: $bp-992) {
+                            display: flex;
+                            flex-direction: column;
+                        }
                     }
                     .col{
                         padding: 0;
@@ -40,7 +45,7 @@
                         margin-bottom: 16px;
                     }
                     p{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground-1;
                         font-weight: $font-normal;
@@ -48,7 +53,7 @@
                         .swapbox,
                         .cpubox{
                             width: 5px;
-                            border-radius: 6px;
+                            border-radius: $az-r-xs;
                             display: inline-flex;
                             height: 100%;
                             flex-shrink: 0;
@@ -58,11 +63,10 @@
                         }
                     }
                 }
+                // Titres des cartes (Charge, Disque, Réseau…) : titre de section, comme toutes les cartes des
+                // réglages (revue A-10/B-09 : 18 px / 600 ici, 14 px / 700 ailleurs).
                 h2{
-                    font-size: $text-heading-3;
-                    line-height: $leading-22;
-                    color: $colour-forground;
-                    font-weight: $font-semibold;
+                    @include titre-section;
                     gap: 8px;
                     img{
                         padding: 0;
@@ -76,7 +80,7 @@
                     width: 100%;
                     min-width: 0;
                     table{
-                        padding-inline-start: 14px;
+                        padding-inline-start: 16px;
                         width: 100%;
                         @media (max-width: $bp-640) {
                             display: block;
@@ -98,9 +102,9 @@
                                 border-bottom: 1px solid $theme-divider;
                             }
                             td{
-                                font-size: $text-heading-5;
+                                font-size: $az-t-dense;
                                 line-height: $leading-20;
-                                font-weight: $font-medium;
+                                font-weight: $font-normal;
                                 color: $colour-forground;
                                 padding: 0;
                                 @media (max-width: $bp-640) {
@@ -118,7 +122,7 @@
                                 &.info,
                                 span{
                                     color: $colour-forground-1;
-                                    font-weight: $font-medium;
+                                    font-weight: $font-normal;
                                     white-space: pre-wrap;
                                 }
                             }
@@ -131,38 +135,55 @@
                     }
                 }
                 &.disk-status{
+                    // Cartes de disques en grille (2 colonnes à l'ordinateur) : le titre de la section occupe toute la
+                    // rangée, la carte reste « graphique + informations » à toutes les largeurs (Nextcloud l'empilait
+                    // sous 1280 px, graphique centré au-dessus). Le canevas n'est pas touché : Chart.js le dimensionne
+                    // sur le conteneur de 100 px, la hauteur de 200 px posée en ligne n'est qu'une valeur de départ.
+                    .row:not(.row--tiles):not(.row--cards){
+                        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+                        gap: 12px 16px;
+                        margin-bottom: 12px;
+                        @media (max-width: $bp-992) {
+                            display: grid;
+                        }
+                        > .col-12{
+                            grid-column: 1 / -1;
+                        }
+                    }
                     .infobox{
-                        gap: 24px;
+                        display: flex;
+                        gap: 20px;
+                        padding: 16px;
                         margin-bottom: 0;
-                        align-items: start;
+                        height: 100%;
+                        align-items: flex-start;
+                        text-align: start;
                         .diskchart-container{
+                            flex: 0 0 auto;
                             margin: 0;
                         }
                         .diskinfo-container{
-                            display: flex;
-                            flex-direction: column;
-                            font-size: $text-heading-5;
+                            display: block;
+                            flex: 1 1 0;
+                            min-width: 0;
+                            font-size: $az-t-dense;
                             line-height: $leading-20;
                             color: $colour-forground-1;
                             font-weight: $font-normal;
-                            @media (max-width: $bp-992) {
-                                align-items: start;
-                                margin-top: 16px;
-                            }
+                            overflow-wrap: anywhere;
                             h3{
                                 font-size: $text-heading-3;
                                 line-height: $leading-22;
                                 font-weight: $font-semibold;
                                 color: $colour-forground;
                                 padding: 0;
-                                margin-bottom: 16px;
+                                margin: 0 0 8px;
                             }
-                            br{
-                                display: none;
-                            }
+                            // Un libellé par ligne, valeur à sa suite (« Taille : 931,51 GB ») : les retours à la ligne
+                            // de Nextcloud servent, la valeur n'a plus sa propre ligne.
                             span{
                                 &.info{
-                                    margin: 4px 0 12px;
+                                    margin: 0;
                                     color: $colour-forground;
                                     font-weight: $font-semibold;
                                 }
@@ -170,7 +191,7 @@
                         }
                     }
                     p{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         font-weight: $font-normal;
                         color: $colour-forground-1;
@@ -178,22 +199,19 @@
                             font-weight: $font-semibold;
                         }
                     }
-                    .row{
-                        margin-bottom: 12px;
-                    }
                 }
                 &.network-infos{
                     .row{
                         display: flex;
-                        gap: 6px;
+                        gap: 8px;
                         .col-12{
-                            font-size: $text-heading-5;
+                            font-size: $az-t-corps;
                             line-height: $leading-20;
                             font-weight: $font-semibold;
                             color: $colour-forground;
                             .info{
                                 font-weight: $font-semibold;
-                                font-weight: $font-medium;
+                                font-weight: $font-normal;
                                 color: $colour-forground-1;
                             }
                             &:has(.infobox){
@@ -224,7 +242,7 @@
                                                 overflow-wrap: anywhere;
                                                 display: flex;
                                                 flex-direction: column;
-                                                gap: 6px;
+                                                gap: 8px;
                                                 h3{
                                                     font-size: $text-heading-3;
                                                     line-height: $leading-22;
@@ -232,7 +250,7 @@
                                                     color: $colour-forground;
                                                     padding: 0;
                                                     margin-top: 0;
-                                                    margin-bottom: 10px;
+                                                    margin-bottom: 8px;
                                                 }
                                                 br{
                                                     display: none;
@@ -247,6 +265,48 @@
                             }
                         }
                     }
+                    // Réseau (une carte par interface, h3 = son nom ; plus de 70 sur un serveur Docker : 9 000 px de
+                    // haut, étroites et à une valeur par ligne). Titre et rangée de cartes sur toute la largeur,
+                    // nom d'hôte / passerelle / DNS côte à côte, cartes denses en grille dans une zone à hauteur
+                    // bornée (zone-defilante), « Libellé : valeur » sur une ligne comme dans la page de 35. Ni les
+                    // utilisateurs actifs ni les partages (sans h3) ne sont touchés.
+                    &:has(.interface-wrapper h3){
+                        > .row{
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+                            gap: 8px 16px;
+                            > .col-12:has(h2),
+                            > .col-12:has(.infobox){
+                                grid-column: 1 / -1;
+                            }
+                            > .col-12:has(.infobox) > .row{
+                                @include zone-defilante;
+                                grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+                                gap: 12px;
+                                margin-top: 4px;
+                                .col .infobox{
+                                    padding: 12px 16px;
+                                    .interface-wrapper{
+                                        display: block;
+                                        font-size: $az-t-dense;
+                                        line-height: $leading-20;
+                                        font-weight: $font-normal;
+                                        color: $colour-forground-1;
+                                        h3{
+                                            margin-bottom: 4px;
+                                        }
+                                        br{
+                                            display: initial;
+                                        }
+                                        .info{
+                                            color: $colour-forground;
+                                            font-weight: $font-semibold;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     &:has(.active-users-wrapper){
                         .row{
                             margin-top: 0 !important;
@@ -254,19 +314,19 @@
                             display: flex !important;
                             .interface-wrapper{
                                 align-items: start;
-                                gap: 6px;
-                                font-size: $text-heading-5;
+                                gap: 8px;
+                                font-size: $az-t-corps;
                                 line-height: $leading-20;
                                 color: $colour-forground;
-                                font-weight: $font-medium;
+                                font-weight: $font-semibold;
                                 .active-users-box{
                                     padding: 0;
                                     border-inline-start: 0;
                                     .info{
-                                        font-size: $text-heading-5;
+                                        font-size: $az-t-corps;
                                         line-height: $leading-20;
                                         color: $colour-forground;
-                                        font-weight: $font-medium;
+                                        font-weight: $font-semibold;
                                     }
                                 }
                             }
@@ -278,7 +338,7 @@
                             gap: 0;
                             display: flex !important;
                             .interface-wrapper{
-                                gap: 6px;
+                                gap: 8px;
                             }
                         }
                     }
@@ -288,10 +348,15 @@
                         display: flex;
                         flex-direction: column;
                         gap: 0;
+                        // PHP puis base de données l'un sous l'autre, comme le prévoit le filet de la seconde colonne
+                        // (la grille à deux colonnes des rangées l'emportait : tableau PHP à 400 px, pastilles une par ligne).
+                        &:not(.row--tiles):not(.row--cards){
+                            grid-template-columns: minmax(0, 1fr);
+                        }
                         .server-info-table{
                             tr{
                                 .info{
-                                    padding-inline-start: 6px;
+                                    padding-inline-start: 8px;
                                 }
                                 &:last-child{
                                     .info{
@@ -304,14 +369,66 @@
                                         }
                                     }
                                 }
-                                .server-info__tag-wrapper{
-                                    gap: 6px;
-                                    .server-info__php-extension-tag{
-                                        border-radius: $rounded-6;
-                                        border: 1px solid $theme-divider;
-                                        margin: 0;
+                                // Extensions : la rangée prend toute la largeur (libellé au-dessus, pastilles dessous) ;
+                                // les pastilles se suivent et passent à la ligne, au lieu d'une par ligne dans la
+                                // colonne étroite des valeurs (une quarantaine d'extensions : 2 500 px de haut).
+                                &:has(.server-info__tag-wrapper){
+                                    display: block;
+                                    height: auto;
+                                    padding-top: 8px;
+                                    td{
+                                        display: block;
+                                        width: 100%;
+                                        height: auto;
+                                        padding-top: 0;
+                                        &:first-child{
+                                            padding-bottom: 8px;
+                                        }
+                                    }
+                                    .info{
+                                        padding-inline-start: 16px;
+                                        @media (max-width: $bp-640) {
+                                            padding-inline-start: 0;
+                                        }
                                     }
                                 }
+                                .server-info__tag-wrapper{
+                                    gap: 8px;
+                                    .server-info__php-extension-tag{
+                                        padding: 4px 12px;
+                                        border-radius: $rounded-full;
+                                        border: 1px solid $theme-divider;
+                                        margin: 0;
+                                        font-size: $az-t-meta;
+                                        line-height: $leading-16;
+                                        font-weight: $font-normal;
+                                        color: $colour-forground;
+                                    }
+                                }
+                            }
+                        }
+                        // Bloc « Pool de workers FPM » (titre posé juste après le tableau PHP, dans la même colonne) : il
+                        // touchait les pastilles des extensions (signalé en production le 03-12) ; même séparation que
+                        // le bloc Base de données (filet et 16 px de part et d'autre).
+                        .server-info-table + h2{
+                            align-self: stretch;
+                            width: 100%;
+                            box-sizing: border-box;
+                            margin-top: 16px;
+                            padding-top: 16px;
+                            border-top: 1px solid $theme-divider;
+                        }
+                        // Tableau du pool FPM : la règle de la dernière rangée (pensée pour la rangée des extensions :
+                        // libellé en haut, 8 px au-dessus) décalait sa dernière ligne (libellé en haut, valeur plus bas).
+                        .server-info-table + h2 + .server-info-table tr:last-child{
+                            td{
+                                padding-top: 0;
+                                &:first-child{
+                                    vertical-align: middle;
+                                }
+                            }
+                            .info{
+                                padding-inline-start: 8px;
                             }
                         }
                         .col{
@@ -340,11 +457,11 @@
                         margin: 0;
                     }
                     i{
-                        font-size: $text-heading-5;
+                        font-size: $az-t-corps;
                         line-height: $leading-20;
                         color: $colour-forground;
-                        font-weight: $font-medium;
-                        margin-block: 10px;
+                        font-weight: $font-normal;
+                        margin-block: 8px;
                         display: block;
                     }
                     .monitoring-wrapper{
@@ -382,17 +499,30 @@
                         flex-direction: column;
                         gap: 8px;
                         .monitoring-url-param{
-                            gap: 6px;
+                            // La case masquée est posée sur sa rangée : au focus clavier, le navigateur fait défiler
+                            // jusqu'à elle, pas jusqu'à un point éloigné de la page.
+                            position: relative;
+                            gap: 8px;
                             margin: 0;
                             align-items: center;
+                            // Case native masquée À LA VUE seulement (visibility: hidden la retirait de la tabulation : cases
+                            // impossibles à cocher au clavier, revue de v2) ; son focus dessine l'anneau de la charte
+                            // sur la case de remplacement.
                             input{
                                 position: absolute;
-                                visibility: hidden;
-                                width: 0;
-                                height: 0;
+                                top: 4px;
+                                inset-inline-start: 4px;
+                                width: 1px;
+                                height: 1px;
+                                margin: 0;
+                                opacity: 0;
+                                &.update-monitoring-endpoint-url:focus-visible + label::before{
+                                    outline: 2px solid var(--az-focus);
+                                    outline-offset: 2px;
+                                }
                                 &.update-monitoring-endpoint-url{
                                     +label{
-                                        font-size: $text-heading-5;
+                                        font-size: $az-t-corps;
                                         line-height: $leading-20;
                                         color: $colour-forground;
                                         position: relative;

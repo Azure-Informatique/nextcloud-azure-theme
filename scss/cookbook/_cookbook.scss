@@ -1,0 +1,38 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Livre de recettes (Cookbook 0.11, mêmes versions sur Nextcloud 34 et 35).
+ * 2.0.0 : feuille réécrite. Navigation, boutons, champs, listes, menus et fenêtres viennent des composants communs du
+ * thème ; la 1.x recopiait la navigation à la main (cases de 36 px, rayons de 6 px) : retiré.
+ */
+@use '../variables' as *;
+
+@mixin cookbook {
+	.app-cookbook {
+		// Carte d'une recette (hauteur fixe de 105 px) : un titre long passait sur la date de la carte. Il s'arrête à
+		// trois lignes et se termine par « … ».
+		// (Cookbook étire le titre à toute la hauteur libre : il ne grandit plus, la date reste en bas de la carte.)
+		.recipe-card .recipe-title {
+			display: -webkit-box;
+			flex: 0 1 auto;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			min-height: 0;
+			overflow: hidden;
+		}
+		.recipe-card .recipe-info-container-bottom {
+			margin-top: auto;
+		}
+		// Icônes de la navigation (« Recettes non catégorisées », catégories, et le champ « Télécharger une recette »,
+		// NcActionInput) : icônes en image du cœur (.icon-category-organization, .icon-category-files, .icon-download),
+		// en fond d'élément (ni currentColor ni masque possibles sans
+		// recopier leur adresse), noires en thème clair, blanches en sombre ; sur la navigation bleue du cadre, 2:1 en
+		// clair. Teinte de l'encre du contexte par le filtre du thème, indépendant de la couleur d'origine (blanc dans le
+		// champ, profond sur l'entrée active). --background-invert-if-dark ne convient pas : il inverse l'icône d'origine,
+		// déjà blanche en sombre (mesuré : noire sur le bleu, blanche sur la pastille).
+		.app-navigation :is(.app-navigation-entry-icon:is(.icon-category-organization, .icon-category-files), .action-input__icon) {
+			filter: var(--az-filtre-ink);
+		}
+	}
+}

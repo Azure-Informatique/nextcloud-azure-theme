@@ -43,10 +43,33 @@
 @use './oidc' as *;
 @use './music' as *;
 @use './libresign' as *;
+@use '../composants/selection';
 
 
 // Réglages valables sur toutes les pages (aperçus de thème, états vides, encarts) : feuille commune.
 @mixin settings {
+	// En colonne comme NcEmptyContent : les états vides écrits à la main par les apps dans les RÉGLAGES
+	// (« Aucune application autorisée », OpenID) passaient en ligne, l'icône à côté du texte. Limité aux pages de
+	// réglages (.app-settings) : sous `main` seul, la règle touchait chaque NcEmptyContent de toutes les apps
+	// (+16 + 40 px, marge intérieure remplacée : revue v2, T5). La page de l'app Activité a la même : activity/_activity.scss.
+	.app-settings main .empty-content{
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		margin-top: 16px;
+		padding-block: 40px;
+		.empty-content__icon{
+			@media (max-width: $bp-640) {
+				width: 44px;
+				height: 44px;
+			}
+		}
+		@media (max-width: $bp-640) {
+			min-height: 100px;
+		}
+	}
 	// Seuls les thèmes clair/sombre/défaut de Nextcloud sont grisés quand Azure est actif ; le contraste
 	// élevé et la police dyslexie restent toujours accessibles (ils désactivent Azure ou s'y ajoutent).
 	// Seuls l'aperçu et l'icône du bouton radio (désactivé par js/azure-state.js) sont estompés :
@@ -69,11 +92,7 @@
 	}
 	.empty-content{
 		margin-top: 0 !important;
-		gap: 8px;
 		.empty-content__icon{
-			width: auto;
-			height: auto;
-			margin-bottom: 0 !important;
 			.loading-icon{
 				width: 22px;
 				height: 22px;
@@ -83,16 +102,6 @@
 				}
 			}
 		}
-		.empty-content__name{
-			margin-bottom: 0 !important;
-			font-size: $text-heading-4 !important;
-			line-height: $leading-20 !important;
-			font-weight: $font-medium !important;
-			color: $colour-forground !important;
-		}
-	}
-	.notecard{
-		@include notecard;
 	}
 }
 
@@ -100,27 +109,45 @@
 // Toutes ces règles visent le <main> de .app-settings, que n'a pas la fenêtre de réglages des apps.
 @mixin settings-pages {
 	@include help;
-	@include talk-admin-dropdown;
-	@include share-audit;
-	@include e2ee-reglages;
-	@include oidc;
-	@include music-admin;
-	@include libresign-admin;
+	// Sections d'apps : conditions de page dans :where() (poids nul, cascade inchangée) ; scripts/lower-has.js ne
+	// garde ces règles que dans la variante de leur section, au lieu de les servir à toutes les pages des réglages.
+	&:where(:has(#{reglage-lien(share_audit_dashboard)})) {
+		@include share-audit;
+	}
+	&:where(:has(#{reglage-lien(security, user)})) {
+		@include e2ee-reglages;
+	}
+	&:where(:has(.app-navigation-entry.active a:is([href$="/admin/oidc_provider"], [href$="/user/oidc_provider_personal"]))) {
+		@include oidc;
+	}
+	&:where(:has(#{reglage-lien(music)})) {
+		@include music-admin;
+	}
+	&:where(:has(#{reglage-lien(libresign)})) {
+		@include libresign-admin;
+	}
 	// Onglets des sections (ONLYOFFICE…) : l'onglet actif écrit au bleu primaire (bleu de marque,
 	// 4:1 sur canvas) ; texte bleu = azure-text.
 	.tab-list__tab.tab-list__tab--active {
 		color: $colour-blue-600;
 	}
+	// Soulignement de l'onglet : 2 px comme les autres onglets du thème (4 px chez ONLYOFFICE ; revue de design F5).
+	.tab-list__tabs > .tab-list__tab {
+		border-bottom-width: 2px;
+	}
 	// Téléphone : trois onglets en trois colonnes égales ; avec 20 px de marge de chaque côté,
 	// « Paramètres du serveur » débordait de sa colonne et de la carte (5 px à 360 px).
 	@media (max-width: $bp-640) {
 		.tab-list__tabs > .tab-list__tab {
-			padding-inline: 10px;
+			padding-inline: 8px;
 		}
 	}
 	.app-settings{
 		main{
-			scroll-behavior: smooth;
+			// Défilement doux seulement si le système ne demande pas moins d'animations.
+			@media (prefers-reduced-motion: no-preference) {
+				scroll-behavior: smooth;
+			}
 			scroll-padding-top: 55px;
 			// Colonne, cartes et titres : voir _reglages.scss (règles communes, une seule fois).
 			#{$contenu-reglages}{
@@ -129,7 +156,7 @@
 						// Sous-titre (ex. « Transférer la propriété… ») : 15 px comme les h3, jamais
 						// plus grand que le titre de la carte.
 						legend{
-							font-size: 0.9375rem;
+							font-size: $az-t-corps;
 							line-height: $leading-22;
 							color: $colour-forground;
 							font-weight: $font-semibold;
@@ -139,7 +166,7 @@
 					#{css-module('formGroup__content')}{
 						margin-top: 16px;
 						#{css-module('ncFormBox')}{
-							gap: 10px;
+							gap: 8px;
 							div#{css-module('ncFormBox__item')}{
 								border: 1px solid $theme-divider;
 								border-radius: $rounded-6 !important;
@@ -163,10 +190,10 @@
 									color: $colour-forground-1;
 								}
 								button{
-									font-size: $text-heading-5;
+									font-size: $az-t-corps;
 									line-height: $leading-20;
 									color: $colour-forground;
-									font-weight: $font-medium;
+									font-weight: $font-semibold;
 								}
 								&:hover{
 									background-color: transparent;
@@ -183,15 +210,7 @@
 								&#{css-module('transferOwnership__newOwner')}{
 									border: 1px solid $theme-divider;
 									background-color: transparent;
-									#{css-module('transferOwnership__newOwnerSelect')}{
-										@include select-field;
-									}
 								}
-							}
-						}
-						button{
-							&.button-vue--vue-primary{
-								@include primary-button;
 							}
 						}
 					}

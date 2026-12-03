@@ -9,9 +9,11 @@
  */
 @use 'files/files' as files;
 @use 'e2ee/e2ee' as e2ee;
+@use 'complements/fichiers' as complements;
 
 :root {
 	@include files.files;
 	@include files.files-sidebar;
 	@include e2ee.e2ee-fichiers;
+	@include complements.fichiers;
 }

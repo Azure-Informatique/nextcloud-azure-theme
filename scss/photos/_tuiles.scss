@@ -1,0 +1,87 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Tuiles de Photos (chronologies, albums, dossiers, sélecteur « Ajouter des photos »), Photos 7 (34) et 8 (35).
+ * Étude 2.0.0, § 6 : tuiles à rayon 12, écart de 4 px, case de sélection ronde de 24 px sur voile nuit, titres
+ * de mois en titre de carte.
+ *
+ * La mosaïque reste celle de Photos : largeurs, hauteurs et écart (le filet de 2 px couleur du fond que Photos
+ * pose sur chaque tuile, soit 4 px entre deux tuiles) sont calculés par son script, comme la hauteur des titres
+ * de mois (défilement virtuel) : le thème n'y change ni marge ni écart (la 1.x ajoutait 16 px entre les tuiles
+ * d'une rangée calculée sans eux).
+ *
+ * Case de sélection (revue 1.1.5, C2-04) : seule la case (le glyphe du composant case) est peinte ; la boîte de
+ * Photos, peinte à la couleur du fond, devient transparente. La règle tactile du composant (44 px au doigt) agrandit
+ * donc une zone invisible au lieu d'étirer une gélule peinte.
+ */
+@use '../variables' as *;
+@use '../themes' as *;
+
+@mixin grille {
+	// Titres de mois : titre de carte (17 px / 700, ink), dans la hauteur fixée par Photos.
+	.section-header {
+		margin: 0;
+		padding-block: 12px 8px;
+		font-size: $az-t-carte;
+		line-height: $az-l-carte;
+		font-weight: $font-bold;
+		color: $colour-forground;
+		b {
+			font-weight: $font-bold;
+		}
+	}
+
+	.file-container {
+		border-radius: $az-r-md;
+		// Sélection et focus clavier (Photos 7 : contour intérieur de 4 px) : épousent le coin de la tuile.
+		&::after {
+			border-radius: inherit;
+		}
+		// Case de sélection : rond de 24 px, filet blanc, voile nuit ; cochée : bleu de marque (coche du composant).
+		.selection-checkbox {
+			--az-case-dense: 1;
+			top: 8px;
+			inset-inline-end: 8px;
+			:is(.checkbox-content, .checkbox-radio-switch__content) {
+				padding: 0;
+				background-color: transparent;
+				&::after {
+					content: none;
+				}
+			}
+			.checkbox-radio-switch__icon::before {
+				width: 24px;
+				height: 24px;
+				border-color: var(--az-blanc);
+				border-radius: $az-r-pill;
+				background-color: var(--az-voile);
+			}
+			// Au doigt (pas de survol pour la faire paraître) : visible au repos, comme la 1.x ; Photos 7 n'a pas d'autre
+			// moyen de sélectionner au téléphone. Calée dans le coin, la boîte transparente de la zone cliquable (44 px) centrée
+			// sur le rond : sans marge en ligne, la boîte n'avait que la largeur du glyphe (20 px) et le rond, calé au bord,
+			// était rogné par le coin de la tuile.
+			@media (pointer: coarse) {
+				top: 0;
+				inset-inline-end: 0;
+				opacity: 1;
+				:is(.checkbox-content, .checkbox-radio-switch__content) {
+					padding-inline: calc((var(--default-clickable-area) - 20px) / 2);
+				}
+			}
+		}
+		.selection-checkbox.checkbox-radio-switch--checked .checkbox-radio-switch__icon::before {
+			border-color: var(--az-blanc);
+			background-color: var(--color-primary-element);
+		}
+		// Favori : étoile d'attention (charte), filet du fond gardé par Photos pour le contraste sur l'image. Photos la pose
+		// au coin de la case et la masque quand la case paraît (survol, sélection) ; au doigt, la case est visible au repos :
+		// l'étoile passe sous la boîte de la case (zone cliquable) au lieu d'être recouverte.
+		.favorite-state {
+			color: $colour-yellow;
+			@media (pointer: coarse) {
+				top: var(--default-clickable-area);
+			}
+		}
+	}
+}

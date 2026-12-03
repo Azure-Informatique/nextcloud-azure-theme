@@ -32,12 +32,59 @@
 			main.app-content {
 				border-inline-start: 0 !important;
 			}
+			// Bouton de navigation posé dans le coin de la carte (revue de design B3) : bouton d'icône de l'en-tête de la
+			// carte, comme « … » en face : sans anneau ni fond au repos (fond au survol). Taille : celle du bouton de la
+			// rangée (34 px à la souris ; au doigt, disque de 36 px et cible de 44 px du composant bouton, appliqué à tous
+			// les boutons de navigation : la marge intérieure de 4 px du lot design le réduisait à 26 px). Focus : anneau
+			// tracé dans le disque (le halo extérieur commun était rogné par le coin arrondi de la carte).
+			.app-navigation-toggle-wrapper .app-navigation-toggle {
+				border-color: transparent;
+				background-color: transparent;
+				&:focus-visible {
+					outline: 2px solid var(--az-focus);
+					outline-offset: -2px;
+					// !important : le halo commun l'est (azure-theme.scss, bouton de navigation).
+					box-shadow: none !important;
+				}
+			}
+			// Mention et rangée de saisie : 16 px des filets de la carte (le texte touchait le filet gauche, le
+			// bouton du micro le filet droit, la saisie le filet bas).
+			.session-area__disclaimer,
+			.session-area__input-area {
+				padding-inline: $az-s-4;
+			}
+			.session-area__input-area {
+				padding-block-end: $az-s-3;
+			}
+		}
+		// Avatar d'un message (ouvre la carte de profil) : seul en tête du message, cible de la zone cliquable au doigt
+		// (32 px ; revue de design I10), comme dans Confidentialité : marge intérieure compensée par une marge négative,
+		// l'avatar garde sa taille et sa place.
+		@media (pointer: coarse) {
+			.message__header__role .avatar-profile-popover__trigger {
+				--az-avatar-marge: max(0px, calc((var(--default-clickable-area) - var(--avatar-size, 0px)) / 2));
+				box-sizing: border-box;
+				// Au-dessus de la règle de NcAvatar (boîte à 100 % de l'avatar, (0,3,0), sans !important) par le poids
+				// de #content-vue.
+				width: calc(var(--avatar-size, 100%) + 2 * var(--az-avatar-marge));
+				height: calc(var(--avatar-size, 100%) + 2 * var(--az-avatar-marge));
+				padding: var(--az-avatar-marge);
+				margin: calc(-1 * var(--az-avatar-marge));
+			}
 		}
 		.unloaded-sessions {
-			font-size: 0.875rem;
+			font-size: $az-t-meta;
 			line-height: $leading-20;
 			font-weight: $font-normal;
 			color: $colour-forground-1;
 		}
+	}
+}
+
+// Fenêtre de l'Assistant (PrimeVue, ouverte depuis l'en-tête de toute page : feuille commune). Boutons d'icône de
+// l'en-tête (agrandir, fermer) : encre de la page (gris de PrimeVue à 2,89:1, sous les 3:1 d'une icône).
+@mixin assistant-fenetre {
+	.p-dialog.assistant-modal .p-button.p-button-icon-only {
+		color: $colour-forground;
 	}
 }

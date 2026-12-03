@@ -24,45 +24,51 @@ Clair, sombre et rapide : tout change, rien ne ralentit.
 
 </div>
 
-<!-- 2.0.0 announcement: remove at the official release -->
-> [!NOTE]
-> **Le Thème Azure 2.0.0 arrive bientôt.** C'est une refonte complète, en cours de tests finaux. La version 1.1.5 reste la version stable actuelle.
->
-> - **Une seule apparence, soignée dans les moindres détails** : en-tête et navigation dans le bleu profond d'Azure, contenus à plat, en clair comme en sombre. Des réglages plus simples, un thème plus léger et plus robuste.
-> - **Un même système de design dans toutes les applications** : boutons, champs, cases, menus, fenêtres et notifications partagent les mêmes composants et les mêmes espacements.
-> - **Des états plus clairs** : un contrôle désactivé reste lisible sans jamais avoir l'air cliquable, et le focus clavier est toujours visible.
-> - **Plus léger** : la feuille de style principale fait moins de la moitié de celle de la 1.1.5. Les mesures complètes accompagneront la sortie.
-> - **Vérifié sur Nextcloud 34 et 35**, au téléphone, sur tablette et sur ordinateur, en clair et en sombre.
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/hero-preview-dark.webp">
-  <img src="src/assets/images/showcase/hero-preview-light.webp" alt="Le Thème Azure dans les applications Nextcloud : Fichiers, Photos, Agenda, Tâches, tableau de bord et paramètres">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/entete-sombre.webp">
+  <img src="docs/images/galerie/entete-clair.webp" alt="Le Thème Azure dans Fichiers de Nextcloud : cadre bleu profond, grille de photos et navigation">
 </picture>
+
+**La version 2.0.0 est disponible.** Un nouveau cadre, une nouvelle page de connexion, un système de design unique et des feuilles de style 63 % plus légères qu'en 1.1.5 : voir [Nouveautés de la 2.0.0](#nouveautés-de-la-200). Pour en savoir plus sur le thème : [azure-informatique.fr/nextcloud-azure-theme](https://azure-informatique.fr/nextcloud-azure-theme/).
 
 ## Points forts
 
 - **Clair, sombre ou système** : *Azure clair*, *Azure sombre* et *Thème du système*, qui suit l'appareil et ses changements. Chacun choisit sa variante dans *Paramètres personnels → Apparence et accessibilité* ; le changement est instantané, sans recharger la page. Un administrateur peut imposer une variante à tous avec le réglage `enforce_theme` de Nextcloud.
+- **Un cadre aux couleurs de la marque** : l'en-tête et la navigation des applications sont dans le bleu profond d'Azure Informatique, avec une pastille blanche sur l'entrée active, en clair comme en sombre.
 - **Toute l'interface** : en-tête, menu des applications, navigation, fenêtres, barres latérales, recherche unifiée, notifications, pages de paramètres et de profil, magasin d'applications, connexion et double authentification, partages publics, dépôt de fichiers, formulaires et rendez-vous publics, pages invité de Talk.
-- **Rapide** : aussi rapide que Nextcloud sans thème, souvent plus (voir [Performances](#performances)). Chaque page ne charge que les styles utiles ; aucun sélecteur coûteux, aucune animation au chargement.
-- **Pensé pour le téléphone** : chaque écran vérifié de 1440 à 360 px, en tactile au téléphone — aucun débordement, aucun mot coupé, aucune cible tactile sous 24 px.
-- **Accessible** : contrastes WCAG AA et focus clavier visible ; les thèmes à contraste élevé de Nextcloud et la police OpenDyslexic restent actifs.
+- **Léger à charger** : chaque page ne charge que les styles utiles, et les feuilles de style livrées sont 63 % plus légères qu'en 1.1.5 (voir [Performances](#performances)). Aucun sélecteur coûteux, aucune animation au chargement.
+- **Pensé pour le téléphone** : chaque écran vérifié de 1440 à 360 px, en tactile au téléphone — aucun débordement, aucun mot coupé, aucune cible tactile sous 24 px, et des cibles de 44 px sur tout écran tactile, tablette comprise.
+- **Accessible** : contrastes WCAG AA et focus clavier visible ; les thèmes à contraste élevé de Nextcloud et la police OpenDyslexic restent actifs, et le réglage de contraste renforcé de l'appareil est respecté.
 - **Sûr** : API publiques de Nextcloud uniquement, aucun script en ligne, rien de chargé hors de votre serveur ; vos réglages d'apparence Nextcloud ne sont jamais modifiés, et désactiver l'app conserve tous les réglages.
-- **Options d'administration** : page de connexion Azure ou standard ; entrée « Thème Azure » du menu des applications affichée ou masquée.
+- **Option d'administration** : page de connexion Azure ou standard.
 - **Langues** : anglais et français.
+
+## Nouveautés de la 2.0.0
+
+- **Un nouveau cadre.** L'en-tête et la navigation des applications forment un même champ bleu profond ; l'entrée active est une pastille blanche et la feuille de contenu a un coin arrondi. Il est identique en clair et en sombre, et les pages publiques (partages, formulaires, rendez-vous) ont le même en-tête.
+- **Une connexion repensée.** Le logo et un grand titre sur fond papier, une houle, puis un champ Azure en dessous, pour la page de connexion, la double authentification, les liens protégés par mot de passe, le flux de connexion et les pages d'erreur. La place du titre est réservée avant l'affichage de la page : plus rien ne saute. Le tableau de bord s'ouvre de la même façon : une salutation en grands caractères sur un bandeau Azure, que les cartes chevauchent.
+- **Un système de design unique.** Les couleurs, une échelle de rayons de coins, une grille d'espacement de 4 px, les rôles typographiques, une seule transition et un seul anneau de focus clavier viennent désormais d'un même jeu de jetons. Boutons, champs, listes déroulantes, cases et interrupteurs, notes, badges, avatars, états vides, fenêtres, menus, bulles d'aide et notifications sont stylés une seule fois : ils ont le même aspect et le même comportement dans toutes les applications.
+- **Mieux au doigt.** Les tailles tactiles dépendent désormais du pointeur, non de la largeur de l'écran : cibles de 44 px sur tout écran tactile, tablette comprise, et champs de saisie à 16 px pour que les iPhone ne zooment pas. Au téléphone, les fenêtres passent en plein écran et les petites confirmations restent des cartes.
+- **Des applications retravaillées.** Mises en page nouvelles ou reprises pour Fichiers, Agenda, Talk, Contacts, Photos, Mail, Deck, Notes, Tâches, Formulaires, Favoris, Collectives, Activité, Musique, LibreSign, Assistant, Profil, le tableau de bord et les pages de paramètres, et règles plus légères et ciblées pour Tables, Maps, News, Livre de recettes et Cospend.
+- **Des feuilles de style bien plus légères.** Le CSS livré passe de 6,74 Mo à 2,49 Mo, les déclarations `!important` de 8 158 à 2 680, et une requête est économisée sur chaque page connectée. La compilation échoue désormais si une feuille dépasse son budget.
+- **Plus simple.** Il n'y a plus qu'un cadre, sans rien à choisir. L'entrée « Thème Azure » du menu des applications et la page de présentation disparaissent : l'ancienne adresse redirige vers *Apparence et accessibilité*, et les réglages devenus inutiles sont supprimés à la mise à jour.
+
+Détail complet : [CHANGELOG.md](CHANGELOG.md).
 
 ## Tour d'horizon
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/files-dark.webp"><img src="src/assets/images/showcase/files.webp" alt="Fichiers"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/photos-dark.webp"><img src="src/assets/images/showcase/photos.webp" alt="Photos"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/fichiers-sombre.webp"><img src="docs/images/galerie/fichiers-clair.webp" alt="Fichiers"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/tableau-de-bord-sombre.webp"><img src="docs/images/galerie/tableau-de-bord-clair.webp" alt="Tableau de bord"></picture></td>
   </tr>
   <tr>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/dashboard-dark.webp"><img src="src/assets/images/showcase/dashboard.webp" alt="Tableau de bord"></picture></td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/office-dark.webp"><img src="src/assets/images/showcase/office.webp" alt="Documents Office"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/mail-sombre.webp"><img src="docs/images/galerie/mail-clair.webp" alt="Mail"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/agenda-sombre.webp"><img src="docs/images/galerie/agenda-clair.webp" alt="Agenda"></picture></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/images/showcase/appstore-dark.webp"><img src="src/assets/images/showcase/appstore.webp" width="60%" alt="Magasin d'applications"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/talk-sombre.webp"><img src="docs/images/galerie/talk-clair.webp" alt="Talk"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/galerie/deck-sombre.webp"><img src="docs/images/galerie/deck-clair.webp" alt="Deck"></picture></td>
   </tr>
 </table>
 
@@ -86,11 +92,11 @@ Vraies captures de Nextcloud 34 avec le thème, en français, sur une instance d
 
 | | Pris en charge |
 |---|---|
-| Nextcloud | 34, 35, 36 (vérifié en totalité sur 34.0.6 et 35.0.3 ; écrans clés contrôlés sur la préversion 36.0.0) |
+| Nextcloud | 34, 35, 36 (vérifié sur 34 et 35) |
 | PHP | 8.2 à 8.5 |
 | Navigateurs | Navigateurs récents basés sur Chromium et Firefox ; Safari non testé |
 
-**Applications testées** (versions dans [docs/certification.md](docs/certification.md)) : Fichiers, Photos, Talk, Agenda (agendas d'abonnement compris), Contacts, Tâches, Deck, Notes, Formulaires, Favoris, Musique, Tableau blanc, Assistant, Context Chat, intégration OpenAI, intégrations GitHub et Immich, ONLYOFFICE, LibreSign, fournisseur OpenID Connect, Share Audit, Transfert de propriété, chiffrement de bout en bout, Text, Activité, tableau de bord, applications de double authentification et toutes les applications livrées avec Nextcloud 34. Les applications sans règle dédiée héritent du thème par les variables de design de Nextcloud.
+**Applications testées** : Fichiers, Photos, Talk, Agenda (agendas d'abonnement compris), Contacts, Tâches, Deck, Notes, Formulaires, Favoris, Musique, Tableau blanc, Assistant, Context Chat, intégration OpenAI, intégrations GitHub et Immich, ONLYOFFICE, LibreSign, fournisseur OpenID Connect, Share Audit, Transfert de propriété, chiffrement de bout en bout, Text, Activité, tableau de bord, applications de double authentification et toutes les applications livrées avec Nextcloud 34. Les applications sans règle dédiée héritent du thème par les variables de design de Nextcloud.
 
 ## Installation
 
@@ -106,19 +112,20 @@ Les mises à jour apparaissent ensuite dans la page *Applications* de Nextcloud,
 
 ```bash
 cd /chemin/vers/nextcloud/apps     # ou custom_apps
-curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v1.1.5/azure_theme-1.1.5.tar.gz
-tar xzf azure_theme-1.1.5.tar.gz && rm azure_theme-1.1.5.tar.gz
+curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v2.0.0/azure_theme-2.0.0.tar.gz
+tar xzf azure_theme-2.0.0.tar.gz && rm azure_theme-2.0.0.tar.gz
 chown -R www-data:www-data azure_theme
 sudo -u www-data php ../occ app:enable azure_theme
 ```
 
 Le thème est alors actif pour tout le monde et suit le réglage clair ou sombre de chaque appareil. Pour mettre à jour une installation manuelle, remplacez le dossier `azure_theme` par la nouvelle version, puis lancez `occ upgrade`.
 
+**Depuis la 1.x :** rien à faire. La mise à jour supprime les réglages qui n'existent plus et conserve la variante choisie par chaque utilisateur ainsi que l'option de la page de connexion. L'entrée « Thème Azure » du menu des applications et sa page de présentation n'existent plus ; l'ancienne adresse (`/apps/azure_theme/`) redirige désormais vers *Apparence et accessibilité*.
+
 **Commandes utiles :**
 
 ```bash
 occ config:system:set enforce_theme --value=dark      # imposer Azure sombre (ou clair) à tous
-occ config:app:set azure_theme app_menu --value=no    # masquer l'entrée du menu des applications
 occ config:app:set azure_theme login_style --value=no # page de connexion standard de Nextcloud
 occ azure_theme:purge-settings --force                # effacer tous les réglages du thème avant de supprimer l'app
 ```
@@ -127,24 +134,37 @@ occ azure_theme:purge-settings --force                # effacer tous les réglag
 
 ## Performances
 
-Mesures de référence de la version 1.1.0 face à Nextcloud sans thème : médiane de trois passes alternées sur Nextcloud 34.0.6 avec 300 fichiers, sur des cœurs de processeur dédiés.
+Un thème complet, quasiment aucun impact sur la vitesse : des optimisations drastiques rendent les feuilles de style 2,7 fois plus légères qu'en 1.1.5, et les temps de chargement restent dans le bruit de mesure de Nextcloud sans thème — un peu plus rapides sur certaines pages.
 
-| | Sans thème | **Thème Azure 1.1.0** |
+Page entièrement chargée (médiane de 5 passages alternés, cache vide, ordinateur, Nextcloud 35 avec les mêmes données de démonstration pour les trois versions, navigateur et serveur sur des cœurs de processeur dédiés) :
+
+| Page | Sans thème | Thème Azure 1.1.5 | **Thème Azure 2.0.0** | 2.0.0 face à sans thème |
+|---|---|---|---|---|
+| Page de connexion | 917 ms | 872 ms | **883 ms** | -4 % |
+| Tableau de bord | 3,30 s | 3,32 s | **3,27 s** | -1 % |
+| Fichiers | 4,52 s | 4,53 s | **4,55 s** | +1 % |
+| Mail | 3,64 s | 3,68 s | **3,53 s** | -3 % |
+| Agenda | 2,59 s | 2,58 s | **2,58 s** | -1 % |
+| Talk | 4,14 s | 4,18 s | **4,25 s** | +3 % |
+
+Des écarts de quelques pour cent, du même ordre que la variation d'un passage à l'autre : aucun n'est statistiquement significatif.
+
+Ce que le thème envoie au navigateur, mesuré sur les feuilles de style compilées (`scripts/budget.js`) :
+
+| | 1.1.5 | **2.0.0** |
 |---|---|---|
-| Fichiers utilisable (cache chaud) | 6,1 s | **4,6 s** |
-| Talk utilisable (cache chaud) | 3,4 s | **3,0 s** |
-| Défilement de la liste des fichiers | 16 img/s | **39 img/s** |
-| Ouverture de la barre latérale (INP) | 288 ms | **192 ms** |
-| Menu des applications (INP) | 216 ms | **24 ms** |
-| Saisie dans la recherche (INP) | 208 ms | **72 ms** |
+| Ensemble des feuilles de style livrées | 6,74 Mo | **2,49 Mo** (−63 %) |
+| Feuille commune, brute / gzip | 858 Ko / 56,1 Ko | **288 Ko / 27,7 Ko** |
+| CSS du thème chargé sur Fichiers (Nextcloud 34), brut / gzip | 960 Ko / 66,9 Ko | **398 Ko / 41,3 Ko** |
+| Plus grosse feuille d'application | 222 Ko | **95 Ko** |
+| Déclarations `!important` | 8 158 | **2 680** |
+| Déclarations `filter` servant à colorer les icônes | 724 | **83** |
 
-Chaque version suivante est mesurée face à la précédente en passes alternées, et aucune n'a été plus lente. Pour la 1.1.4 : 12 passes alternées face à la 1.1.3 (264 mesures sur 11 écrans, ordinateur et téléphone), aucun ralentissement et quatre gains mesurables, jusqu'à 9,9 % plus vite vers le contenu utile au téléphone ; ses feuilles de style sont aussi plus légères de 158 Ko. Pour la 1.1.5 : passes alternées face à la 1.1.4 sur Nextcloud 34 et 35 (104 mesures sur les cinq écrans corrigés, ordinateur et téléphone), aucun ralentissement.
-
-Comment : la compilation résout chaque sélecteur `:has()` sur un ancêtre (qui fait recalculer à Chromium le style de pages entières à chaque modification), chaque section des paramètres a sa propre petite feuille de style, et les transitions se limitent aux couleurs, à l'opacité et aux transformations. Détails : [docs/certification.md](docs/certification.md).
+Comment : la compilation résout chaque sélecteur `:has()` sur un ancêtre (qui fait recalculer à Chromium le style de pages entières à chaque modification) ; chaque section des paramètres a sa propre petite feuille de style, chargée sur sa seule page ; chaque composant est stylé une fois au lieu d'être recopié dans chaque application ; les icônes ne sont plus teintées par de longues chaînes de filtres ; et il n'y a qu'une seule transition, limitée aux couleurs, à l'opacité et aux transformations. La compilation échoue si une mesure dépasse son budget (`scripts/budget.json`). Détails : [CHANGELOG.md](CHANGELOG.md).
 
 ## Confidentialité
 
-Le thème fonctionne entièrement dans votre Nextcloud et ne charge rien depuis des services externes. Il enregistre la variante choisie par chaque utilisateur (incluse dans la migration de compte de Nextcloud) et deux réglages d'instance (page de connexion, entrée du menu des applications) — aucune donnée personnelle.
+Le thème fonctionne entièrement dans votre Nextcloud et ne charge rien depuis des services externes. Il enregistre la variante choisie par chaque utilisateur (incluse dans la migration de compte de Nextcloud) et un réglage d'instance (page de connexion) — aucune donnée personnelle. Désactiver l'app conserve ces réglages ; `occ azure_theme:purge-settings --force` les efface avant de supprimer l'app.
 
 ## Développement
 
@@ -153,9 +173,10 @@ make install-deps   # npm + composer
 npm run watch       # recompiler les feuilles de style à chaque modification
 make lint           # ESLint, Stylelint, analyse PHP, style du code, Psalm
 make test           # tests unitaires PHP
+npm run budget      # budgets des feuilles de style (aussi lancé par npm run build)
 ```
 
-Tests navigateur (Playwright, sur une instance de **test** uniquement) : `tests/browser/variantes.mjs`, `tests/browser/jetons.mjs`, `tests/browser/parcours.mjs`. La charte graphique est dans [docs/charte.md](docs/charte.md). Journal des modifications : [CHANGELOG.md](CHANGELOG.md).
+Tests navigateur (Playwright, sur une instance de **test** uniquement) : `tests/browser/variantes.mjs`, `tests/browser/cadre.mjs`, `tests/browser/jetons.mjs`, `tests/browser/parcours.mjs`, ainsi que le contrat de sélecteurs vérifié sur Nextcloud 34 et 35 (`tests/browser/contrat.mjs`) et les écrans de référence (`tests/browser/ecrans.mjs`). La charte graphique est dans [docs/charte.md](docs/charte.md). Journal des modifications : [CHANGELOG.md](CHANGELOG.md).
 
 ## Sécurité
 

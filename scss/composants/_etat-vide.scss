@@ -1,0 +1,138 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * États vides (NcEmptyContent) : stylés UNE fois (charte, § 5.9 et innovation I6 de l'étude 2.0.0).
+ * Médaillon du site (.medaillon d'EnTetePage) : pastille pleine bleu de marque, icône blanche — seulement quand
+ * l'icône est un SVG en ligne (icône Material, NcIconSvgWrapper) : une icône en image de fond, une image ou un
+ * indicateur de chargement gardent le rendu de Nextcloud. Titre en casse normale, équilibré ; aide « muted ».
+ *
+ * Deux échelles :
+ *   - état vide logé dans un panneau (carte, barre latérale, section de réglages, fenêtre, menu) — par défaut :
+ *     médaillon de 48 px, titre de carte ;
+ *   - état vide d'une page : médaillon de 72 px, titre de page en 800. Reconnu ici quand il est l'enfant direct du
+ *     contenu de l'app, de son volet de détail ou de la liste de fichiers ; ailleurs, la feuille de l'app inclut
+ *     etat-vide-page sur son état vide.
+ * Variables : --az-vide-pastille (diamètre), --az-vide-icone (côté de l'icône), --az-vide-ecart (espace sous le
+ * médaillon), --az-vide-aide et --az-vide-action (espaces au-dessus de l'aide et du bouton).
+ */
+@use '../variables' as *;
+
+// Icône qui porte un SVG en ligne (:has sur l'élément ciblé, sans attribut class ni style). :where() : la condition
+// ne pèse rien, une règle de contexte (profil, tableau de bord) qui décrit son icône sans médaillon l'emporte.
+$svg-en-ligne: ':where(:has(> .material-design-icon:not(.loading-icon), > .icon-vue, > svg))';
+// États vides « de page ».
+$de-page: 'main > .empty-content, .app-content > .empty-content, .app-content-details > .empty-content, .files-list__empty > .empty-content, .files-list__empty-view-wrapper > .empty-content';
+
+// Variables de l'échelle « page » (médaillon, espaces, mesures) : sur l'état vide, ou sur l'état vide d'un gabarit
+// PHP ou AngularJS (.emptycontent : Musique), dont l'icône prend medaillon-image.
+@mixin echelle-page {
+	--az-vide-pastille: 72px;
+	--az-vide-icone: 32px;
+	--az-vide-ecart: #{$az-s-5};
+	--az-vide-aide: #{$az-s-2};
+	--az-vide-action: #{$az-s-5};
+	// Titre sur deux lignes équilibrées, aide de 46 caractères au plus (maquette M07).
+	--az-vide-mesure-titre: 22em;
+	--az-vide-mesure-aide: 46ch;
+}
+
+// Échelle « page » d'un état vide : à inclure sur l'état vide (.empty-content) lui-même.
+@mixin etat-vide-page {
+	@include echelle-page;
+	> .empty-content__name {
+		font-size: $az-t-section;
+		line-height: $az-l-section;
+		font-weight: $az-g-affiche;
+		letter-spacing: -0.02em;
+		@media (min-width: ($bp-640 + 1px)) {
+			font-size: $az-t-page;
+			line-height: $az-l-page;
+		}
+	}
+}
+
+@mixin etat-vide {
+	// body : passe devant la règle injectée de NcEmptyContent, de même poids.
+	body .empty-content__icon#{$svg-en-ligne} {
+		box-sizing: border-box;
+		flex: none;
+		width: var(--az-vide-pastille, 48px);
+		height: var(--az-vide-pastille, 48px);
+		margin: 0 auto var(--az-vide-ecart, #{$az-s-3});
+		border-radius: 50%;
+		background-color: var(--color-primary-element);
+		color: var(--color-primary-element-text);
+		opacity: 1;
+	}
+	// L'icône elle-même (mêmes enfants que la condition du médaillon ; :where : aucun poids ajouté).
+	body .empty-content__icon > :where(.material-design-icon:not(.loading-icon), .icon-vue) {
+		width: auto;
+		min-width: 0;
+		height: auto;
+		min-height: 0;
+		color: inherit;
+	}
+	// !important : NcEmptyContent fixe le SVG à 64 px en !important.
+	body .empty-content__icon > :where(.material-design-icon:not(.loading-icon), .icon-vue) svg,
+	body .empty-content__icon > svg {
+		width: var(--az-vide-icone, 24px) !important;
+		max-width: none !important;
+		height: var(--az-vide-icone, 24px) !important;
+		max-height: none !important;
+		fill: currentColor;
+	}
+	body .empty-content__name {
+		max-width: var(--az-vide-mesure-titre, none);
+		margin: 0 auto;
+		color: var(--color-main-text);
+		font-size: $az-t-carte;
+		line-height: $az-l-carte;
+		font-weight: $az-g-gras;
+		text-wrap: balance;
+	}
+	body .empty-content__description {
+		max-width: var(--az-vide-mesure-aide, none);
+		margin-block: var(--az-vide-aide, #{$az-s-1}) 0;
+		margin-inline: auto;
+		color: var(--color-text-maxcontrast);
+		font-size: $az-t-corps;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	body .empty-content__action {
+		margin-top: var(--az-vide-action, #{$az-s-4});
+	}
+
+	// État vide d'une page.
+	#{$de-page} {
+		@include etat-vide-page;
+	}
+}
+
+// Médaillon d'une icône en image de fond (.icon-* des gabarits PHP et AngularJS : Musique) : la pastille des icônes
+// SVG (diamètre, couleur, espace dessous, variables de l'échelle), l'image reprise par un pseudo-élément, seul blanchi.
+// À inclure sur l'icône.
+@mixin medaillon-image {
+	position: relative;
+	box-sizing: border-box;
+	width: var(--az-vide-pastille, 48px);
+	height: var(--az-vide-pastille, 48px);
+	margin: 0 auto var(--az-vide-ecart, #{$az-s-3});
+	border-radius: 50%;
+	background-color: var(--color-primary-element);
+	background-size: 0 0;
+	opacity: 1;
+	// Une app qui inverse ses icônes en sombre (Musique : filter: invert(1)) inverserait aussi la pastille.
+	filter: none;
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: inherit;
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: var(--az-vide-icone, 24px);
+		filter: var(--az-filtre-blanc);
+	}
+}

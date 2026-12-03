@@ -17,17 +17,21 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
 
-// Desktop identity row geometry. The avatar and actions live in .profile__sidebar,
-// below the banner in the DOM, so the sidebar is pulled up into the banner and
-// vertically centred on the name block (name 36px + 8px gap + button 36px).
-$banner-height: 240px;
-$avatar-size: 128px;
+// Géométrie de l'ordinateur (étude 2.0.0, § 6 : en-tête en champ azur, nom en affiche réduite, avatar de 96 px en
+// plongée sur la limite du champ). L'avatar et les actions vivent dans .profile__sidebar, sous le bandeau dans le DOM :
+// la rangée est remontée dans le bandeau, l'avatar centré sur la limite du champ (moitié dans le champ, moitié sur la
+// page) ; les actions s'alignent sur la ligne du bas du bloc du nom (statut, « Modifier le profil »).
+$banner-height: 208px;
+$avatar-size: 96px;
 $row-gap: 24px;
-$row-bottom: 28px;
-$name-block-height: 80px;
+$row-bottom: 24px;
 $actions-width: 400px;
-$avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avatar-size * 0.5);
+$avatar-top: $banner-height - ($avatar-size * 0.5);
+// Ligne du bas du bloc du nom (boutons de 36 px) : centre à $row-bottom + 18 px du bas du champ ; décalage des actions
+// (40 px de haut) par rapport au haut de la rangée de l'avatar.
+$actions-lift: ($banner-height - $row-bottom - 18px - 20px) - $avatar-top;
 
 @mixin profile-avatar {
 	.avatar.avatardiv{
@@ -35,9 +39,23 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 		border: 4px solid $colour-background;
 		border-radius: $rounded-full;
 		box-shadow: none;
+		// Pastille de statut : la géométrie de NcAvatar pour la taille de l'avatar (variables du composant, calculées sur
+		// --avatar-size : 28 px pour 96 px), au coin de la boîte, sur le cercle à 45°. La page de profil de Nextcloud la
+		// fixe à 34 px, à 14 px du bord, pour son avatar de 180 px : sur l'avatar de 96 px du thème, elle recouvrait la
+		// fin des initiales (« M🌴D »). L'émoji d'un statut garde les 20 px de Nextcloud (il tient dans la pastille, filet
+		// compris) ; l'interligne de 34 px, lui, est rendu au composant.
+		// Repli si une version de NcAvatar ne définit plus cette variable interne : la même formule que le composant
+		// (côté × (1 − 1/√2), 28 px pour 96 px), sur la variable --avatar-size qu'il pose sur l'avatar.
 		.avatardiv__user-status{
+			--az-statut: var(--avatar-status-size, calc(var(--avatar-size, #{$avatar-size}) * 0.293));
+			inset-inline-end: 0;
+			bottom: 0;
+			width: var(--az-statut);
+			height: var(--az-statut);
 			border: 3px solid $colour-background;
+			background-size: var(--az-statut);
 			box-shadow: none;
+			line-height: 1;
 		}
 	}
 }
@@ -56,8 +74,9 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 		margin-top: $header-height;
 		width: 100%;
 		min-height: calc(100dvh - $header-height);
+		// Sans filet sous l'en-tête : il venait de l'en-tête aux couleurs de la page (1.x, cadre Papier). Dans le
+		// cadre Profond, la couleur sépare l'en-tête du bandeau en champ azur (le filet y traçait une ligne claire).
 		border-radius: 0;
-		border-top: 1px solid $theme-divider;
 		background: $main-page-bg-dashboard;
 		#app-content-vue{
 			border-inline-start: 0 !important;
@@ -68,13 +87,16 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 
 	.app-profile{
 		// Cover banner
+		// Bandeau : champ azur (bloc de variables du thème : texte blanc, boutons inversés, focus blanc), à plat (ni
+		// dégradé ni motif), identique en clair et en sombre comme le chapitre d'accueil du tableau de bord.
 		.profile__header{
-			// Bandeau à plat : surface paper séparée de la toile par un filet (ni dégradé ni motif).
-			background-color: $colour-background;
+			@include champ(azur);
+			background-color: var(--color-main-background);
 			background-image: none;
 			backdrop-filter: none;
 			-webkit-backdrop-filter: none;
-			border-bottom: 1px solid $theme-divider;
+			border-bottom: 0;
+			color: var(--az-ink);
 			@include profile-avatar;
 		}
 		.profile__header__container{
@@ -82,24 +104,34 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 		}
 		.profile__header__container__displayname{
 			min-width: 0;
-			gap: 10px;
+			gap: 8px;
+			// Nom long (deux lignes et plus) : « Modifier le profil » (Nextcloud 34, dans ce bloc) passe sous le nom au
+			// lieu d'être réduit à « Mo… » (revue de v2, vérifié avec un nom de 60 caractères à 1 100 px).
+			flex-wrap: wrap;
+			> .button-vue{
+				flex: none;
+			}
+			// Nom : affiche réduite (800, approche serrée), sur deux lignes au plus équilibrées.
 			h2{
-				font-size: $text-heading-1;
-				line-height: $leading-36;
-				font-weight: $font-bold;
+				font-size: $az-t-affiche-reduite;
+				line-height: $az-l-affiche;
+				font-weight: $az-g-affiche;
+				// Approche de l'affiche réduite de la connexion (étude, § 3.1).
+				letter-spacing: -0.025em;
+				text-wrap: balance;
 				color: $colour-forground;
 				overflow-wrap: anywhere;
 			}
 			span:not(.button-vue *){
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				color: $colour-forground-2;
 			}
 		}
 		.profile__header__container__pronouns{
 			flex-shrink: 0;
-			padding: 2px 10px;
+			padding: 2px 8px;
 			border: 1px solid $theme-divider;
 			border-radius: $rounded-full;
 			background-color: $colour-background;
@@ -111,26 +143,38 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 		}
 		// NC32 (@nextcloud/vue 8): "Edit Profile" sits inside the name block and uses
 		// the vue-8 class; the status button is a direct child of the header grid.
-		.profile__header__container__displayname .button-vue--vue-primary,
-		.profile__header__container__displayname .button-vue--primary{
-			@include primary-button;
-		}
 		.profile__header__container > .button-vue{
-			@include outline-button;
+			@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
 			justify-self: start;
 			background-color: $colour-background;
-			&:disabled{
-				opacity: 1;
-			}
 		}
+		// Statut et « Modifier le profil » : passent à la ligne au lieu de rogner le second (revue 1.1.5, B-03 : « Modifier le … »
+		// avec un statut long) ; un statut plus long que la ligne se termine par « … ».
 		.profile__header__container__controls{
+			flex-wrap: wrap;
 			padding-inline: 0;
 			gap: 8px;
-			.button-vue--primary{
-				@include primary-button;
+			> .button-vue:not(.profile__header__container__status){
+				flex: none;
 			}
 			.profile__header__container__status{
-				@include outline-button;
+				max-width: 100%;
+				min-width: 0;
+				// Le texte rétrécit dans le bouton (enveloppe et texte à min-width: 0) et se termine par « … », la
+				// marge intérieure du bouton restant entière (au téléphone, le statut était rogné au bord du bouton).
+				.button-vue__wrapper,
+				.button-vue__text{
+					min-width: 0;
+					max-width: 100%;
+				}
+				// Texte en bloc : le contenu du statut (bloc en ligne, ci-dessous) prend sa largeur et se termine par « … ».
+				.button-vue__text{
+					display: block;
+					overflow: hidden;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+				}
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
 				background-color: $colour-background;
 				&:disabled{
 					opacity: 1;
@@ -139,19 +183,37 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 		}
 		// NC32 renders the status as plain text instead of a button.
 		.profile__header__container__status-text{
-			padding: 6px 12px;
+			padding: 8px 12px;
 			border: 1px solid $theme-divider;
 			border-radius: $rounded-6;
 			background-color: $colour-background;
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
 			color: $colour-forground-2;
 		}
+		// Émoji et message du statut : Nextcloud en fait une rangée flexible, où le message (nœud de texte) ne peut pas se
+		// terminer par « … » ; en ligne, il le peut (le statut long était rogné au bord du bouton).
 		.profile__header__container__status-content{
-			font-size: $text-heading-5;
+			display: block;
+			min-width: 0;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
-			font-weight: $font-medium;
+			font-weight: $font-semibold;
 			color: $colour-forground-2;
+			// Icône (crayon de modification) après le message, hors de la ligne tronquée : un statut long se termine par
+			// « … » avant elle, au lieu de la rogner avec le texte.
+			position: relative;
+			padding-inline-end: 20px;
+			> .material-design-icon{
+				position: absolute;
+				inset-block: 0;
+				inset-inline-end: 0;
+				display: flex;
+				align-items: center;
+			}
 			svg{
 				width: 16px;
 				height: 16px;
@@ -175,7 +237,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 			max-width: none;
 			gap: 8px;
 			.user-actions__primary{
-				@include primary-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-primaire;
 				justify-content: center;
 				.user-actions__primary__icon{
 					width: 16px;
@@ -210,12 +272,13 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				border-radius: 50% !important;
 				background-color: $colour-background;
 			}
-			// Action icons are dark <img> files; tint them to the variant's text colour.
+			// Icônes en image (noires) fournies par le serveur : inversées en thème sombre par la variable officielle
+			// de Nextcloud, comme ses propres icônes en image (aucun filtre de coloration du thème).
 			.user-actions__other__icon{
 				width: 18px;
 				height: 18px;
 				margin: 0;
-				filter: $filter-forground;
+				filter: var(--background-invert-if-dark);
 			}
 			.user-actions__other .button-vue svg{
 				fill: $colour-forground;
@@ -229,7 +292,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 			padding: 16px;
 			box-sizing: border-box;
 			.shared-resources__title{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				font-weight: $font-semibold;
 				color: $colour-forground;
@@ -255,9 +318,9 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 			background-color: $colour-semilight;
 			.detail{
 				min-width: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground;
 				// Rangée icône + texte. Sans icône (organisation • rôle), les morceaux de texte
 				// deviennent des éléments flexibles : ils passent à la ligne entiers, sans jamais
@@ -266,7 +329,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 					display: flex;
 					flex-wrap: wrap;
 					align-items: center;
-					gap: 2px 10px;
+					gap: 2px 8px;
 					margin: 0;
 					overflow-wrap: break-word;
 				}
@@ -321,29 +384,13 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 			color: $colour-forground-2;
 		}
 
-		// Empty state, same look as the hover card's empty state
-		// État vide du panel : cadre en pointillés line, icône et texte muted.
+		// État vide dans la carte : médaillon de 48 px du composant (composants/_etat-vide.scss), sans cadre en
+		// pointillés (un cadre dans une carte ; revue de design F4).
 		.profile__blocks-empty-info{
+			--az-vide-aide: 0px;
 			margin: 0;
 			padding: 40px 16px;
-			border: 1px dashed $theme-divider;
-			border-radius: $rounded-12;
 			background-color: transparent;
-			.empty-content__icon{
-				width: 32px;
-				height: 32px;
-				margin: 0 auto 12px;
-				border-radius: 0;
-				background-color: transparent;
-				opacity: 1;
-				svg{
-					width: 28px !important;
-					height: 28px !important;
-					max-width: 28px !important;
-					max-height: 28px !important;
-					fill: $colour-forground-1;
-				}
-			}
 			.empty-content__name{
 				margin-bottom: 4px;
 				font-size: $text-heading-4;
@@ -352,7 +399,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				color: $colour-forground;
 			}
 			.empty-content__description{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 			}
@@ -402,7 +449,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				align-self: stretch;
 				width: auto;
 				min-width: 0;
-				margin: (-$banner-height - 1px + $avatar-top) 0 0;
+				margin: (-$banner-height + $avatar-top) 0 0;
 				padding: 0;
 				// The row overlays the name; only its own controls take clicks.
 				pointer-events: none;
@@ -412,13 +459,17 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				.avatar.avatardiv{
 					--avatar-size: #{$avatar-size} !important;
 					margin: 0;
-					font-size: 56px !important;
+					font-size: calc(#{$avatar-size} * 0.4) !important;
 				}
 			}
+			// Actions posées dans le champ : mêmes variables que le bandeau (principal blanc, secondaires cerclés de
+			// blanc, icônes en image inversées), alignées sur la ligne du bas du bloc du nom.
 			.user-actions{
+				@include champ(azur);
 				flex-direction: row;
 				align-items: center;
-				margin: 0;
+				align-self: flex-start;
+				margin: $actions-lift 0 0;
 				.user-actions__primary{
 					width: auto !important;
 					margin: 0;
@@ -453,7 +504,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				flex-wrap: wrap;
 				align-items: center;
 				justify-content: center;
-				gap: 8px 10px;
+				gap: 8px 8px;
 				height: auto;
 				margin: 0 !important;
 				padding-inline: 0;
@@ -462,12 +513,30 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				h2{
 					flex: 1 1 100%;
 					min-width: 0;
-					font-size: $text-heading-2;
-					line-height: $leading-28;
 				}
 				.button-vue{
 					max-width: 100%;
 				}
+			}
+			// Statut (Nextcloud 34 : bouton du grillage de l'en-tête ; 35 : rangée des commandes) : centré sous le nom
+			// comme lui. Il restait au début de la colonne (justify-self: start de l'ordinateur) : à 768 px, la pilule
+			// commençait 123 px avant le nom centré au-dessus (35) et 0 px sous un nom centré de 372 px (34).
+			.profile__header__container > .button-vue{
+				justify-self: center;
+			}
+			.profile__header__container__controls{
+				grid-column: 2;
+				grid-row: 2;
+				justify-content: center;
+			}
+			// Nextcloud 35 à 1 024 px tout juste : son CSS passe à la grille du téléphone (≤ 1 024 px : colonne de 136 px
+			// pour l'avatar), mais son script garde l'avatar de l'ordinateur (dans la carte des actions, sous 1 024 px
+			// seulement dans l'en-tête). La rangée des commandes tombait dans la colonne vide de l'avatar : statut réduit
+			// à « En réu… », à gauche du nom. Sans avatar dans l'en-tête (le marqueur de place est alors le premier
+			// enfant), nom et commandes prennent les deux colonnes, centrés comme au téléphone.
+			.profile__header__container__placeholder:first-child ~ .profile__header__container__displayname,
+			.profile__header__container__placeholder:first-child ~ .profile__header__container__controls{
+				grid-column: 1 / -1;
 			}
 			.profile__content{
 				padding: 16px;
@@ -480,7 +549,7 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 				.avatar.avatardiv{
 					--avatar-size: #{$avatar-size} !important;
 					margin: 0 auto 16px !important;
-					font-size: 56px !important;
+					font-size: calc(#{$avatar-size} * 0.4) !important;
 				}
 			}
 			.user-actions{
@@ -499,7 +568,10 @@ $avatar-top: $banner-height - $row-bottom - ($name-block-height * 0.5) - ($avata
 			.shared-resources{
 				margin-top: 16px;
 			}
+			// Carte du contenu de la largeur de la carte des actions au-dessus : Nextcloud la plafonne à 600 px ; de 632 à
+			// 1 024 px, elle s'arrêtait 124 px (768 px) avant le bord droit de la carte des actions.
 			.profile__blocks{
+				max-width: none;
 				margin: 0;
 				padding: 20px 16px;
 			}

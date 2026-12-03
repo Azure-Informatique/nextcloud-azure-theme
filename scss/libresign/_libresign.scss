@@ -6,15 +6,86 @@
 @use '../themes' as *;
 @use '../settings/mixins' as *;
 
+// Atelier des politiques (LibreSign 15 : page « Politiques » et Administration › LibreSign) : cartes de réglage
+// à plat, comme toutes les cartes du thème (LibreSign les peint d'un dégradé radial et linéaire, rayon de 20 px) ;
+// la carte entière est un lien : filet azure au survol, anneau de la charte au focus clavier.
+@mixin politiques {
+	.policy-workbench__setting-tile {
+		padding: 24px;
+		border: 1px solid $theme-divider;
+		border-radius: $az-r-lg;
+		background: $colour-background;
+		// Sans ombre, au repos comme au survol et au focus : LibreSign y pose un halo pâle (14 %, 0,3,0) que cette
+		// règle bat déjà par l'identifiant de son contexte ; le filet azure porte l'état.
+		box-shadow: none;
+		@media (max-width: $bp-640) {
+			padding: 16px;
+		}
+		&:hover,
+		&:focus-within {
+			border-color: var(--color-primary-element);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--az-focus);
+			outline-offset: 2px;
+		}
+	}
+	// Chevron de catégorie : « muted » plein (LibreSign l'estompe à 0,5 : 2,37:1, sous les 3:1 d'une icône).
+	.policy-workbench__category-toggle-icon {
+		color: $colour-forground-1;
+		opacity: 1;
+	}
+}
+
 @mixin libresign-main {
+	#content-vue.app-libresign {
+		@include politiques;
+	}
 	#content-vue.app-libresign main.app-content:only-child,
 	#content-vue.app-libresign main.app-content:first-child {
 		border-inline-start: 0 !important;
 	}
 	// Listes de révocation : l'avatar de 32 px de la colonne de 44 px était coupé à droite. La marge
 	// de 6 px prévue par LibreSign pour cette cellule perd contre celle de 12 px des cellules
-	// (défaut de l'app, présent sans le thème) : on la rétablit.
+	// (défaut de l'app, présent sans le thème) : on la rétablit. Valeur GÉOMÉTRIQUE, hors grille de 4 px :
+	// (44 − 32) / 2 = 6 px de chaque côté ; arrondie à 8 px (2.0.0, L2), elle laissait 28 px à l'avatar de 32 px,
+	// qui débordait de 4 px de sa cellule (R-115-08).
 	#content-vue.app-libresign .crl-table tbody td.crl-table__cell--spacer {
-		padding: 6px;
+		padding: calc((44px - 32px) / 2);
+	}
+	// Accueil « Demander les signatures » (LibreSign 14 et 15 ; revue 1.1.5, B-10 : titre de 45 px en 400, hors de
+	// l'échelle) : titre de page du thème (24 px / 800), aide « muted », mêmes espacements que les états vides de page.
+	#content-vue.app-libresign #container-request > header {
+		margin-bottom: 24px;
+		h1 {
+			margin: 0 0 8px;
+			font-size: $az-t-page;
+			line-height: $az-l-page;
+			font-weight: $az-g-affiche;
+			color: $colour-forground;
+		}
+		p {
+			margin: 0;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			color: $colour-forground-1;
+		}
+	}
+	// « Bienvenue dans LibreSign » (configuration inachevée, LibreSign 14 et 15) : logo à
+	// une taille fixe au lieu de 30 % de la page, titre de page du thème (24 px / 800) au lieu du titre de
+	// l'app, espacements de la grille.
+	#content-vue.app-libresign main .container-image {
+		margin: 0 0 24px;
+		img {
+			width: min(240px, 60vw);
+		}
+	}
+	#content-vue.app-libresign main .container-image + h1.title {
+		margin: 0 0 24px;
+		font-size: $az-t-page;
+		line-height: $az-l-page;
+		font-weight: $az-g-affiche;
+		color: $colour-forground;
+		text-align: center;
 	}
 }

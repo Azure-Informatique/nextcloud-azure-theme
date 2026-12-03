@@ -1,0 +1,59 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons de typographie : Ubuntu Sans, quatre graisses et la graisse du rôle « nom en liste », six rôles
+ * (docs/charte.md, section « Jetons »).
+ * Les tailles sont en px : la racine de Nextcloud est à 15 px, un rem du site n'y vaut pas la même chose.
+ * Le corps n'est pas réécrit : --default-font-size (15 px) et --font-size-small (13 px) de Nextcloud font foi.
+ */
+
+// Graisses : 400, 600, 700, 800. La 500 n'existe que pour UN rôle, « nom en liste » : le nom principal d'un élément
+// de liste (contact, conversation, note, fichier, résultat de recherche…), comme dans le panel du site
+// (font-medium des noms de ses listes) ; le texte secondaire de la rangée reste en 400, un élément non lu en 600 ou plus.
+$az-g-normal: 400;  // texte
+$az-g-liste: 500;   // nom principal d'un élément de liste, rien d'autre
+$az-g-semi: 600;    // libellés, boutons, éléments actifs
+$az-g-gras: 700;    // titres de carte
+$az-g-affiche: 800; // titres de page, de section, affiche
+
+// Tailles et interlignes par rôle.
+// Affiche : 28 à 40 px (tableau de bord, connexion, erreurs). En px : écrit en rem du site (1,75 à 2,5 rem), il ne
+// valait que 26,25 à 37,5 px sous la racine de 15 px de Nextcloud. Même pente que le site (1,2 rem + 1,8 vw).
+$az-t-affiche: clamp(28px, 19.2px + 1.8vw, 40px);
+$az-l-affiche: 1.05;
+// Approche de l'affiche (le seul rôle à approche resserrée, comme les titres d'affiche du site) : tableau de bord et
+// pages invité.
+$az-a-affiche: -0.025em;
+// Affiche des pages invité (lot L7b : connexion, 2FA, erreurs) : le titre de la page posé sur le papier, au-dessus
+// de la houle, comme celui du héros du site. 32 px au téléphone, 56 px à partir de 1 440 px ; sur deux lignes
+// équilibrées dans la colonne de 440 à 480 px (« Se connecter à / Nextcloud »). En px (la racine des pages
+// invité n'est pas celle des pages connectées).
+$az-t-affiche-connexion: clamp(32px, 20px + 2.5vw, 56px);
+// Affiche réduite (étude 2.0.0, § 6) : nom du profil (/u/…) et titre du bandeau d'un album de Photos, 26 à 32 px.
+$az-t-affiche-reduite: clamp(26px, 20px + 0.8vw, 32px);
+$az-t-page: 24px;      // titre d'une vue (fenêtre : 22 px)
+$az-l-page: 28px;
+$az-t-section: 20px;   // sections de réglages, groupes d'une page
+$az-l-section: 28px;
+$az-t-carte: 17px;     // cartes, widgets, en-tête de barre latérale
+$az-l-carte: 24px;
+$az-t-corps: 15px;     // = --default-font-size de Nextcloud
+$az-t-dense: 14px;     // cellules denses de tableau, listes compactes
+$az-l-dense: 20px;
+$az-t-meta: 13px;      // aides, dates, compteurs, en-têtes de tableau (= --font-size-small)
+$az-l-meta: 18px;
+
+$az-typo: (
+	g-normal: $az-g-normal,
+	g-liste: $az-g-liste,
+	g-semi: $az-g-semi,
+	g-gras: $az-g-gras,
+	g-affiche: $az-g-affiche,
+	t-page: $az-t-page,
+	t-section: $az-t-section,
+	t-carte: $az-t-carte,
+	t-corps: $az-t-corps,
+	t-dense: $az-t-dense,
+	t-meta: $az-t-meta,
+);

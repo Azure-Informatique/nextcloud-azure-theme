@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Palette Azure, variante « light » : chargée par le serveur quand l'utilisateur a choisi cette variante.
+ * Contraste renforcé quand l'appareil le demande (prefers-contrast: more, scss/_palette.scss).
  */
 @use 'palette' as *;
 
-@include page-palette(light);
-@include forced-subtrees;
+@include palette-complete(light);
+@include forced-subtrees-complets;
 @include font-face-var;

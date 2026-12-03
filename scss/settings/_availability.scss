@@ -6,6 +6,8 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/champ';
+@use '../composants/selection';
 
 @mixin availability {
 	&#{reglage(availability)}{
@@ -28,10 +30,10 @@
 					padding-top: 0;
 					> span{
 						height: auto;
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
-						font-weight: $font-medium;
+						font-weight: $font-normal;
 					}
 					@media (max-width: $bp-512) {
 						width: 100%;
@@ -47,16 +49,22 @@
 					min-height: unset;
 				}
 				button{
+					// « Ajouter un créneau » : bouton d'icône rond de la zone cliquable (40 px à la souris, 44 au doigt ;
+					// 30 px en 1.x, revue A-15), icône de 16 px centrée.
 					&.add-another {
+						box-sizing: border-box;
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
 						margin-bottom: 0;
 						background-color: transparent;
 						border: 1px solid $theme-divider;
-						border-radius: $rounded-6;
-						padding: 6px;
-						width: auto !important;
-						height: auto;
-						min-width: unset;
-						min-height: unset;
+						border-radius: $rounded-full;
+						padding: 0;
+						width: var(--default-clickable-area) !important;
+						height: var(--default-clickable-area);
+						min-width: var(--default-clickable-area);
+						min-height: var(--default-clickable-area);
 						.button-vue__wrapper,
 						.button-vue__icon{
 							width: 16px;
@@ -90,7 +98,7 @@
 					}
 				}
 				.availability-slot{
-					column-gap: 10px;
+					column-gap: 8px;
 					row-gap: 4px;
 					@media (max-width: $bp-512) {
 						column-gap: 8px;
@@ -105,7 +113,7 @@
 							padding: 4px 12px;
 							border: 1px solid var(--color-border-maxcontrast);
 							border-radius: $rounded-6;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
 							color: $colour-forground;
 							@media (max-width: $bp-512) {
@@ -123,16 +131,13 @@
 						background-color: transparent;
 						border: 1px solid $theme-divider;
 						border-radius: $rounded-6;
-						padding: 6px;
-						width: 32px !important;
-						height: 32px;
+						padding: 8px;
+						// Corbeille d'un créneau : la zone cliquable (40 px à la souris dans les réglages, 44 au doigt, aussi
+						// entre 513 et 640 px où elle restait à 32 : revue de v2), comme le bouton « + ».
+						width: var(--default-clickable-area) !important;
+						height: var(--default-clickable-area);
 						min-width: unset;
 						min-height: unset;
-						// Téléphone : cible tactile de 44 px, comme le bouton « + ».
-						@media (max-width: $bp-512) {
-							width: 44px !important;
-							height: 44px;
-						}
 						.button-vue__wrapper,
 						.button-vue__icon{
 							width: 16px;
@@ -187,10 +192,12 @@
 					align-items: start;
 					column-gap: 16px;
 					max-width: none;
+					// Jour, créneau vide et « + » à la hauteur des champs (zone cliquable) : même axe sur la première
+					// rangée (34 px écrits en dur à côté de champs de 40, revue du lot).
 					.label-weekday{
 						width: auto;
 						min-width: 0;
-						min-height: 34px;
+						min-height: var(--default-clickable-area);
 						display: flex;
 						align-items: center;
 					}
@@ -203,12 +210,12 @@
 						flex: 0 1 150px;
 					}
 					.empty-content{
-						min-height: 34px;
+						min-height: var(--default-clickable-area);
 						display: flex;
 						align-items: center;
 					}
 					> button.add-another{
-						margin-top: 2px;
+						margin-top: 0;
 					}
 				}
 				// Téléphone : grille à deux colonnes (jour | bouton « + »), créneaux sur toute la
@@ -255,42 +262,11 @@
 			}
 		}
 		.checkbox-radio-switch{
-			.checkbox-content{
-				padding: 0;
-				min-height: unset;
-				align-items: center;
-				&:hover{
-					background-color: transparent;
-				}
-				.checkbox-content__icon{
-					margin-block: 0;
-					.material-design-icon{
-						svg{
-							fill: $theme-divider;
-						}
-					}
-					&.checkbox-content__icon--checked{
-						.material-design-icon{
-							svg{
-								fill: $colour-blue-600;
-							}
-						}
-					}
-				}
-				.checkbox-content__wrapper{
-					flex: auto;
-					.checkbox-content__text{
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						color: $colour-forground;
-					}
-				}
-			}
+			--az-case-dense: 1;
 		}
 		button{
 			&.button-vue--primary{
 				margin-top: 16px;
-				@include primary-button;
 			}
 		}
 		// Absence : toute la largeur de la carte, comme les autres réglages (600 px avant).
@@ -301,7 +277,7 @@
 				font-size: $text-13;
 				line-height: $leading-20;
 				color: $colour-forground-1;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 				margin-bottom: 8px;
 			}
 			// Premier et dernier jour : côte à côte s'ils tiennent, sinon l'un sous l'autre (à 360 px,
@@ -316,16 +292,21 @@
 				}
 				.native-datetime-picker{
 					input{
-						@include datepicker;
+						@extend %az-champ-date;
 					}
 				}
 			}
 			.v-select{
-				@include select-field;
-				@include select-box;
+				@extend %az-liste-libelle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				@extend %az-liste-sans-marge;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
 			}
 			.input-field{
-				@include input(16px);
+				@extend %az-champ-saisie;
+				margin-top: 16px;
 			}
 			// Le conteneur du message complet a une hauteur fixe chez Nextcloud (125 px) : il suit la zone
 			// qui grandit, sinon « Enregistrer » et « Désactiver » se peignent sur les dernières lignes.
@@ -333,7 +314,7 @@
 				height: auto !important;
 			}
 			.textarea{
-				@include textarea-field;
+				@extend %az-zone-quatre-lignes;
 				// Message d'absence : la zone suit son contenu, de 4 à 10 lignes entières (unités lh).
 				.textarea__main-wrapper .textarea__input{
 					height: auto !important;
@@ -346,9 +327,6 @@
 				margin-top: 24px;
 				button{
 					margin-top: 0;
-					&.button-vue--error{
-						@include error-button;
-					}
 				}
 			}
 		}

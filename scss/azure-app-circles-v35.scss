@@ -1,0 +1,14 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Équipes (app « circles »), Nextcloud 35 et suivants. Compilé en css/azure-app-circles-nc35.css, chargé après
+ * css/azure-theme-nc35.css sur les pages de l'app. Toutes ces règles sont conditionnées par .content.app-teams
+ * (l'interface d'Équipes), présente seulement sur ces pages : rien ne s'affiche ailleurs.
+ */
+@use 'teams/teams-v35' as teams;
+
+:root {
+	@include teams.teams-app;
+	@include teams.teams-app-popup;
+}

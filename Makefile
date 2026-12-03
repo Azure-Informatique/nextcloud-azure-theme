@@ -29,7 +29,7 @@ all: build
 
 help:
 	@echo "make install-deps   Install npm and composer packages"
-	@echo "make build          Install npm packages and build css/ and js/page/"
+	@echo "make build          Install npm packages and build css/ and js/azure-has.js"
 	@echo "make watch          Rebuild the CSS on every change"
 	@echo "make lint           ESLint, Stylelint, PHP syntax, code style and Psalm"
 	@echo "make cs-fix         Fix PHP code style"
@@ -70,13 +70,14 @@ cs-fix:
 
 test:
 	composer run test:unit
+	npm run test:js
 
 l10n:
 	npm run l10n:pot
 
 # The package holds only what runs on the server; .nextcloudignore lists everything else.
 appstore: clean
-	rm -rf ./css ./js/page
+	rm -rf ./css ./js/azure-has.js ./js/page
 	$(MAKE) build
 	mkdir -p "./$(package_dir)" "./$(artifacts_dir)"
 	rsync -a --exclude-from=.nextcloudignore $(if $(wildcard .git/info/exclude),--exclude-from=.git/info/exclude) ./ "./$(package_dir)/"

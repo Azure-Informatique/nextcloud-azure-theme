@@ -8,6 +8,8 @@
  */
 @use '../variables' as *;
 @use '../themes' as *;
+@use '../composants/champ';
+@use '../composants/desactive';
 
 // Une rangée de liste du panel : filet bas, rien d'autre.
 @mixin rangee-liste {
@@ -19,27 +21,47 @@
 
 @mixin titre-section {
 	margin: 0;
-	font-size: 0.9375rem;
+	font-size: $az-t-corps;
 	line-height: 1.5rem;
 	font-weight: $font-bold;
 	color: $colour-forground;
 }
 
-@mixin champ {
-	min-height: 44px;
-	border: 1px solid var(--color-border-maxcontrast);
-	border-radius: $rounded-8;
-	background-color: $main-page-bg;
-	color: $colour-forground;
-	box-shadow: none;
-}
-
 @mixin sidebar {
 	.app-sidebar:not(.modal__card *) {
+		// (Pastille de compte : avatar à 6 px du bord, partout, composants/_avatar.scss.)
+		// Propriétaire dans le sous-titre (« 196 B • hier • Hugo Marchand ») : une donnée de la ligne, comme la
+		// taille et la date, pas une pastille (NcUserBubble y posait un fond teinté, l'avatar à 2 px du bord).
+		.app-sidebar-header__subname .user-bubble__content {
+			padding-inline: 0;
+			background-color: transparent;
+			color: inherit;
+		}
+		// … sur sa propre ligne, toujours : Fichiers (34 et 35) le pose à la suite de « taille • date » dans une rangée
+		// flexible qui passe à la ligne quand elle ne tient plus ; il partait seul à la ligne en laissant le « • » qui le
+		// précède en fin de rangée. Ce séparateur, enfant direct du sous-titre (celui de la date est dans la date), n'a
+		// plus d'objet. Classes de module de FilesSidebarSubname (aide css-module()) ; le séparateur est visé comme frère
+		// qui PRÉCÈDE la pastille : sa classe générée finit par « __ » + empreinte (_filesSidebarSubname__separator__OQUr),
+		// que la garde de css-module() écarte.
+		#{css-module('filesSidebarSubname')} > :has(+ #{css-module('filesSidebarSubname__userBubble')}) {
+			display: none;
+		}
+		#{css-module('filesSidebarSubname')} > #{css-module('filesSidebarSubname__userBubble')} {
+			flex-basis: 100%;
+		}
+
+		// Listes défilantes des onglets (détail d'un partage, Activité) : files_sharing et activity forcent
+		// `overflow: scroll` ; avec des barres de défilement classiques, deux barres vides (dont une horizontale)
+		// restaient peintes. `auto` : une barre seulement si le contenu dépasse.
+		.sharingTabDetailsView__wrapper,
+		.activity__list {
+			overflow: auto;
+		}
+
 		// ---------- Onglet Partage ----------
 		.sharingTab {
 			.section-header {
-				gap: 6px;
+				gap: 8px;
 				h4 {
 					@include titre-section;
 				}
@@ -51,17 +73,23 @@
 			.sharing-entry {
 				min-height: 56px;
 				gap: 12px;
+				// Nom long (équipe, compte avec un statut) : abrégé par « … » dans la largeur de l'entrée. Le résumé de
+				// files_sharing aligne ses lignes au début (flex-start) : la ligne gardait sa largeur de texte et passait
+				// sous les boutons, coupée net au bord du panneau, avec une barre de défilement horizontale.
+				.sharing-entry__summary__desc {
+					max-width: 100%;
+				}
 				.sharing-entry__title,
 				.sharing-entry__summary__desc > span:first-child {
-					font-size: 0.9375rem;
-					font-weight: $font-medium;
+					font-size: $az-t-corps;
+					font-weight: $az-g-liste;
 					color: $colour-forground;
 				}
 				.sharing-entry__desc p,
 				.sharing-entry__summary__desc-unique,
 				.sharing-entry__desc > span,
 				.sharing-entry__summary__desc p {
-					font-size: 13px;
+					font-size: $az-t-meta;
 					color: $colour-forground-1;
 				}
 				// Médaillons d'icône (lien, autres utilisateurs, lien interne) : plein azur, icône blanche.
@@ -92,9 +120,15 @@
 					}
 				}
 			}
+			// Sélecteur rapide des droits : files_sharing écrase la hauteur du bouton (height et min-height « auto »
+			// !important : 28 px) ; au doigt, la cible du thème (44 px). !important : contre celui de files_sharing.
+			@media (pointer: coarse) {
+				.share-select .action-item__menutoggle {
+					min-height: var(--default-clickable-area) !important;
+				}
+			}
 			// Sélecteur rapide des droits (« Lecture seule ») : pastille azure/12 + azure-text.
 			.share-select,
-			.sharing-entry__quick-share-select,
 			.sharing-entry .share-select .trigger-text,
 			.sharing-entry .share-select .button-vue__text {
 				border-radius: $rounded-full;
@@ -112,7 +146,7 @@
 				border-bottom: 1px solid $theme-divider;
 				h1,
 				span {
-					font-size: 1.0625rem;
+					font-size: $az-t-carte;
 					font-weight: $font-bold;
 					color: $colour-forground;
 				}
@@ -137,19 +171,35 @@
 			.input-field {
 				--default-clickable-area: 44px;
 			}
-			.input-field__input,
-			textarea {
-				@include champ;
-			}
-			// Hauteur du champ laissée à Nextcloud (44 px moins ses 2 px de retrait haut et bas).
-			.input-field__input {
-				min-height: unset;
-			}
+			// Saisies (mot de passe, date, note) : celles du composant champ (composants/_champ.scss) : contour qui
+			// change au survol, rouge d'erreur au repos (mot de passe refusé par la politique), texte ink.
+			// Pied à trois boutons (« Annuler », « Supprimer le partage », « Mettre à jour le partage ») : ils passent
+			// à la ligne au lieu d'être tronqués (C1-01 : « A… », « Mettre… », défaut de Nextcloud présent sans le
+			// thème) ; chaque bouton garde son libellé entier.
 			.sharingTabDetailsView__footer {
 				gap: 8px;
 				padding-top: 12px;
 				border-top: 1px solid $theme-divider;
 				background-color: $main-page-bg;
+				.button-group {
+					flex-wrap: wrap;
+					gap: 8px;
+					> * {
+						flex: 1 1 auto;
+					}
+				}
+				.button-vue {
+					min-width: max-content;
+					max-width: 100%;
+				}
+				.sharingTabDetailsView__delete .button-vue {
+					width: 100%;
+				}
+			}
+			// « Supprimer le partage » : rouge en dur de files_sharing (#df0707, 3,79:1 sur le fond sombre, C1-16) →
+			// couleur d'erreur de la palette (≥ 4,5:1 dans les deux thèmes).
+			.sharingTabDetailsView__delete > .button-vue:first-child {
+				color: var(--az-err);
 			}
 		}
 
@@ -158,7 +208,7 @@
 			@include rangee-liste;
 			.list-item {
 				min-height: 64px;
-				padding: 10px 8px;
+				padding: 8px 8px;
 				border-radius: $rounded-8;
 				&:hover {
 					background-color: $main-page-bg-dashboard;
@@ -175,15 +225,14 @@
 			}
 			.list-item-content__name,
 			.version__info__label {
-				font-size: 0.9375rem;
-				font-weight: $font-medium;
+				font-size: $az-t-corps;
+				font-weight: $az-g-liste;
 				color: $colour-forground;
 			}
 			.list-item-content__subname,
 			.version__info__date,
-			.version__info__size,
 			.version__info__subline {
-				font-size: 13px;
+				font-size: $az-t-meta;
 				color: $colour-forground-1;
 				font-variant-numeric: tabular-nums;
 			}
@@ -193,28 +242,55 @@
 		.comments-activity,
 		.activity__list,
 		#tab-activity {
-			.comment__editor .rich-contenteditable__input,
+			// Éditeur de commentaire (NcRichContenteditable, que le composant champ ne couvre pas) : forme, couleurs,
+			// survol et focus du composant, par ses gabarits et ses variables (le focus n'était signalé que par le
+			// curseur : NcRichContenteditable pose « outline: none » sans état de focus propre).
 			.rich-contenteditable__input {
-				@include champ;
-				padding: 10px 44px 10px 12px;
+				@extend %az-champ-forme;
+				@extend %az-champ-couleurs;
+				--az-champ-contour: var(--color-border-maxcontrast);
+				--az-champ-contour-survol: var(--color-main-text);
+				--az-champ-focus: var(--az-focus);
+				--az-champ-fond: var(--az-paper);
+				--az-champ-texte: var(--az-ink);
+				min-height: 44px;
+				padding: 8px 44px 8px 12px;
+				font-size: var(--az-champ-police, #{$az-t-corps}); // 16 px au doigt (zoom d'iOS), comme les champs
 				line-height: 1.5rem;
+				// États du composant par les variables, comme $c-erreur du composant champ : le focus (!important)
+				// garde le contour rouge du message trop long, et l'éditeur désactivé reste éteint.
+				&.rich-contenteditable__input--overflow {
+					--az-champ-contour: var(--az-err);
+					--az-champ-contour-survol: var(--az-err);
+					--az-champ-focus: var(--az-err);
+				}
+				&.rich-contenteditable__input--disabled {
+					--az-champ-fond: #{desactive.$az-desactive-fond};
+					--az-champ-texte: #{desactive.$az-desactive-texte};
+					--az-champ-contour: #{desactive.$az-desactive-contour};
+					--az-champ-contour-survol: #{desactive.$az-desactive-contour};
+				}
+				&:hover:not(:focus, .rich-contenteditable__input--disabled) {
+					@extend %az-champ-survol;
+				}
+				&:focus:not(.rich-contenteditable__input--disabled) {
+					@extend %az-champ-focus;
+				}
 			}
 			.activity-entry,
 			.activity {
 				@include rangee-liste;
-				padding-block: 10px;
+				padding-block: 8px;
 			}
-			.activity-entry__content,
-			.activity__message {
-				font-size: 0.875rem;
+			.activity-entry__content {
+				font-size: $az-t-meta;
 				color: $colour-forground;
 			}
 			// Horodatages de l'onglet Activité (entrées et commentaires) : même taille (13 px, muted) et
 			// même bord droit (retrait de 10 px des commentaires), donc sur une seule colonne.
 			.activity-entry__date {
-				margin-inline-end: 10px;
+				margin-inline-end: 8px;
 			}
-			.activity-entry__datetime,
 			.activity-entry__date,
 			.activity__date,
 			.comment__timestamp {
@@ -223,8 +299,7 @@
 				font-variant-numeric: tabular-nums;
 			}
 			// Liens d'objet (nom du fichier) : texte bleu de la charte, souligné au survol seulement.
-			.activity-entry__content a,
-			.activity__message a {
+			.activity-entry__content a {
 				color: $colour-blue-600;
 				text-decoration: none;
 				&:hover,

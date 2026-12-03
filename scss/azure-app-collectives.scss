@@ -7,11 +7,8 @@
  * (lib/Service/PageAssets.php). Rien ici ne doit pouvoir s'afficher ailleurs : ce qu'une app montre
  * hors de ses pages (fenêtres ouvertes depuis d'autres apps, widgets…) reste dans azure-theme.scss.
  */
-@use 'ui/sidebar' as side;
 @use 'collectives/collectives' as collectives;
 
 :root {
-	@include side.sidebar-collectives;
-	@include collectives.collectives-main;
-	@include collectives.collectives-settings;
+	@include collectives.collectives;
 }

@@ -2,95 +2,75 @@
  * SPDX-FileCopyrightText: 2026 Nexeno contributors
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
-*/
+ *
+ * Talk 25 (Nextcloud 35) : barre du haut (.top-bar__controls) et tableau de bord. Même écriture que _talk.scss
+ * (sélecteurs courts ancrés sur .app-spreed, aucun filtre de coloration).
+ */
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use 'talk' as *;
 
 @mixin talk {
 	.app-spreed {
-		.top-bar {
-			.top-bar__controls {
-				gap: 8px;
-				.v-popper > .button-vue--tertiary,
-				> .button-vue--tertiary,
-				.action-item__menutoggle.button-vue--tertiary {
-					@include outline-button;
-					--button-size: 34px;
-					width: 34px;
-					min-width: 34px;
-					height: 34px;
-					min-height: 34px;
-					padding: 0;
-				}
-				.call-time > .button-vue {
-					width: auto;
-					min-width: auto;
-					padding: 0 10px;
-					.call-time__text {
-						font-size: $text-heading-5;
-						font-weight: $font-medium;
-						font-variant-numeric: tabular-nums;
-						color: $colour-forground;
-					}
-				}
-				.join-call-actions--split {
-					gap: 1px;
-					.start-call-button--split {
-						@include primary-button;
-						--button-size: 34px;
-						min-height: 34px;
-						border-start-end-radius: 0 !important;
-						border-end-end-radius: 0 !important;
-					}
-					.action-item__menutoggle {
-						@include primary-button;
-						--button-size: 34px;
-						width: 30px;
-						min-width: 30px;
-						min-height: 34px;
-						padding: 0;
-						border-start-start-radius: 0 !important;
-						border-end-start-radius: 0 !important;
-					}
-				}
-				.button-vue--secondary {
-					@include outline-button;
-					--button-size: 34px;
-					min-height: 34px;
-					padding: 0;
-					width: 34px;
-				}
+		.top-bar .top-bar__controls {
+			gap: 8px;
+			// Téléphone : sous le titre, à la fin de la rangée, écart natif (4 px) ; cibles de 44 px (voir _talk.scss).
+			@media (max-width: $bp-640) {
+				gap: 4px;
+				margin-inline-start: auto;
 			}
+		}
+		.top-bar__controls .v-popper > .button-vue--tertiary,
+		.top-bar__controls > .button-vue--tertiary,
+		.top-bar__controls .action-item__menutoggle.button-vue--tertiary {
+			@extend %talk-rond;
+		}
+		.join-call-actions--split {
+			gap: 1px;
+		}
+		.top-bar__controls .join-call-actions--split .start-call-button--split {
+			@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-primaire;
+			--button-size: #{$talk-cible};
+			min-height: $talk-cible;
+			border-start-end-radius: 0 !important;
+			border-end-end-radius: 0 !important;
+		}
+		.top-bar__controls .join-call-actions--split .action-item__menutoggle {
+			@extend %az-bouton-couleurs, %az-bouton-forme, %talk-aspect-primaire;
+			--button-size: #{$talk-cible};
+			width: 30px;
+			min-width: 30px;
+			// Au doigt : la zone cliquable entière (44 px).
+			@media (pointer: coarse) {
+				width: $talk-cible;
+				min-width: $talk-cible;
+			}
+			min-height: $talk-cible;
+			padding: 0;
+			border-start-start-radius: 0 !important;
+			border-end-start-radius: 0 !important;
 		}
 		.talk-dashboard-wrapper {
 			padding-top: 24px;
-			.event-section--empty {
-				height: auto;
+		}
+		.talk-dashboard-wrapper .event-section--empty {
+			height: auto;
+		}
+		.dashboard-section.dashboard-section--background {
+			border: 1px solid $theme-divider;
+			background-color: $colour-background;
+			&::before,
+			&::after {
+				display: none;
 			}
-			.dashboard-section {
-				&.dashboard-section--background {
-					border: 1px solid $theme-divider;
-					background-color: $colour-background;
-					&::before,
-					&::after {
-						display: none;
-					}
-					&.dashboard-section--wide {
-						.dashboard-section__content {
-							max-width: none;
-						}
-					}
-				}
-				.dashboard-section__content {
-					padding: 16px 20px;
-				}
-			}
-			.talk-dashboard__unread-mentions {
-				.dashboard-section__content {
-					justify-content: flex-start;
-				}
-			}
+		}
+		.dashboard-section--background.dashboard-section--wide .dashboard-section__content {
+			max-width: none;
+		}
+		.talk-dashboard__unread-mentions .dashboard-section__content {
+			justify-content: flex-start;
 		}
 	}
 }

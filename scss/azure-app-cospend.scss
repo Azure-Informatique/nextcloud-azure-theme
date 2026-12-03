@@ -10,8 +10,5 @@
 @use 'cospend/cospend' as cospend;
 
 :root {
-	@include cospend.cospend-navigation;
-	@include cospend.cospend-main;
-	@include cospend.cospend-sidebar;
-	@include cospend.cospend-dialogs;
+	@include cospend.cospend;
 }

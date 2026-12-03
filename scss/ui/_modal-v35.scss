@@ -7,13 +7,15 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin dialog-legend {
 	margin-bottom: 8px;
 	padding: 0;
-	font-size: $text-heading-5;
+	font-size: $az-t-corps;
 	line-height: $leading-20;
-	font-weight: $font-medium;
+	font-weight: $font-normal;
 	color: $colour-forground;
 }
 
@@ -25,14 +27,14 @@
 	border: 1px solid $theme-divider;
 	transition: transition-douce();
 	.button-vue__wrapper{
-		gap: 6px;
+		gap: 8px;
 	}
 	.button-vue__text{
 		margin: 0;
 		padding: 0;
-		font-size: $text-heading-5;
+		font-size: $az-t-corps;
 		line-height: $leading-20;
-		font-weight: $font-medium;
+		font-weight: $font-semibold;
 		color: $colour-forground;
 	}
 	.button-vue__icon,
@@ -69,20 +71,20 @@
 			@include scrollbar($thumb-colour: $colour-scrollbar-main);
 			> p:only-child{
 				margin: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 				overflow-wrap: anywhere;
 			}
 		}
 		.dialog__name{
-			padding: 16px;
+			// Retraits latéraux du composant fenêtre (place réservée à la croix au bout de la ligne).
+			padding-block: 16px;
 			margin: 0;
 			border-bottom: 1px solid $theme-divider;
 			text-align: start;
 			font-size: $text-heading-3;
 			line-height: $leading-22;
-			font-weight: $font-semibold;
 			color: $colour-forground;
 			min-height: unset;
 			height: auto;
@@ -98,7 +100,7 @@
 				gap: 16px;
 				dt,
 				dd{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 				}
 				dt{
@@ -107,7 +109,7 @@
 					color: $colour-forground-1;
 				}
 				dd{
-					font-weight: $font-medium;
+					font-weight: $font-normal;
 					color: $colour-forground;
 					text-align: end;
 				}
@@ -119,7 +121,7 @@
 			}
 			&__empty{
 				margin: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 			}
@@ -135,28 +137,14 @@
 				gap: 8px;
 				.native-datetime-picker__label{
 					margin: 0;
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
-					font-weight: $font-medium;
+					font-weight: $font-semibold;
 					color: $colour-forground;
 				}
 				input{
-					height: var(--default-clickable-area) !important;
-					min-height: unset;
 					padding-block: 0;
-					padding-inline: 10px;
-					border: 1px solid var(--color-border-maxcontrast);
-					border-radius: $rounded-6;
-					box-shadow: none !important;
-					font-size: $text-heading-5;
-					line-height: $leading-20;
-					color: $colour-forground;
-					&:hover,
-					&:focus,
-					&:focus-visible{
-						border-width: 1px;
-						border-color: $colour-blue-600;
-					}
+					padding-inline: 8px;
 				}
 			}
 			.metadata-editor__location{
@@ -169,12 +157,13 @@
 				.metadata-editor__location__coordinates{
 					gap: 12px;
 					.input-field{
-						@include input;
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
 					}
 				}
 				.button-vue--tertiary{
 					align-self: flex-start;
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				}
 				.metadata-editor__location__map{
 					border-radius: $rounded-8;
@@ -189,7 +178,7 @@
 			gap: 16px;
 			.photo-tags__empty{
 				margin: 0;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
 			}
@@ -204,8 +193,7 @@
 					@include dialog-legend;
 				}
 				.checkbox-radio-switch{
-					@include checkbox-radio-switch;
-					@include checkbox-radio-switch-icon;
+					--az-case-dense: 1;
 				}
 			}
 			.photo-tags__create{
@@ -214,12 +202,12 @@
 				padding-block-start: 16px;
 				border-block-start: 1px solid $theme-divider;
 				.input-field{
-					@include input;
+					@extend %az-champ-saisie;
+					@extend %az-champ-colle;
 				}
 				.button-vue--primary{
-					@include primary-button;
 					flex-shrink: 0;
-					padding: 9px 12px;
+					padding: 8px 12px;
 					min-height: unset;
 					height: auto;
 				}
@@ -234,20 +222,16 @@
 			padding: 16px;
 			border-top: 1px solid $theme-divider;
 			justify-content: flex-end;
-			.button-vue--primary{
-				@include primary-button;
-			}
-			.button-vue--vue-error{
-				@include error-button;
-			}
 			.button-vue--tertiary,
 			.button-vue--secondary{
-				@include outline-button;
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 			}
 		}
 	}
 	.modal-container#{$fenetre}{
-		&#{map.get($fenetres, secondary-popup)}{
+		// Rappel personnalisé, reconnu à sa propre classe : sans la condition des fenêtres secondaires (longue liste
+		// recopiée dans chaque sélecteur) ; :is(.modal-container) en garde le poids.
+		&:is(.modal-container){
 			.dialog__content{
 				.custom-reminder-modal{
 					.native-datetime-picker{
@@ -272,60 +256,7 @@
 				}
 			}
 		}
-		.unified-search-custom-date-modal{
-			padding: 0;
-			h1{
-				padding: 16px 64px 16px 16px;
-				margin: 0;
-				border-bottom: 1px solid $theme-divider;
-				font-size: $text-heading-3;
-				line-height: $leading-22;
-				font-weight: $font-semibold;
-				color: $colour-forground;
-			}
-			&__pickers{
-				gap: 16px;
-				padding: 16px;
-				.native-datetime-picker{
-					display: flex;
-					flex-direction: column;
-					gap: 8px;
-					.native-datetime-picker__label{
-						margin: 0;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						font-weight: $font-medium;
-						color: $colour-forground;
-					}
-					input{
-						width: 100%;
-						height: var(--default-clickable-area) !important;
-						min-height: unset;
-						margin: 0;
-						padding-block: 0;
-						padding-inline: 10px;
-						border: 1px solid var(--color-border-maxcontrast);
-						border-radius: $rounded-6;
-						box-shadow: none !important;
-						font-size: $text-heading-5;
-						line-height: $leading-20;
-						color: $colour-forground;
-						&:hover,
-						&:focus,
-						&:focus-visible{
-							border-width: 1px;
-							border-color: $colour-blue-600;
-						}
-					}
-				}
-			}
-			&__footer{
-				padding: 16px;
-				border-top: 1px solid $theme-divider;
-				.button-vue{
-					@include primary-button;
-				}
-			}
-		}
+		// Fenêtre de dates personnalisées de la recherche unifiée : la règle de base (ui/_modal.scss) s'applique aussi
+		// à Nextcloud 35 ; sa copie à l'identique est retirée (revue v2, socle).
 	}
 }

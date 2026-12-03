@@ -7,25 +7,31 @@
 @use 'variables' as *;
 @use 'themes' as *;
 @use 'settings/mixins' as *;
+@use 'composants/bouton';
+@use 'composants/champ';
+@use 'composants/selection';
 @use 'dashboard/dashboard' as dash;
-@use 'account/account' as acc;
+@use 'dashboard/statut';
 @use 'ui/modal' as mod;
 @use 'ui/sidebar' as side;
 @use 'ui/detail-sidebar' as detside;
-@use 'ui/select' as select;
 @use 'ui/header-menus' as hmenu;
 @use 'files/files' as files;
 @use 'settings/settings' as set;
-@use 'activity/activity' as act;
-@use 'apps/apps' as apps;
+@use 'assistant/assistant' as assistant;
 @use 'calendar/calendar' as cal;
 @use 'deck/deck' as deck;
-@use 'notes/notes' as notes;
 @use 'text/text' as text;
-@use 'collectives/collectives' as collectives;
 @use 'tasks/tasks' as tasks;
-@use 'mail/mail' as mail;
 @use 'ui/cadre' as cadre;
+@use 'composants/case' as case;
+@use 'composants/segment' as segment;
+@use 'composants/notecard' as notecard;
+@use 'composants/badge' as badge;
+@use 'composants/avatar' as avatar;
+@use 'composants/etat-vide' as etat-vide;
+@use 'composants/liste' as liste;
+@use 'composants/fenetre' as fenetre;
 
 @include transitions-racine;
 @include cadre.reduced-motion;
@@ -51,12 +57,9 @@ body {
 	max-width: calc(100vw - 6px);
 }
 
-// Cibles de 24 px au moins à la souris (WCAG 2.5.8) : rangées de cases et de boutons radio que des
-// règles de page ramenaient à 20 px, lien d'aide « ? » des sections (icône de 16 px).
+// Cibles de 24 px au moins à la souris (WCAG 2.5.8) : lien d'aide « ? » des sections (icône de 16 px).
+// (Rangées de cases et de boutons radio : scss/composants/_case.scss.)
 :root :is(#body-user, #body-settings, #body-public) {
-	.checkbox-radio-switch .checkbox-content {
-		min-height: 24px !important;
-	}
 	.settings-section__info {
 		box-sizing: border-box;
 		display: inline-flex !important;
@@ -67,95 +70,88 @@ body {
 	}
 }
 
-// Écrans tactiles (aucun survol) : après un toucher, Nextcloud garde la rangée d'une case ou d'un
-// interrupteur teintée (gris, ou bleu une fois cochée) (« survol » ou focus resté actif, ex. « Do not show this warning the next
-// time » dans la fenêtre du chiffrement). Fond d'origine à ces états, sauf focus au clavier
-// (:focus-visible). Les choix en forme de bouton (--button-variant) gardent leur fond d'état.
-@media (hover: none) {
-	:root :is(#body-user, #body-settings, #body-public) .checkbox-radio-switch:not(.checkbox-radio-switch--button-variant):is(:hover, :focus-within) > .checkbox-radio-switch__input:not(:focus-visible) + .checkbox-radio-switch__content {
-		background-color: transparent;
-	}
-}
-
-// Téléphone (pointeur tactile, écran étroit) : cibles de 44 px au doigt (charte). Variable officielle
-// de Nextcloud (34 px par défaut) : boutons, champs, listes déroulantes et cases de @nextcloud/vue
-// suivent sans règle propre. Identifiant : l'emporte sur la palette posée sur [data-theme-…].
-@media (pointer: coarse) and (max-width: $bp-640) {
+// Écran tactile (pointeur principal grossier : téléphone ET tablette, quelle que soit la largeur) : cibles de
+// 44 px au doigt (charte). Jusqu'à la 2.0.0, seulement sous 640 px : une tablette tactile (768, 1024 px) gardait des
+// cibles de 34 px (25 cibles < 44 px relevées par le lot Fichiers). La taille suit le POINTEUR, comme le principe de
+// Nextcloud ; une souris (même sur un écran tactile, pointeur principal fin) ne grossit rien. Variable officielle de
+// Nextcloud (34 px par défaut) : boutons, champs, listes déroulantes et cases de @nextcloud/vue suivent sans règle
+// propre. Identifiant : l'emporte sur la palette posée sur [data-theme-…].
+@media (pointer: coarse) {
 	:root :is(#body-user, #body-settings, #body-public) {
 		--default-clickable-area: 44px;
-		// Hauteurs que le thème fixe ailleurs à 34 px ou moins (rangées de cases compactes,
-		// listes déroulantes, champs) : 44 px au doigt. !important : ces règles de page le sont.
-		.checkbox-radio-switch .checkbox-content {
-			min-height: 44px !important;
-			align-items: center !important;
-		}
-		// Liste déroulante à valeur unique : 44 px au moins, plus si son libellé passe sur deux lignes.
-		.v-select.select:not(.vs--multiple) .vs__dropdown-toggle:not(.nc-select.vs--single *) {
-			height: auto !important;
-			min-height: 44px !important;
-		}
-		.input-field__main-wrapper .input-field__input:not(.vs__search *),
-		input:is([type='text'], [type='password'], [type='email'], [type='url'], [type='number'], [type='search'], [type='tel'], [type='date']):not(.vs__search, .vs__search *, .input-field__input) {
-			height: 44px !important;
-			min-height: 44px !important;
-		}
-		// Sélection multiple : champ de 44 px, pastilles à 7 px du contour.
-		.v-select.select.vs--multiple .vs__dropdown-toggle {
-			min-height: 44px !important;
-		}
-		.v-select.select.vs--multiple .vs__selected-options {
-			min-height: 42px !important;
-			padding: 7px 0 7px 7px !important;
-		}
-		// Lien d'aide « ? » des sections : cible de 44 px autour de l'icône, sans décaler le titre.
-		.settings-section__info {
-			min-width: 44px !important;
-			min-height: 44px !important;
-			margin-block: -10px !important;
-			margin-inline: -10px !important;
-		}
+		// Hauteurs que le thème fixe ailleurs à 34 px ou moins : 44 px au doigt. !important : ces règles
+		// de page le sont. (Rangées de cases : scss/composants/_case.scss.)
+		// Champs et listes déroulantes : 44 px, texte de 16 px (composants/_champ.scss, _selection.scss).
+		@include champ.champs-tactile;
+		@include champ.calendriers-tactile;
+		@include selection.listes-tactile;
+		// Lien d'aide « ? » des sections : structure des réglages (settings/_reglages.scss).
 		#header :is(.app-menu__waffle, .header-end .header-menu__trigger, .header-end .header-menu > button, .unified-search-menu .header-menu__trigger) {
 			--button-size: 44px !important;
 		}
+		// Menu du compte : entrées de 44 px au doigt (36 px relevés : le remplissage du thème remplaçait la
+		// hauteur de Nextcloud).
+		#header .account-menu__list .list-item__anchor {
+			box-sizing: border-box;
+			min-height: var(--default-clickable-area);
+		}
+		// Météo du tableau de bord, adresse personnalisée : le bouton « Valider » du champ était large de
+		// 16 px ; 44 px, calé au bord du champ comme les autres boutons de champ. !important : la règle
+		// du tableau de bord l'est, et son poids (1,6,4) demande ce sélecteur détaillé.
+		.v-popper__inner li .action-input .input-field .input-field__main-wrapper button.input-field__trailing-button.button-vue {
+			width: 44px !important;
+			inset-inline-end: 0;
+		}
+		// Fichiers : bouton de tri de l'en-tête de liste (« Nom ») à la hauteur de sa rangée (36 px relevés).
+		.files-list__column-sort-button {
+			min-height: var(--default-clickable-area);
+		}
+		// Entrée de navigation dépliable : le bouton de 44 px qui suit le libellé porte déjà son air (chevron
+		// de 20 px centré) ; sans le remplissage de fin du lien, un libellé long garde 12 px de plus et
+		// « Arborescence des dossiers » (184 px en 15 px) tient en entier, comme en 1.1.5.
+		.app-navigation .app-navigation-entry--collapsible > .app-navigation-entry > :is(.app-navigation-entry-link, .app-navigation-entry-button) {
+			padding-inline-end: 0;
+		}
+	}
+}
+
+// Téléphone tactile seulement (mise en page étroite, pas la taille des cibles) : place des boutons de l'en-tête.
+// stylelint-disable-next-line azure/palier -- mise en page du téléphone (largeur), pas une taille au doigt
+@media (pointer: coarse) and (max-width: $bp-640) {
+	:root :is(#body-user, #body-settings, #body-public) {
 		// Avec ces cibles de 44 px, logo + menu des apps (134 px) et les cinq boutons de droite (220 px)
 		// ne tenaient plus avec la marge droite de 12 px de Nextcloud à 360 px : le menu des apps et
 		// l'Assistant se recouvraient de 6 px. Marge de 6 px (l'avatar reste à 12 px du bord à l'œil).
 		#header .header-end {
-			margin-inline-end: 6px;
-		}
-		// Bouton dans le champ (« œil » des mots de passe, effacer…) : Nextcloud le dessine 4 px plus
-		// petit que la zone cliquable (40 px) ; 44 px, centré dans la hauteur du champ (comme sur la
-		// page de connexion). Le retrait du texte suit déjà la zone cliquable.
-		.input-field__trailing-button.button-vue {
-			--button-size: 44px;
-			inset-block: 0 !important;
-			width: 44px !important;
-			height: 44px !important;
-			margin-block: auto !important;
-			// Le champ fait lui aussi 44 px : le fond de survol (rond de 36 px) et l'anneau de focus
-			// sont tracés 4 px en retrait, à l'intérieur du filet, sans réduire la cible.
-			padding: 4px !important;
-			background-clip: content-box !important;
-			&:focus-visible {
-				outline-offset: -6px !important;
+			margin-inline-end: 8px;
+			// Nextcloud 35 porte sa marge de fin (12 px) sur le dernier bouton et non sur le groupe : elle
+			// s'ajoutait à la nôtre. Une seule marge, comme sur 34.
+			> :last-child {
+				margin-inline-end: 0;
+			}
+			// Sous 375 px (téléphones de 360 px), logo + menu des apps + recherche de 35 (178 px) et les
+			// quatre boutons de droite (176 px) tiennent au pixel près avec une marge de 6 px : plus
+			// aucun bouton ne recouvre son voisin, et tous gardent leurs 44 px.
+			@media (max-width: 374px) {
+				margin-inline-end: 6px;
 			}
 		}
 	}
 }
 
 :root {
+	// Bouton : composant unique (composants/_bouton.scss), en tête de la feuille pour que toute règle de
+	// contexte de même poids l'emporte.
+	@include bouton.boutons;
+	// Champs et listes déroulantes : composants uniques (composants/_champ.scss, _selection.scss), au même rang.
+	@include champ.champs;
+	@include selection.listes;
 	font-family: var(--font-face);
-	letter-spacing: $tracking-05;
 	// Boutons du site : pilules ; boutons d'icône : ronds, donc carrés exacts (largeur = hauteur =
 	// --button-size). Hauteur explicite : un parent flex qui étire ses enfants (rangée de 40 ou 44 px)
 	// ne les rend plus ovales. @nextcloud/vue 8 : classe --icon-only ; 9 : texte vide.
 	.button-vue:not(.button-vue--icon-only) {
 		border-radius: var(--border-radius-pill);
-	}
-	// Bouton dans un champ (« œil » des mots de passe…) : anneau de focus tracé dans le bouton ; à
-	// l'extérieur, il recouvrait le filet du champ (bouton de 30 px dans un champ de 34 px).
-	.input-field__trailing-button.button-vue:focus-visible {
-		outline-offset: -2px;
 	}
 	// !important : Nextcloud fixe en dur certaines hauteurs (bouton du menu des applications à la
 	// hauteur de l'en-tête) ; la hauteur suit ici la largeur, quelle qu'elle soit.
@@ -185,17 +181,52 @@ body {
 			}
 		}
 	}
-	.empty-content{
-		.button-vue--vue-secondary{
-			@include outline-button;
+	// Au doigt, le bouton de navigation est un disque de 36 px sur la gouttière de 16 px (il finit à 52 px du bord) : les
+	// en-têtes d'app qui réservent sa place d'après la zone cliquable de Nextcloud (34 px) le touchaient ou le
+	// chevauchaient (Notes « Nouvelle note » 0 px, Cookbook 0, Favoris −2, News 4, Deck 4 ; Photos, Immich, Tâches 8),
+	// signalé en production le 03-12. Premier élément à 12 px du disque (comme Contacts) : 16 + 36 + 12 = 64 px du bord.
+	// (Notes et Photos : dans leurs feuilles, à côté de leur propre retrait.)
+	@media (pointer: coarse) {
+		.content.app-cookbook main.app-content > div > .wrapper,
+		.content.app-bookmarks main.app-content > .controls,
+		.content.app-tasks main.app-content > div > .header,
+		.content.app-integration_immich .view-toolbar {
+			padding-inline-start: 64px;
+		}
+		.content.app-news .feed-item-display-list > .header {
+			margin-inline-start: 64px;
+		}
+		.content.app-deck .controls {
+			padding-inline-start: calc(64px - 8px - 4px);
 		}
 	}
 	.app-navigation-toggle-wrapper{
 		margin-top: 2px;
-		// Téléphone : le rond de 44 px est centré dans la bande d'en-tête de 56 px des apps (Fichiers,
-		// magasin, Deck…) au lieu de descendre sur son filet.
-		@media (max-width: $bp-640) {
-			margin-top: calc((56px - var(--default-clickable-area)) / 2 - var(--app-navigation-padding, 8px));
+		// Téléphone, et au doigt (tablette comprise) : le rond est centré dans la bande d'en-tête de 56 px des apps
+		// (Fichiers, magasin, Deck…) au lieu de descendre sur son filet (centrage de mise en page : il suit la zone
+		// cliquable, quelle que soit la condition).
+		@media (max-width: $bp-640), (pointer: coarse) {
+			margin-top: calc((#{$az-bande-rangee} - var(--default-clickable-area)) / 2 - var(--app-navigation-padding, 8px));
+		}
+		// Au doigt (téléphone et tablette) : boutons ronds de la rangée sous l'en-tête (ouverture de la navigation, bouton
+		// flottant de l'Agenda) en disque de 36 px, cible de 44 px (composant bouton, bouton-rond-rangee), centrés dans la
+		// bande de 56 px (10 px d'air dessus et dessous), sur la gouttière de 16 px (disque de gauche à 16 px du bord, celui
+		// de l'Agenda à 16 px du bord droit). Décalage vertical propre à une app (Agenda : +2 px) annulé. Souris : inchangé.
+		@media (pointer: coarse) {
+			> .button-vue {
+				@include bouton.bouton-rond-rangee;
+				inset-block: auto;
+				margin-inline: 0 8px;
+			}
+			> .app-navigation-toggle {
+				margin-inline: 8px 0;
+			}
+		}
+		// Focus clavier du bouton de navigation : il porte l'anneau blanc du champ (il appartient à la navigation), même
+		// navigation fermée, posé sur la page : invisible sur la page claire. Un halo de la couleur du disque, de 2 px,
+		// borde l'anneau blanc : lisible sur la page claire (bleu profond), sombre et dans le champ (blanc).
+		> .app-navigation-toggle.app-navigation-toggle:focus-visible {
+			box-shadow: 0 0 0 6px var(--az-fond-champ-couleur, var(--color-primary-element)) !important;
 		}
 		.app-navigation-toggle{
 			background-color: $colour-background;
@@ -259,8 +290,12 @@ body {
 		main{
 			border-inline-start: 0 !important;
 		}
+		// Tableaux de l'Agenda sans bord propre ; épaisseur seulement : FullCalendar masque les bords extérieurs de ses
+		// grilles par « border-style: hidden » (bords fusionnés). « border: 0 » effaçait ce style : le filet haut de la
+		// première semaine passait à demi au-dessus de la zone qui défile, et l'Agenda, qui fait glisser le jour courant
+		// dans la vue au chargement du mois, la laissait défilée de 1 px.
 		table{
-			border: 0 !important;
+			border-width: 0 !important;
 		}
 	}
 	// Racine des apps Vue (NcContent : div#content-vue.content). :where() garde le poids d'une classe ;
@@ -275,20 +310,6 @@ body {
 		min-height: calc(100dvh - var(--header-height));
 	}
 	
-	.app-mail{
-		.setup__form-content{
-			padding-inline: 16px;
-		}
-		.tabs-component-panels{
-			margin-top: 16px;
-		}
-		
-	}
-	.app-cookbook{
-		.wrapper{
-			align-items: center;
-		}
-	}
 	.app-navigation-toggle{
 		svg{
 			filter: $filter-forground-1
@@ -312,17 +333,18 @@ body {
 		box-shadow: none;
 		backdrop-filter: none;
 		color: $colour-forground-1;
-		transition: border-color var(--animation-quick) ease-in-out;
+		transition: transition-douce();
 		&:hover{
 			border-color: $colour-forground;
 			background-color: $colour-background;
 		}
 		// !important : le cœur pose sur tout bouton au clavier un contour ink + un halo de 4 px en
 		// !important ; un seul anneau ici.
+		// --az-focus : bleu de texte sur la page, blanc dans l'en-tête en champ de couleur (cadre Profond, pages publiques).
 		&:focus-visible{
 			outline: 0 !important;
-			border-color: $colour-blue-600;
-			box-shadow: 0 0 0 1px $colour-blue-600 !important;
+			border-color: var(--az-focus);
+			box-shadow: 0 0 0 1px var(--az-focus) !important;
 			background-color: $colour-background;
 		}
 		// !important : l'appui de Nextcloud est lui-même en !important (voile à 28 %, texte clair).
@@ -331,7 +353,7 @@ body {
 			color: $colour-forground-1 !important;
 		}
 		.unified-search-input__label{
-			font-size: $text-heading-5;
+			font-size: $az-t-corps;
 			line-height: $leading-20;
 			color: $colour-forground-1;
 			font-weight: $font-normal;
@@ -348,33 +370,18 @@ body {
 		--header-menu-icon-mask: none;
 	}
 
-	// Champs de @nextcloud/vue 9 : Nextcloud trace leur contour par une ombre à 35 % d'opacité
-	// (≈ 1,3:1) ; la charte veut le contour ink/50 plein, à 3:1, comme les autres champs.
-	.input-field .input-field__input,
-	.textarea .textarea__input {
-		--input-border-box-shadow-light: 0 0 0 1px var(--input-border-color);
-		--input-border-box-shadow-dark: 0 0 0 1px var(--input-border-color);
-	}
-
 	// « Personnes actives » de l'éditeur Text (icône + pile d'avatars, sans texte) : coins d'élément,
 	// pas une pilule (qui, sans texte, se lisait comme un ovale).
 	.button-vue.avatar-list {
 		border-radius: $rounded-8;
 	}
 
-	// Avatar qui ouvre la carte de profil (Talk, partage…) : Nextcloud retire son contour de focus
-	// sans le remplacer ; anneau azure-text au clavier, comme les autres contrôles.
-	.avatardiv .avatar-profile-popover__trigger:focus-visible {
-		outline: 2px solid $colour-blue-600;
-		outline-offset: 2px;
-		border-radius: 50%;
-	}
-
 	// Icône « étincelle » de l'Assistant (NcAssistantIcon) : un dégradé violet est dessiné dans le
 	// SVG lui-même ; ses arrêts prennent la couleur à plat de la palette.
-	[class*="assistantIcon__svg"] stop {
+	#{css-module('assistantIcon__svg')} stop {
 		stop-color: var(--color-element-assistant-icon);
 	}
+	@include assistant.assistant-fenetre;
 
 	// Bouton d'icône seule de @nextcloud/vue 9 (Fichiers de Nextcloud 36, apps Vue 3) : il n'a plus
 	// la classe --icon-only et prend --button-radius comme remplissage latéral ; avec le rayon de
@@ -385,31 +392,30 @@ body {
 	}
 
 
+	// Composants stylés une fois (scss/composants/) : en tête, une règle d'app de même poids l'emporte.
+	@include case.case;
+	@include segment.segments;
+	@include notecard.notecard;
+	@include badge.badge;
+	@include avatar.avatar;
+	@include etat-vide.etat-vide;
+	@include liste.liste;
+
 	// Feuille commune : composants partagés et tout ce qu'une app peut afficher hors de ses pages.
 	// Le reste de chaque app est dans scss/azure-app-<app>.scss (css/azure-app-<app>.css), chargé sur
 	// ses seules pages, puis les règles communes finales de scss/azure-cadre.scss, qui l'emportent
 	// sur tout à poids égal (lib/Service/PageAssets.php fixe cet ordre).
+	@include fenetre.fenetre;
 	@include mod.modal;
 	@include side.sidebar;
 	@include detside.detail-sidebar;
-	@include select.select;
 	@include hmenu.header-menus;
 	@include files.files-shared;
 	@include dash.dashboard-shared;
-	@include acc.account;
-	@include act.activity;
-	@include apps.apps;
+	@include statut.statut;
 	@include set.settings;
-	@include cal.calendar-settings;
-	@include cal.calendar-trashbin;
-	@include collectives.collectives-dialogs;
-	@include collectives.collectives-versions;
-	@include deck.deck-settings;
-	@include deck.deck-filter-popover;
-	@include deck.deck-card-selector;
-	@include notes.notes-dialogs-shared;
 	@include text.text-menubar;
 	@include tasks.tasks-create-dialog;
-	@include mail.mail-dialogs;
-	@include mail.mail-setup;
+	@include deck.deck-creation-carte;
+	@include deck.deck-etiquettes;
 }

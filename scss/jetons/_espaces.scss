@@ -1,0 +1,28 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Jetons d'espacement : grille de 4 px (docs/charte.md, section « Jetons »). Gouttière de page 16 / 24 / 32 px,
+ * remplissage de carte 16 (téléphone) / 24 px, entre deux cartes 24 (16 au téléphone), libellé → champ 4 px,
+ * champ → champ 16 px, icône → libellé 8 px, entre deux boutons 8 px.
+ */
+
+$az-s-1: 4px;
+$az-s-2: 8px;
+$az-s-3: 12px;
+$az-s-4: 16px;
+$az-s-5: 24px;
+$az-s-6: 32px;
+$az-s-7: 48px;
+$az-s-8: 64px;
+
+$az-espaces: (
+	s-1: $az-s-1,
+	s-2: $az-s-2,
+	s-3: $az-s-3,
+	s-4: $az-s-4,
+	s-5: $az-s-5,
+	s-6: $az-s-6,
+	s-7: $az-s-7,
+	s-8: $az-s-8,
+);

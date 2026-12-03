@@ -30,11 +30,11 @@
 				}
 				li:first-child .groupfolders-pagination__button::after{
 					transform: rotate(-135deg);
-					margin-inline-start: 3px;
+					margin-inline-start: 4px;
 				}
 				li:last-child .groupfolders-pagination__button::after{
 					transform: rotate(45deg);
-					margin-inline-end: 3px;
+					margin-inline-end: 4px;
 				}
 			}
 		}

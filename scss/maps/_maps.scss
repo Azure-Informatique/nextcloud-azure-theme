@@ -1,0 +1,30 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Maps (1.8, mêmes versions sur Nextcloud 34 et 35).
+ * 2.0.0 : feuille réécrite. Navigation, boutons, champs, menus et fenêtres viennent des composants communs du thème ;
+ * la 1.x recopiait la navigation et ses réglages à la main (boutons de 36 px, rayons de 6 px) : retiré. La carte elle-même
+ * (tuiles, marqueurs, bulles de Leaflet) reste hors du thème.
+ */
+@use '../variables' as *;
+
+@mixin maps {
+	// Recherche de la carte (NcSelect) : les adresses longues des propositions sortaient de la liste, rognées net ; elles
+	// se terminent par « … » (liste montée dans body, hors de .app-maps).
+	.vs__dropdown-menu .vs__dropdown-option .option-label {
+		display: block;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	// Au doigt : les boutons de Leaflet (zoom, position, fonds de carte) font 30 px ; ils passent à la cible tactile du
+	// thème (44 px), comme tous les contrôles.
+	@media (pointer: coarse) {
+		.app-maps .leaflet-touch .leaflet-bar :is(a, button) {
+			width: var(--default-clickable-area);
+			height: var(--default-clickable-area);
+			line-height: var(--default-clickable-area);
+		}
+	}
+}

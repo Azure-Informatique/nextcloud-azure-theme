@@ -1,0 +1,162 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Choix segmentés (« choix en pavés ») : stylés UNE fois, pour les deux composants de Nextcloud qui les dessinent,
+ *   A. NcCheckboxRadioSwitch, variante bouton (@nextcloud/vue 8 et 9 : .checkbox-radio-switch--button-variant,
+ *      groupés en ligne -h-grouped ou en colonne -v-grouped) ;
+ *   B. NcRadioGroup + NcRadioGroupButton (@nextcloud/vue 9 : classes de module, par css-module()).
+ * Les onglets de la barre latérale (.checkbox-radio-switch-button) sont des onglets, pas des choix : exclus
+ * (scss/ui/_detail-sidebar.scss).
+ *
+ * Dessin commun (charte, § Composants ; étude 2.0.0, § 5.4) :
+ *   - un cadre de 1 px au filet de la page (--color-border), au rayon des éléments (12 px), fond de la page ;
+ *   - des pavés de la hauteur de la zone cliquable, cadre compris (34 px à la souris, 44 px au doigt : la
+ *     hauteur des boutons et des champs voisins), séparés par l'écart natif de 2 px de Nextcloud ;
+ *   - un pavé = 4 px × 16 px de marge intérieure (12 px côté icône, comme un bouton ; 8 px au téléphone), texte 15 px / 20 px
+ *     centré dans les deux sens (au doigt, Nextcloud le laissait 7 px trop haut), icône de 16 px à 8 px du texte ;
+ *   - choisi : fond --color-primary-element, texte --color-primary-element-text (blanc sur le bleu de
+ *     marque ; dans un champ de couleur, l'inverse, par les variables) ; survol : --color-background-hover ;
+ *   - focus clavier : anneau --az-focus de 2 px, tracé dans le pavé (le cadre rogne ce qui dépasse) ;
+ *   - désactivé : l'état commun (composants/_desactive.scss) ; choisi et désactivé : gris plein.
+ * Les règles d'app qui recopiaient une partie de ce dessin (Notes, Talk, Collectives, Mail, Monitoring) sont
+ * retirées : une app n'a plus à régler ses choix segmentés.
+ */
+@use '../variables' as *;
+@use 'desactive' as *;
+
+// A : variante bouton de NcCheckboxRadioSwitch (pas les onglets de la barre latérale). Poids (0,4,0) avec :root :
+// au-dessus des règles de @nextcloud/vue (0,3,0), injectées après nos feuilles.
+$a: '.checkbox-radio-switch.checkbox-radio-switch--button-variant:not(.checkbox-radio-switch-button)';
+// B : bouton de NcRadioGroup, élément de NcFormBox (poids (0,2,0), (0,3,0) avec :root).
+$b: '#{css-module('radioGroupButton')}#{css-module('ncFormBox__item')}';
+// Groupe de B : NcFormBox en ligne (NcRadioGroup est le seul composant de Nextcloud à le poser).
+$b-groupe: css-module('ncFormBox_row');
+
+// Bordure du cadre (le pavé fait la zone cliquable cadre compris).
+$cadre: 1px;
+
+@mixin segments {
+	// ── A : NcCheckboxRadioSwitch, variante bouton ────────────────────────────────────────────────
+	#{$a} {
+		// Rayon extérieur : celui du pavé (Nextcloud : + 2 px pour son cadre de 2 px ; à 1 px, l'écart ne se voit pas).
+		--checkbox-radio-switch--border-radius-outer: var(--checkbox-radio-switch--border-radius);
+		border-width: $cadre;
+		border-color: var(--color-border);
+		> .checkbox-content {
+			// Zone cliquable, cadre compris (Nextcloud : 2 px de plus, et 48 px au doigt).
+			min-height: calc(var(--default-clickable-area) - 2 * #{$cadre});
+			padding: 4px 16px;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+		}
+		// Texte centré dans le pavé, dans les deux sens : en ligne (pavés groupés), le contenu est une colonne
+		// dont l'enveloppe du texte s'étire sur toute la hauteur (le texte restait en haut, 7 px trop haut au doigt).
+		.checkbox-content__wrapper {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+		// Icône (pavés en colonne ou isolés : à côté du texte) : 16 px, à 8 px du texte, 12 px du bord.
+		&:not(.checkbox-radio-switch--button-variant-h-grouped) > .checkbox-content {
+			gap: 8px;
+			> .checkbox-content__icon:not(:empty) {
+				margin-inline-start: -4px;
+			}
+		}
+		.checkbox-content__icon > * {
+			--icon-size: 16px;
+		}
+		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : gris plein, texte à la couleur du fond.
+		&.checkbox-radio-switch--disabled > .checkbox-content {
+			@include eteint($force: true);
+			background-color: $az-desactive-fond;
+			color: $az-desactive-texte;
+		}
+		&.checkbox-radio-switch--disabled.checkbox-radio-switch--checked > .checkbox-content {
+			background-color: $az-desactive-plein;
+			color: $az-desactive-sur-plein;
+		}
+	}
+
+	// ── B : NcRadioGroup + NcRadioGroupButton ────────────────────────────────────────────────────
+	#{$b-groupe} {
+		gap: 2px;
+		border: $cadre solid var(--color-border);
+		border-radius: $az-r-md;
+		background-color: var(--color-main-background);
+	}
+	#{$b} {
+		// Variables du composant : couleurs et cadre (le pavé n'a pas de cadre propre, ni le liseré de 2 px du bas).
+		--radio-group-button--border-width: 0px;
+		--radio-group-button--color: var(--color-main-text);
+		--radio-group-button--background-color: transparent;
+		--radio-group-button--background-color-hover: var(--color-background-hover);
+		min-height: calc(var(--default-clickable-area) - 2 * #{$cadre});
+		gap: 8px;
+		padding: 4px 16px;
+		border-width: 0;
+		// !important : NcFormBox arrondit ses éléments en !important (petit rayon dedans, rayon des éléments aux bouts).
+		border-radius: $az-r-md !important;
+		font-size: $az-t-corps;
+		line-height: $leading-20;
+		transition: transition-douce();
+		&#{css-module('radioGroupButton_active')} {
+			--radio-group-button--color: var(--color-primary-element-text);
+			--radio-group-button--background-color: var(--color-primary-element);
+			--radio-group-button--background-color-hover: var(--color-primary-element-hover);
+		}
+		// Saisie radio du pavé : invisible dans tous les états. Le cœur rend toute saisie désactivée à 0,7 (règle
+		// plus lourde que celle du composant) : désactivé, le pavé montrait un rond de radio sur son bord (défaut de
+		// Nextcloud, présent sans le thème).
+		> input {
+			opacity: 0;
+		}
+		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : gris plein, texte à la couleur du fond.
+		&#{css-module('radioGroupButton_disabled')} {
+			--radio-group-button--color: #{$az-desactive-texte};
+			--radio-group-button--background-color: #{$az-desactive-fond};
+			--radio-group-button--background-color-hover: #{$az-desactive-fond};
+			@include eteint;
+			&#{css-module('radioGroupButton_active')} {
+				--radio-group-button--color: #{$az-desactive-sur-plein};
+				--radio-group-button--background-color: #{$az-desactive-plein};
+				--radio-group-button--background-color-hover: #{$az-desactive-plein};
+			}
+		}
+		// Focus clavier (la saisie radio, invisible, est dans le pavé) : l'anneau du thème, dans le pavé.
+		&:focus-within {
+			outline: 2px solid var(--az-focus);
+			outline-offset: -2px;
+		}
+		// Icône : 16 px dans une boîte à sa taille (Nextcloud : boîte de la zone cliquable − 4 px, dont il fait aussi
+		// la zone cliquable des icônes qu'elle contient : NcIconSvgWrapper y prenait 30 px), 12 px du bord.
+		#{css-module('radioGroupButton__icon')} {
+			--radio-group-button--icon-size: 16px;
+			margin-inline-start: -4px;
+		}
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+		#{css-module('radioGroupButton__label')} {
+			text-wrap: balance;
+		}
+	}
+
+	// Écran étroit (téléphone) : deux ou trois pavés se partagent 340 px ; 8 px de marge (au lieu de 16) gardent
+	// une ligne de plus au libellé (Talk : « Seulement les mentions @ » sur trois lignes à 16 px, deux à 8).
+	@media (max-width: $bp-640) {
+		#{$a} > .checkbox-content,
+		#{$b} {
+			padding-inline: 8px;
+		}
+		#{$a}:not(.checkbox-radio-switch--button-variant-h-grouped) > .checkbox-content > .checkbox-content__icon:not(:empty),
+		#{$b} #{css-module('radioGroupButton__icon')} {
+			margin-inline-start: 0;
+		}
+	}
+	#{$a} .checkbox-content__text {
+		text-wrap: balance;
+	}
+}

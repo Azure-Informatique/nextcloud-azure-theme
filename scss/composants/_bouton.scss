@@ -1,0 +1,367 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Bouton (charte, § Composants ; étude 2.0.0, § 5.2) : stylé UNE fois, sur les classes publiques de
+ * @nextcloud/vue (.button-vue et ses variantes, @nextcloud/vue 8 « --vue-<type> » et 9 « --<variante> »).
+ *
+ *   - Aspect = jeu de variables --az-btn-* (fond, filet, texte, au repos et au survol). Chaque variante
+ *     reçoit le sien avec une spécificité nulle (:where) ; un contexte en change par une déclaration de
+ *     variable ou par `@extend %az-aspect-<nom>` (n'émet que les variables), jamais en recopiant le style.
+ *   - Forme (pilule, filet de 1 px, remplissage, icône de 16 px, texte 15 px / 600) et couleurs : une
+ *     règle chacune, posées sur les variantes par `boutons()` (feuille commune, en tête) ; un élément qui
+ *     n'est pas un NcButton (ancien <button> d'une page) les reçoit par `@extend %az-bouton-forme` et
+ *     `%az-bouton-couleurs`.
+ *   - Spécificité : (0,3,0) au repos, (0,5,0) au survol et pour l'intérieur (enveloppe > icône | texte),
+ *     juste au-dessus des règles du composant de Nextcloud, injectées après nos feuilles ; tout contexte
+ *     d'une feuille d'app (chargée après) l'emporte à poids égal.
+ *   - Couleurs : variables officielles de Nextcloud d'abord (le bouton principal suit
+ *     --color-primary-element* : un champ de couleur qui les redéfinit l'inverse sans règle propre),
+ *     jetons --az-* ensuite, jamais une valeur en dur.
+ *
+ * Les gabarits (%…) n'émettent rien par eux-mêmes ; `boutons()` est incluse une seule fois (azure-theme,
+ * azure-public).
+ */
+@use 'sass:map';
+@use '../variables' as *;
+@use 'desactive' as *;
+
+$v-primaire: '.button-vue--primary, .button-vue--vue-primary';
+$v-secondaire: '.button-vue--secondary, .button-vue--vue-secondary';
+$v-tertiaire: '.button-vue--tertiary, .button-vue--vue-tertiary';
+$v-danger: '.button-vue--error, .button-vue--vue-error';
+$v-succes: '.button-vue--success, .button-vue--vue-success';
+$v-attention: '.button-vue--warning, .button-vue--vue-warning';
+// Variantes « en boîte » (pilule à filet, peintes par le composant) et variantes qui reçoivent son focus.
+$v-boites: '#{$v-primaire}, #{$v-secondaire}, #{$v-danger}, #{$v-succes}, #{$v-attention}';
+$v-peintes: '#{$v-boites}, #{$v-tertiaire}';
+
+// Variables de chaque aspect : fond, filet, texte, au repos puis au survol ; filtre des icônes en
+// image (anciennes icônes .icon-* et <img>, qui ne suivent pas currentColor), au repos et au survol.
+$az-aspects: (
+	primaire: (
+		fond: var(--color-primary-element),
+		filet: var(--color-primary-element),
+		texte: var(--color-primary-element-text),
+		fond-survol: var(--color-primary-element-hover),
+		filet-survol: var(--color-primary-element-hover),
+		texte-survol: var(--color-primary-element-text),
+	),
+	// Secondaire : jetons du thème (un champ de couleur les redéfinit tous ensemble : paper, ink, accent).
+	secondaire: (
+		fond: var(--az-paper),
+		filet: var(--az-line-bouton),
+		texte: var(--az-ink),
+		fond-survol: var(--az-paper),
+		filet-survol: var(--color-primary-element),
+		texte-survol: var(--az-azure-text),
+		filtre: var(--az-filtre-ink),
+		filtre-survol: var(--az-filtre-azure-text),
+	),
+	danger: (
+		fond: var(--az-danger),
+		filet: var(--az-danger),
+		texte: var(--az-sur-azure),
+		fond-survol: var(--az-danger-hover),
+		filet-survol: var(--az-danger-hover),
+		texte-survol: var(--az-sur-azure),
+	),
+	// Succès et attention : les variantes douces de Nextcloud (fond teinté, texte d'état), que la palette
+	// règle déjà pour les deux thèmes.
+	succes: (
+		fond: var(--color-success),
+		filet: var(--color-success-hover),
+		texte: var(--color-success-text),
+		fond-survol: var(--color-success-hover),
+		filet-survol: var(--color-success-hover),
+		texte-survol: var(--color-success-text),
+	),
+	attention: (
+		fond: var(--color-warning),
+		filet: var(--color-warning-hover),
+		texte: var(--color-warning-text),
+		fond-survol: var(--color-warning-hover),
+		filet-survol: var(--color-warning-hover),
+		texte-survol: var(--color-warning-text),
+	),
+	// Aspects de contexte (aucune variante de Nextcloud ne les porte par défaut).
+	// Danger discret : filet et texte d'erreur, plein au survol (suppression dans une liste).
+	danger-contour: (
+		fond: transparent,
+		filet: var(--az-err),
+		texte: var(--az-err),
+		fond-survol: var(--az-err),
+		filet-survol: var(--az-err),
+		texte-survol: var(--az-sur-etat),
+	),
+	// Attention discrète : filet et texte d'attention, plein au survol (Talk : périphériques).
+	attention-contour: (
+		fond: transparent,
+		filet: var(--az-attention),
+		texte: var(--az-attention),
+		fond-survol: var(--az-attention),
+		filet-survol: var(--az-attention),
+		texte-survol: var(--az-sur-etat),
+	),
+	// Sur une image (actions de la visionneuse de Photos) : filet paper, fond transparent.
+	sur-image: (
+		fond: transparent,
+		filet: var(--az-paper),
+		texte: var(--az-sur-azure), // icône blanche sur l'image
+		fond-survol: var(--az-teinte),
+		filet-survol: var(--az-azure-text),
+		texte-survol: var(--az-azure-text),
+		filtre: var(--az-filtre-ink),
+		filtre-survol: var(--az-filtre-azure-text),
+	),
+);
+
+// Variables d'un aspect (gabarits ci-dessous et défauts des variantes).
+@mixin variables-aspect($nom) {
+	@each $role, $valeur in map.get($az-aspects, $nom) {
+		@if $role != filtre and $role != filtre-survol {
+			--az-btn-#{$role}: #{$valeur};
+		}
+	}
+}
+
+// Icônes en image (anciennes icônes .icon-* et <img>) : elles ne suivent pas currentColor, un filtre
+// les teinte comme le texte. Seulement pour un contexte qui étend l'aspect (bouton de la 1.x) : les
+// boutons de Nextcloud gardent leurs images telles quelles (icônes météo, logos…).
+@mixin filtre-aspect($nom) {
+	$m: map.get($az-aspects, $nom);
+	@if map.has-key($m, filtre) {
+		.button-vue__wrapper .button-vue__icon :is(img, .icon) {
+			filter: map.get($m, filtre);
+		}
+		&:hover .button-vue__wrapper .button-vue__icon :is(img, .icon) {
+			filter: map.get($m, filtre-survol);
+		}
+	}
+}
+
+@each $nom, $_ in $az-aspects {
+	%az-aspect-#{$nom} {
+		@include variables-aspect($nom);
+		@include filtre-aspect($nom);
+	}
+	// Variables seules, sans le filtre des icônes en image : boutons dont les icônes sont des SVG (currentColor).
+	%az-aspect-#{$nom}-svg {
+		@include variables-aspect($nom);
+	}
+}
+// Même aspect sans le filtre des icônes en image : pour un contexte dont les icônes sont toutes vectorielles
+// (Material, currentColor), un filtre de coloration inutile en moins dans la feuille.
+@each $nom, $_ in $az-aspects {
+	%az-aspect-#{$nom}-vecteur {
+		@include variables-aspect($nom);
+	}
+}
+
+// Couleurs : lues dans l'aspect, au repos, au survol, au focus clavier et à l'appui (Nextcloud repeint
+// l'appui en teinte claire : au doigt, un bouton cerclé « clignotait » en bleu).
+%az-bouton-couleurs {
+	border-color: var(--az-btn-filet);
+	background-color: var(--az-btn-fond);
+	color: var(--az-btn-texte);
+	// Icône : couleur du texte, transmise par variable (une règle d'app qui colore les icônes en
+	// « muted » vise le svg ou son enveloppe, que currentColor suivrait).
+	--az-btn-icone: var(--az-btn-texte);
+	&:hover:not(:disabled),
+	&:focus-visible,
+	&:active:not(:disabled) {
+		border-color: var(--az-btn-filet-survol);
+		background-color: var(--az-btn-fond-survol);
+		color: var(--az-btn-texte-survol);
+		--az-btn-icone: var(--az-btn-texte-survol);
+	}
+}
+
+// Forme d'un bouton « en boîte » : pilule à filet de 1 px (Nextcloud : 2 px en bas), 16 px de marge
+// intérieure, hauteur de la zone cliquable ; icône de 16 px (--az-btn-icone-taille) à 8 px du texte ;
+// texte 15 px / 600 ; appui scale(.97). Bouton d'icône seule : carré exact (rond), sans remplissage ;
+// la hauteur suit la largeur (règle commune de azure-theme.scss).
+%az-bouton-forme {
+	border-width: 1px;
+	border-style: solid;
+	border-radius: $rounded-full;
+	padding: 4px 16px;
+	min-height: var(--default-clickable-area); // même hauteur que les autres contrôles de Nextcloud
+	transition: transition-douce();
+	&:active:not(:disabled) {
+		scale: 0.97;
+	}
+	// Intérieur : un cran au-dessus des règles de @nextcloud/vue (enveloppe et taille de l'icône, texte),
+	// au même poids qu'une règle de contexte d'une feuille d'app (qui garde la main : barre compacte…).
+	:where(.button-vue__wrapper) {
+		gap: 8px;
+		align-items: center;
+		// Icône et texte : 12 px côté icône (charte), par une marge négative ; bouton d'icône seule :
+		// centré (variable posée sur le bouton : pas de :has() sur un descendant, coûteux).
+		.button-vue__icon {
+			width: var(--az-btn-icone-boite, var(--az-btn-icone-taille, 16px));
+			height: var(--az-btn-icone-boite, var(--az-btn-icone-taille, 16px));
+			min-width: unset;
+			min-height: unset;
+			margin-inline: var(--az-btn-icone-marge, -4px 0);
+		}
+		.button-vue__text {
+			margin-block: 0;
+			padding-block: 0;
+			font-size: $az-t-corps;
+			line-height: $leading-20;
+			font-weight: $font-semibold;
+		}
+	}
+	:where(.button-vue__wrapper .button-vue__icon) {
+		:is(img, .icon, svg) {
+			width: var(--az-btn-icone-taille, 16px);
+			height: var(--az-btn-icone-taille, 16px);
+		}
+		svg {
+			fill: var(--az-btn-icone, currentColor);
+		}
+	}
+	// Texte : sans la marge de 4 px que @nextcloud/vue ajoute aux boutons sans icône (8 et 9), qui
+	// s'ajoutait aux 16 px (règle plus précise que la sienne).
+	.button-vue__wrapper .button-vue__text {
+		margin-inline: 0;
+		padding-inline: 0;
+	}
+	// :where : même poids que la règle de forme (une règle de contexte qui règle le remplissage d'un bouton
+	// d'icône garde la main).
+	&:where(.button-vue--icon-only, :has(.button-vue__text:empty):not(.button-vue--wide)) {
+		width: var(--button-size, var(--default-clickable-area));
+		min-height: 0;
+		padding: 0;
+		// Icône de 20 px (seule, elle porte le sens : taille de Nextcloud et de l'étude, § 5.2), centrée dans
+		// une boîte de la taille du bouton : un bouton d'icône rangé dans une rangée flexible trop étroite ne
+		// rétrécit pas sous sa cible (min-content des réglages).
+		--az-btn-icone-taille: 20px;
+		--az-btn-icone-marge: 0;
+		--az-btn-icone-boite: calc(var(--button-size, var(--default-clickable-area)) - 2px);
+	}
+}
+
+// Focus clavier : un seul langage, l'anneau de la charte (2 px --az-focus, à 2 px de la forme ; blanc
+// dans un champ coloré). !important : Nextcloud pose son anneau ink + halo de 4 px en !important.
+%az-bouton-focus {
+	&:focus-visible {
+		outline: 2px solid var(--az-focus) !important;
+		outline-offset: 2px;
+		box-shadow: none !important;
+	}
+}
+
+// Barre posée dans la rangée sous l'en-tête, au doigt : $az-bande-rangee de haut, filet du bas ($filet) compris ; ses
+// contrôles (zone cliquable) centrés à mi-bande, comme le bouton de navigation de la rangée. Le filet se prend sur l'air
+// du bas : avec 2 × (bande − zone) / 2, la barre faisait 1 px de trop (57 px) et ses disques restaient centrés.
+// À inclure dans un bloc (pointer: coarse), sur la barre.
+@mixin bande-rangee($filet: 1px) {
+	padding-top: calc((#{$az-bande-rangee} - var(--default-clickable-area)) / 2);
+	padding-bottom: calc((#{$az-bande-rangee} - var(--default-clickable-area)) / 2 - #{$filet});
+}
+
+// Bouton rond de la rangée sous l'en-tête des apps, au doigt (téléphone, tablette) : cible de 44 px (zone cliquable),
+// disque visuel de 36 px (zone cliquable − 8 px, la taille des boutons d'icône du thème) : un disque de 44 px remplissait
+// la bande de 56 px, lourd et collé à l'en-tête. Le bouton occupe toujours 44 px dans la rangée (marges de 4 px) ; la
+// cible déborde du disque par un pseudo-élément (5 px : 4 px + le filet, comptés depuis la boîte intérieure) ; le
+// bouton laisse déborder son contenu (NcButton le rogne sur 34 : la cible débordante ne recevait plus l'appui).
+// À inclure dans un bloc (pointer: coarse), sur le bouton (.button-vue). $placer: false pour un bouton que son app
+// place déjà (position absolue ou fixe : bouton de Musique, du panneau latéral de Talk), qui garde sa position et son
+// plan (le pseudo-élément s'y cale aussi).
+@mixin bouton-rond-rangee($placer: true) {
+	--az-disque: calc(var(--default-clickable-area) - 8px);
+	--button-size: var(--az-disque);
+	@if $placer {
+		position: relative;
+		z-index: 1;
+	}
+	width: var(--az-disque);
+	min-width: var(--az-disque);
+	height: var(--az-disque);
+	min-height: var(--az-disque);
+	margin: 4px;
+	overflow: visible;
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -5px;
+		width: auto;
+		height: auto;
+	}
+}
+
+// Bouton d'ouverture de la navigation : disque, filet line, fond paper ; survol (et focus clavier, qui porte en plus son
+// anneau) : fond canvas, filet de marque. NcAppNavigation (.app-navigation-toggle, ui/_cadre.scss) et bouton des
+// anciennes navigations (#app-navigation-toggle.icon-menu : Musique). $renfort : !important contre NcButton.
+@mixin bouton-navigation($renfort: false) {
+	$i: '';
+	@if $renfort {
+		$i: ' !important';
+	}
+	border-radius: 50%#{$i};
+	background-color: var(--az-paper);
+	border: 1px solid var(--az-line);
+	&:hover,
+	&:focus-visible {
+		background-color: var(--az-canvas)#{$i};
+		border-color: var(--az-azure);
+	}
+}
+
+// Le composant : à inclure UNE fois, en tête de la feuille commune (dans `:root { … }`).
+@mixin boutons {
+	@at-root {
+		@each $nom, $variantes in (primaire: $v-primaire, secondaire: $v-secondaire, danger: $v-danger, succes: $v-succes, attention: $v-attention) {
+			:where(#{$variantes}) {
+				@include variables-aspect($nom);
+			}
+		}
+	}
+	// Tertiaire : Nextcloud le peint (sans fond, survol teinté) et le thème le règle par contexte
+	// (en-tête, navigation, listes) ; le composant ne lui donne que l'anneau de focus.
+	.button-vue:is(#{$v-peintes}) {
+		@extend %az-bouton-focus;
+	}
+	.button-vue:is(#{$v-boites}) {
+		@extend %az-bouton-couleurs;
+		@extend %az-bouton-forme;
+	}
+	// Désactivé : l'état commun (composants/_desactive.scss) — sans l'opacité de Nextcloud (libellé d'un bouton
+	// principal resté bleu, à 2,05:1), curseur « interdit ». Pas le tertiaire posé sur un fond de marque
+	// (« on-primary ») : le gris éteint ne s'y lirait pas, il garde le rendu de Nextcloud.
+	.button-vue:not(.button-vue--tertiary-on-primary):disabled {
+		@include eteint;
+	}
+	// En boîte (toutes les variantes sauf les tertiaires) : surface canvas, filet de la page, texte et icône éteints —
+	// un bouton principal désactivé ne ressemble ni à lui-même ni à un secondaire actif. !important : une règle de contexte qui donne son aspect à un bouton (en-tête, navigation, fenêtre…) ne rallume
+	// pas un bouton désactivé.
+	.button-vue:not(#{$v-tertiaire}, .button-vue--tertiary-no-background, .button-vue--vue-tertiary-no-background, .button-vue--tertiary-on-primary, .button-vue--vue-tertiary-on-primary):disabled {
+		--az-btn-icone: #{$az-desactive-texte} !important;
+		border-color: $az-desactive-contour-bouton !important;
+		background-color: $az-desactive-fond !important;
+		color: $az-desactive-texte !important;
+	}
+	// Tertiaire (sans fond) : texte et icône éteints.
+	.button-vue:is(#{$v-tertiaire}, .button-vue--tertiary-no-background, .button-vue--vue-tertiary-no-background):disabled {
+		--az-btn-icone: #{$az-desactive-texte} !important;
+		background-color: transparent !important;
+		color: $az-desactive-texte !important;
+	}
+	// Boutons natifs des gabarits du cœur et des apps (<button>, <input type="submit">…) : le cœur les éteint à
+	// 0,5 (libellé à 3,3:1) ; texte éteint sur leur fond, curseur « interdit ». Fond et contour restent ceux du
+	// cœur ou de l'app (onglets, pagination…).
+	:is(button:not(.button-vue, [class^='vs__']), input:is([type='submit'], [type='button'], [type='reset'])):disabled {
+		opacity: 1;
+		color: $az-desactive-texte;
+		cursor: not-allowed;
+	}
+	// Petit bouton (--size-small : réactions de Talk, barres d'outils) : hauteur et remplissage de Nextcloud,
+	// qui les règle par ses propres variables ; filet de 1 px comme les autres.
+	.button-vue:is(#{$v-boites}).button-vue--size-small {
+		min-height: var(--button-size);
+		padding-block: 1px 0;
+		padding-inline: var(--button-padding);
+	}
+}

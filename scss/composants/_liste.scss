@@ -1,0 +1,17 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Rôle typographique « nom en liste » : le nom principal d'un élément de liste (contact, conversation, note,
+ * résultat de recherche…) est en 500, comme dans le panel du site ; le texte secondaire reste en 400.
+ * NcListItem le fait déjà (--font-weight-element, 500 par défaut) : la règle fixe le rôle sans prendre de poids
+ * (:where), une règle d'app qui marque un élément non lu (600 ou plus) l'emporte toujours.
+ * Les listes qui ne sont pas des NcListItem (fichiers, partages, versions…) citent le jeton $az-g-liste.
+ */
+@use '../variables' as *;
+
+@mixin liste {
+	:where(.list-item-content__name) {
+		font-weight: $az-g-liste;
+	}
+}

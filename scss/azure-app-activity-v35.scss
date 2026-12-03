@@ -1,0 +1,12 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Activité, Nextcloud 35 et suivants (filtres, carte thermique). Compilé en css/azure-app-activity-nc35.css, chargé
+ * après css/azure-app-activity.css sur les seules pages de l'app quand Nextcloud ≥ 35.
+ */
+@use 'activity/activity-v35' as activity;
+
+:root {
+	@include activity.activity;
+}

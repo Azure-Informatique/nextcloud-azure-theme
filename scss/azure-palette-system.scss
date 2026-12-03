@@ -2,21 +2,21 @@
  * SPDX-FileCopyrightText: 2026 Azure Informatique
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Palette Azure, variante « système » : claire ou sombre selon le réglage de l'appareil,
- * sans script, dès le premier affichage. Quand l'appareil demande un contraste renforcé
- * (prefers-contrast: more), la palette s'efface et Nextcloud applique son propre contraste élevé.
+ * Palette Azure, variante « système » : claire ou sombre selon le réglage de l'appareil, sans script, dès le
+ * premier affichage. Quand l'appareil demande un contraste renforcé (prefers-contrast: more), la palette pose
+ * ses valeurs renforcées (scss/_palette.scss, palette-complete) : les feuilles du thème restent chargées (le
+ * serveur ne voit pas cette préférence), leurs jetons doivent donc rester définis.
+ * « not dark » plutôt que « light » : un navigateur sans préférence de schéma reçoit la palette claire.
  */
 @use 'palette' as *;
 
-@media (prefers-color-scheme: light) and (not (prefers-contrast: more)) {
-	@include page-palette(light);
+@media not (prefers-color-scheme: dark) {
+	@include palette-complete(light);
 }
 
-@media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) {
-	@include page-palette(dark);
+@media (prefers-color-scheme: dark) {
+	@include palette-complete(dark);
 }
 
-@media not (prefers-contrast: more) {
-	@include forced-subtrees;
-	@include font-face-var;
-}
+@include forced-subtrees-complets;
+@include font-face-var;

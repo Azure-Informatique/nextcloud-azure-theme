@@ -6,12 +6,13 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
 
 @mixin ai {
     &#{reglage(ai)}{
         .ai-settings{
             .button-vue--tertiary{
-                @include outline-button;
+                @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
             }
         }
     }

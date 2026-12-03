@@ -1,0 +1,81 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * News (29, mêmes versions sur Nextcloud 34 et 35).
+ * 2.0.0 : feuille réécrite. Navigation, boutons, champs, listes, menus et fenêtres viennent des composants communs du
+ * thème ; la 1.x recopiait la navigation et le champ « Nouveau dossier » à la main (rayons de 6 px, champ figé) : retiré.
+ */
+@use '../variables' as *;
+
+// Marge latérale du contenu des « Paramètres des flux » chez News (FeedInfoTable : padding 30px 40px 20px), reprise
+// telle quelle : la mise en page de News ne change pas.
+$news-marge-flux: 40px;
+
+@mixin news {
+	// « Paramètres des flux » : le tableau des flux a des colonnes fixes (1 214 px), plus large que la fenêtre ; la
+	// dernière colonne (« EC ») était rognée au bord. Le contenu de la fenêtre prend la largeur de la fenêtre (News lui
+	// donne celle de son contenu : la légende du haut était coupée au bord au téléphone) et défile quand le tableau
+	// dépasse ; le tableau reste un tableau (display: table : rôle et en-têtes de colonne annoncés par les lecteurs
+	// d'écran). Fenêtre montée dans body, hors de .app-news.
+	// La marge latérale de News (40 px de marge intérieure) passe à l'extérieur de la zone qui défile : même mise en page,
+	// mais le tableau défilé s'arrête à 40 px du bord de la fenêtre au lieu de passer sous ce bord.
+	.modal-container .table-modal:has(> table.feeds-table) {
+		box-sizing: border-box;
+		width: auto;
+		max-width: calc(100% - 2 * #{$news-marge-flux});
+		margin-inline: $news-marge-flux;
+		padding-inline: 0;
+		overflow-x: auto;
+	}
+	// Légendes au-dessus du tableau (trois petits tableaux de News, frères qui précèdent le tableau des flux) : sur une
+	// ligne (white-space: nowrap de la feuille du cœur sur table, hérité par les cellules), de 700 à 1 070 px de large ;
+	// elles passent à la ligne dans la largeur de la fenêtre. Seules les tables suivies du tableau des flux sont visées
+	// (:has() sur le sujet, sans jeton).
+	.modal-container .table-modal > table:has(~ table.feeds-table) {
+		white-space: normal;
+	}
+	.app-news {
+		// « Nouveau dossier » (NcAppNavigationNewItem hors de la liste) : un <button> nu que la feuille du cœur peint en
+		// bouton (fond « primaire clair », un bandeau pâle dans la navigation) ; il prend l'aspect des autres entrées :
+		// sans fond au repos, fond de survol de la navigation.
+		.new-folder-container .app-navigation-entry-button {
+			background-color: transparent;
+			// (au doigt, un fond de survol resterait collé après le toucher)
+			@media (hover: hover) {
+				&:hover {
+					background-color: var(--color-background-hover);
+				}
+			}
+		}
+		// En-tête de la liste d'articles : News réserve 44 px au bouton rond de la navigation ; au doigt (44 px posés à
+		// 8 px du bord) le titre passait dessous (« rticles non lus »). Réserve = bouton + ses marges.
+		.app-content-list .header {
+			margin-inline-start: calc(var(--default-clickable-area) + var(--az-s-3));
+		}
+		// Article ouvert : les flèches « article précédent / suivant » sont posées à 1 rem du bord, dans la marge de 50 px de
+		// l'article (1 rem + 34 px à la souris). Au doigt, la cible de 44 px du thème en sortait et passait de 9 px sur le
+		// début du texte (nom de la source, Firefox en paysage). Marge = 1 rem + la zone cliquable : 50 px à la souris
+		// (inchangé), 60 px au doigt.
+		@media (pointer: coarse) {
+			.feed-item-display > .article {
+				padding-inline: calc(1rem + var(--default-clickable-area));
+			}
+		}
+		// Explorer : titres des flux en titre de carte (ils passaient en titre de 22 px coupé lettre à lettre dans deux
+		// colonnes de 120 px au téléphone) ; au téléphone, une carte par rangée et les marges du thème.
+		#explore .grid-item .explore-title {
+			font-size: $az-t-carte;
+			line-height: $az-l-carte;
+		}
+		@media (max-width: $bp-640) {
+			#explore {
+				padding: var(--az-s-4);
+				.grid-item {
+					max-width: none;
+					margin-inline-end: 0;
+				}
+			}
+		}
+	}
+}

@@ -10,9 +10,5 @@
 @use 'deck/deck' as deck;
 
 :root {
-	@include deck.deck-sidebar;
-	@include deck.deck-dialogs;
-	@include deck.deck-main;
-	@include deck.deck-modals;
-	@include deck.deck-navigation;
+	@include deck.deck;
 }

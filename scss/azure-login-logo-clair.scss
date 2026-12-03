@@ -1,0 +1,21 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Variante des pages invité pour un logo choisi dans Theming : papier clair (blanc) dans les deux thèmes, derrière
+ * un logo prévu pour un fond clair (couleur de fond de Theming claire).
+ * Chargée par le serveur après azure-login.css, seulement quand un logo est personnalisé
+ * (lib/Service/LoginStyle.php, logoStylesheet()) : un logo personnalisé n'est jamais recoloré, et posé sur un papier
+ * qui change avec le thème il disparaissait dans l'un des deux (logo blanc sur le papier clair, logo foncé sur le
+ * sombre). Nextcloud dessine ce logo sur la couleur de fond de Theming : le papier en prend la clarté.
+ */
+@use 'variables' as *;
+@use 'login/login' as login;
+
+// Même condition que la mise en scène (azure-login.scss) : le contraste renforcé de l'appareil l'efface.
+// Poids (1,2,0) : au-dessus des règles du thème sombre de la feuille de base ((1,1,0)).
+@media not (prefers-contrast: more) {
+	:root #body-login[id] {
+		@include login.papier(light, $logo-personnalise: true);
+	}
+}

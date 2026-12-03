@@ -5,6 +5,7 @@
 */
 @use '../variables' as *;
 @use '../themes' as *;
+@use '../composants/champ';
 
 @mixin dashboard {
 	.clear-at-select{
@@ -13,11 +14,13 @@
 				margin: 0;
 			}
 			&.select.clear-at-select__select{
+				// Champ de la liste (NcSelect 9 à valeur unique, dont la saisie est ici sans cadre) : filet et
+				// focus du composant de champ, par ses variables.
 				.vs__dropdown-toggle{
-					border: 1px solid var(--color-border-maxcontrast) !important;
+					border: 1px solid var(--az-champ-contour) !important;
 					border-radius: $rounded-8;
 					&:focus-within{
-						border-color: $colour-blue-600 !important;
+						@extend %az-champ-focus;
 					}
 					.vs__selected-options{
 						padding: 0;
@@ -25,7 +28,7 @@
 				}
 				&.vs--single{
 					.vs__selected{
-						padding-inline: 10px 40px;
+						padding-inline: 8px 40px;
 						color: $colour-forground;
 					}
 					&.vs--open{
@@ -42,7 +45,7 @@
 		form{
 			.clear-at-select{
 				.vs__search{
-					padding-inline-start: 10px;
+					padding-inline-start: 8px;
 					.input-field__main-wrapper{
 						// La hauteur auto prévue pour le champ texte de la fenêtre (cf. _dashboard.scss)
 						// gênait aussi ce conteneur du NcSelect : l'entrée retombait à 18 px de haut
@@ -51,16 +54,12 @@
 						input{
 							height: 34px;
 							padding-block: 0;
-							padding-inline-start: 10px;
+							padding-inline-start: 8px;
 							border: 0;
 						}
 					}
 				}
 			}
-		}
-		.status-buttons{
-			padding: 0 !important;
-			gap: 8px;
 		}
 	}
 	.modal-container:has(.modal__content ol.panels) {

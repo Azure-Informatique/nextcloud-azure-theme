@@ -33,7 +33,7 @@
 	}
 	@media (max-width: $bp-640) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 10px;
+		gap: 8px;
 	}
 }
 
@@ -72,7 +72,7 @@
 						grid-template-columns: repeat(9, minmax(0, 1fr));
 						@media (max-width: $bp-640) {
 							margin-top: 12px;
-							gap: 10px;
+							gap: 8px;
 						}
 						@media (max-width: $bp-1699) {
 							grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -116,9 +116,9 @@
 								}
 								.template-card__name{
 									margin-top: 0;
-									font-size: $text-heading-5;
+									font-size: $az-t-corps;
 									line-height: $leading-20;
-									font-weight: $font-medium;
+									font-weight: $font-semibold;
 									color: $colour-forground;
 								}
 								&:hover{
@@ -156,24 +156,25 @@
 							display: inline-flex;
 							flex-wrap: nowrap;
 							gap: 2px;
-							padding: 3px;
+							padding: 4px;
 							border: 1px solid $theme-divider;
 							border-radius: $rounded-full;
 							background-color: $main-page-bg;
+							// 36 px à la souris, la zone cliquable au doigt (44 px ; revue de design I10).
 							button{
-								min-height: 36px;
-								height: 36px;
+								min-height: max(36px, var(--default-clickable-area));
+								height: max(36px, var(--default-clickable-area));
 								margin: 0;
-								padding: 0 14px;
+								padding: 0 16px;
 								border: 0;
 								border-radius: $rounded-full;
 								background-color: transparent;
 								color: $colour-forground-1;
-								transition: background-color 160ms ease, color 160ms ease;
+								transition: transition-douce();
 								.button-vue__text{
 									margin: 0;
 									padding: 0;
-									font-size: 13px;
+									font-size: $az-t-meta;
 									line-height: 1.25rem;
 									font-weight: $font-semibold;
 									color: inherit;
@@ -189,9 +190,9 @@
 							}
 							// Bouton liste / grille : rond, comme dans Fichiers.
 							+button{
-								width: 40px !important;
-								min-width: 40px;
-								height: 40px;
+								width: max(40px, var(--default-clickable-area)) !important;
+								min-width: max(40px, var(--default-clickable-area));
+								height: max(40px, var(--default-clickable-area));
 								padding: 0;
 								border: 0;
 								border-radius: 50%;
@@ -199,8 +200,8 @@
 								color: $colour-forground-1;
 								.button-vue__icon,
 								.icon-vue{
-									width: 40px;
-									height: 40px;
+									width: max(40px, var(--default-clickable-area));
+									height: max(40px, var(--default-clickable-area));
 									min-height: unset;
 									min-width: unset;
 									svg{
@@ -238,7 +239,7 @@
 									}
 								}
 								.file-card__content{
-									gap: 6px;
+									gap: 8px;
 									.file-card__icon,
 									.icon-vue{
 										display: none;
@@ -248,16 +249,16 @@
 										flex-direction: column;
 										gap: 4px;
 										.file-card__name{
-											font-size: $text-heading-5;
+											font-size: $az-t-dense;
 											line-height: $leading-20;
-											font-weight: $font-medium;
+											font-weight: $font-semibold;
 											color: $colour-forground;
 											transition: transition-douce();
 										}
 										.file-card__subname{
 											font-size: $text-12;
 											line-height: $leading-16;
-											font-weight: $font-medium;
+											font-weight: $font-semibold;
 											color: $colour-forground-1;
 										}
 									}
@@ -279,7 +280,7 @@
 						margin-top: 16px;
 						padding: 0;
 						li{
-							padding: 6px 0;
+							padding: 8px 0;
 							border-bottom: 1px solid $theme-divider;
 							.list-item{
 								padding: 0;
@@ -316,19 +317,19 @@
 									align-self: center;
 									align-items: start;
 									justify-content: start;
-									gap: 6px;
+									gap: 8px;
 									.list-item-content__main{
 										flex: none;
 										width: auto;
 										display: flex;
 										flex-direction: column;
-										gap: 6px;
+										gap: 8px;
 										.list-item-content__name{
 											min-width: unset;
-											font-size: $text-heading-5;
+											font-size: $az-t-corps;
 											line-height: $leading-20;
 											color: $colour-forground;
-											font-weight: $font-medium;
+											font-weight: $az-g-liste;
 											transition: transition-douce();
 										}
 										.list-item-content__subname{
@@ -338,7 +339,7 @@
 												font-size: $text-12;
 												line-height: $leading-16;
 												color: $colour-forground-1;
-												font-weight: $font-medium;
+												font-weight: $font-normal;
 											}
 										}
 									}
@@ -352,7 +353,7 @@
 												height: 14px;
 												min-width: unset;
 												min-height: unset;
-												margin-top: 3px;
+												margin-top: 4px;
 												svg{
 													width: 14px;
 													height: 14px;
@@ -392,40 +393,10 @@
 						margin-top: 16px;
 						padding-block: 40px;
 						.empty-content__icon{
-							margin-bottom: 10px;
-							opacity: 100%;
 							@media (max-width: $bp-640) {
 								width: 44px;
-								height: 44px;
-								.icon-vue{
-									min-width: unset;
-									min-height: unset;
-								}
-								svg{
-									width: 44px !important;
-									height: 44px !important;
-									max-width: 44px !important;
-									max-height: 44px !important;
-								}
+								height: 44px
 							}
-							svg{
-								fill: $colour-forground-1;
-							}
-						}
-						.empty-content__name,
-						.empty-content__description{
-							color: $colour-forground-1;
-						}
-						.empty-content__name{
-							font-size: $text-heading-3;
-							line-height: $leading-22;
-							font-weight: $font-semibold;
-							margin-bottom: 6px;
-						}
-						.empty-content__description{
-							font-size: $text-heading-5;
-							line-height: $leading-20;
-							font-weight: $font-normal;
 						}
 						@media (max-width: $bp-640) {
 							min-height: 100px;

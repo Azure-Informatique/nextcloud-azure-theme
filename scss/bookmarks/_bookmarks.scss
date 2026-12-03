@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 @use '../variables' as *;
+@use '../ui/detail-sidebar' as detail;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
 
@@ -21,7 +22,7 @@
 		}
 		// « Nouvelle étiquette » : entrée de navigation comme les autres, pas un élément actif.
 		.app-navigation-entry-button {
-			padding-inline-start: 14px;
+			padding-inline-start: 16px;
 			background-color: transparent;
 			&:hover {
 				background-color: $colour-sidebar-link-bg;
@@ -45,7 +46,7 @@
 		.controls {
 			align-items: flex-start;
 			height: calc(var(--default-clickable-area) + 18px);
-			padding-top: 10px;
+			padding-top: 8px;
 			> * {
 				align-items: flex-start;
 			}
@@ -54,21 +55,43 @@
 				margin-block-start: 0;
 			}
 		}
-		.controls + * {
+		// La liste elle-même (et non l'élément qui suit la barre, quel qu'il soit : un avis inséré par Favoris
+		// prendrait le décalage et la liste remonterait sous la barre absolue).
+		.controls ~ .bookmarkslist {
 			margin-top: calc(var(--default-clickable-area) + 22px);
 		}
-		// Au doigt, le thème donne 44 px à l'<input>, posé 2 px sous le haut de son cadre : −2 px le
-		// centre sur l'axe commun.
-		@media (pointer: coarse) and (max-width: $bp-640) {
+		// Au doigt (tablette comprise), le thème donne 44 px à l'<input>, posé 2 px sous le haut de son
+		// cadre : −2 px le centre sur l'axe commun.
+		@media (pointer: coarse) {
 			.controls .inline-search {
 				top: -2px;
 			}
 		}
+		// Une carte par rangée (Favoris : floor(largeur du défileur / 260), soit moins de 520 px ; chaque carte posée,
+		// par le style en ligne de son enveloppe, à gauche = 0 et sur 260 px) : cartes collées au bord gauche, 130 px
+		// vides à droite au téléphone. Enveloppe sur toute la largeur à 16 px des bords, comme le contenu des autres
+		// apps ; !important : contre le style en ligne. Requête sur la largeur du défileur (celle que Favoris mesure),
+		// pas sur l'écran : vraie quelle que soit la place de la navigation et de la barre latérale.
+		.bookmarkslist--gridview .virtual-scroll {
+			container-type: inline-size;
+		}
+		@container (width < #{$bp-grille-signets}) {
+			.bookmarkslist--gridview .container-window > div {
+				inset-inline-start: 16px !important;
+				width: calc(100% - 32px) !important;
+			}
+			.bookmarkslist--gridview .item--gridview {
+				width: 100%;
+			}
+		}
+		// Barres latérales d'un signet et d'un dossier : titre à 8 px du bord, contenu à 6–10 px : marges de 12 px
+		// (contenu d'un flottant), comme dans Formulaires.
+		@include detail.marges-contenu;
 		// Corbeille et Paramètres, posés hors de la liste : même retrait que les autres entrées.
 		.app-navigation__content > .app-navigation-entry-wrapper {
 			padding-inline: 8px;
 			.app-navigation-entry-link {
-				padding-inline-start: 13px;
+				padding-inline-start: 12px;
 			}
 		}
 	}

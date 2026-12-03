@@ -6,12 +6,15 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
 
 @mixin admintheming{
     &#{reglage(theming, admin)}{
-        // Téléphone : le choix des applications par défaut garde les 44 px au doigt (le mixin des
-        // sélecteurs le fixe à 34 px avec !important ; les classes répétées l'emportent).
-        @media (max-width: $bp-640) {
+        // Au doigt (téléphone et tablette) : le choix des applications par défaut garde la zone cliquable (le
+        // mixin des sélecteurs le fixe à 34 px avec !important ; les classes répétées l'emportent).
+        @media (pointer: coarse) {
             .settings-section:last-of-type section .v-select.select.vs--multiple .vs__dropdown-toggle.vs__dropdown-toggle{
                 min-height: var(--default-clickable-area) !important;
             }
@@ -21,18 +24,7 @@
                 display: none;
             }
             h2{
-                gap: 6px;
-                .settings-section__info{
-                    width: 16px;
-                    height: 16px;
-                    display: block;
-                    margin: 0;
-                    svg{
-                        width: 16px;
-                        height: 16px;
-                        fill: $colour-forground;
-                    }
-                }
+                gap: 8px;
             }
             #{css-module("adminSectionTheming")}{
                 margin-top: 16px;
@@ -48,15 +40,9 @@
                     p {
                         margin: 0;
                     }
-                    .button-vue--primary{
-                        @include primary-button;
-                    }
                 }
             }
             .checkbox-content-switch{
-                .checkbox-content__icon{
-                    margin-top: 2px;
-                }
                 .checkbox-content__wrapper{
                     display: flex;
                     flex-direction: column;
@@ -74,7 +60,7 @@
                 align-items: center;
                 .button-vue--start,
                 .button-vue--tertiary{
-                    @include outline-button;
+                    @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
                 }
                 .button-vue--tertiary{
                     width: 32px !important;
@@ -90,7 +76,7 @@
             }
             &:last-of-type{
                 h3{
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                     color: $colour-forground;
                     font-weight: $font-semibold;
@@ -98,7 +84,7 @@
                 }
                 p{
                     &.info-note{
-                        margin-bottom: 10px;
+                        margin-bottom: 8px;
                     }
                 }
                 section{
@@ -119,8 +105,12 @@
                         margin: 12px 0;
                     }
                     .v-select{
-                        @include select-field;
-                        @include select-box;
+                        @extend %az-liste-libelle;
+                        @extend %az-liste-boite;
+                        @extend %az-liste-valeur;
+                        @extend %az-liste-sans-marge;
+                        @extend %az-liste-boite;
+                        @extend %az-liste-valeur;
                         margin-top: 12px;
                         max-width: 500px;
                         .vs__selected{
@@ -132,11 +122,9 @@
                 }
             }
         }
-        .notecard{
-            @include notecard;
-        }
         .input-field{
-            @include input;
+            @extend %az-champ-saisie;
+            @extend %az-champ-colle;
         }
         #{css-module("appOrderSelector")}{
             margin-block: 16px;
@@ -158,7 +146,7 @@
                     background-color: transparent;
                 }
                 .order-selector-element__label{
-                    font-size: $text-heading-5;
+                    font-size: $az-t-corps;
                     line-height: $leading-20;
                 }
                 &:first-child{
@@ -204,7 +192,7 @@
                 }
             }
             + .button-vue--tertiary{
-                @include outline-button;
+                @extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
                 @media (max-width: $bp-512) {
                     margin-inline: auto;
                 }

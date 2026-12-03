@@ -1,0 +1,10 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Équipes (app « circles »). Compilé en css/azure-app-circles.css et chargé, après css/azure-theme.css, sur les
+ * seules pages de l'app (lib/Service/PageAssets.php). L'interface d'Équipes n'existe qu'à partir de Nextcloud 35 :
+ * tout est dans azure-app-circles-v35.scss ; cette feuille de base (vide) est celle que le serveur cherche pour
+ * charger ses compléments -ncNN (VersionedStyles). Avant la 2.0.0, ces 1 100 lignes étaient dans
+ * azure-theme-v35.css, chargée sur TOUTES les pages de Nextcloud 35 (revue v2, T5).
+ */

@@ -1,0 +1,46 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Azure Informatique
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Cadre « Profond » (maquette M01) : l'en-tête ET la navigation des apps forment un « L » en champ
+ * profond, comme le rail et la barre du panel du site ; la feuille de contenu a son coin haut de
+ * début arrondi, au creux du « L ».
+ */
+@use '../jetons' as *;
+@use 'champ';
+
+@mixin cadre-profond {
+	@include champ.variables($navigation: true);
+	@include champ.entete;
+	@include champ.navigation;
+	@include champ.tiroir;
+	@include champ.bornage-menus;
+
+	@media (min-width: champ.$bp-colonne) {
+		// Coin de la feuille au creux du « L » : à la lisière de la navigation.
+		#{champ.$pages} #{champ.$nav}::after {
+			@include champ.coin-navigation;
+		}
+		// Navigation repliée : le même coin, sous l'en-tête (invisible sous la navigation dépliée, du
+		// même bleu).
+		#{champ.$pages} #header::after {
+			@include champ.coins-entete($fin: false);
+		}
+		// Page sans navigation (tableau de bord, profil, Assistant…) : la feuille occupe toute la largeur,
+		// ses deux coins hauts sont arrondis. :has() porté par l'en-tête lui-même :
+		// seul son pseudo-élément est réévalué quand une navigation apparaît ou disparaît.
+		// (Après la règle ci-dessus : à poids égal avec sa variante droite-à-gauche, elle l'emporte.)
+		#{champ.$pages} #header:not(:has(~ * #{champ.$nav}))::after {
+			@include champ.deux-coins;
+		}
+		// Ancienne navigation (#app-navigation des gabarits PHP et d'AngularJS : Musique) : elle rogne ce
+		// qui la dépasse, le coin ne peut pas être porté par elle. Il est dessiné sous l'en-tête, à la
+		// largeur fixe de cette navigation (300 px dans le cœur de Nextcloud).
+		#{champ.$pages} #header:has(~ * [id="app-navigation"]:not(.vue, .app-navigation))::after {
+			background-position: 300px top;
+			[dir="rtl"] & {
+				background-position: right 300px top;
+			}
+		}
+	}
+}

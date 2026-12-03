@@ -1,0 +1,131 @@
+{
+	"_note": "Paires relues (lot performances, 2.0.0) : déclaration du cadre Profond et déclaration d'une feuille chargée après lui, même propriété, même importance, même spécificité. Chaque paire est sans effet si les deux sélecteurs ne peuvent jamais viser le même élément ; la raison le dit. Une paire nouvelle fait échouer scripts/cadre-cascade.js.",
+	"paires": [
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .app-navigation-entry.active:is(.app-navigation-entry--legacy,:not(.app-navigation-entry--legacy))",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings .settings-section",
+				"background-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .app-navigation-entry.active:is(.app-navigation-entry--legacy,:not(.app-navigation-entry--legacy))",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__description",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .app-navigation-entry.active:is(.app-navigation-entry--legacy,:not(.app-navigation-entry--legacy))",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__title",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .app-navigation-toggle-wrapper .app-navigation-toggle",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings",
+				"background-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .app-navigation-toggle-wrapper .app-navigation-toggle",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings",
+				"border-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .button-vue[aria-current=page]",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings",
+				"box-shadow"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .counter-bubble__counter.counter-bubble__counter--highlighted",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings",
+				"background-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper .list-item:is(.list-item--active,.active)",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings .settings-section",
+				"background-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper .list-item:is(.list-item--active,.active)",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__description",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper .list-item:is(.list-item--active,.active)",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__title",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper:is(.list-item__wrapper--active,.active) .list-item",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings .settings-section",
+				"background-color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper:is(.list-item__wrapper--active,.active) .list-item",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__description",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				":is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *) .list-item__wrapper:is(.list-item__wrapper--active,.active) .list-item",
+				"azure-reglages.css",
+				":root .app-settings :is(.settings-content,[class*=_settingsContent_]:not(:where([class*=_settingsContent__])))>#vue-admin-team-folders>.team-folders__settings>.team-folders__title",
+				"color"
+			],
+			"raison": "Disjoints : le cadre vise la navigation de l'app (hors de .app-content) ; l'autre, la colonne de contenu des réglages (#vue-admin-team-folders, enfant de .settings-content), qui n'est jamais dans la navigation."
+		},
+		{
+			"paire": [
+				"[dir=rtl] :is(#body-user,#body-settings) :is(.app-navigation,[id=app-navigation]):not(:is(.app-content,.modal-container,.p-dialog) *)::after",
+				"azure-app-settings--<section>-nc36.css",
+				":root main:where(.app-settings *).app-content #workflowengine [class*=_icon_]:not(:where([class*=_icon__]))",
+				"background-size"
+			],
+			"raison": "Disjoints : le cadre vise le pseudo-élément ::after de la navigation ; l'autre, une icône de #workflowengine dans main.app-content (élément, pas pseudo-élément, et hors de la navigation)."
+		}
+	]
+}

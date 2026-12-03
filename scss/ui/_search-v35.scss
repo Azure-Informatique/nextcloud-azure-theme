@@ -7,6 +7,7 @@
 @use '../images' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
 
 @mixin search {
 	// Champ de la charte : 40 px de haut, centré dans l'en-tête de 56 px (8 px au-dessus et dessous).
@@ -25,13 +26,14 @@
 			&:hover{
 				background-color: $colour-background;
 			}
-			// Focus clavier : contour azure-text doublé d'un anneau (Nextcloud n'en dessine aucun ici).
+			// Focus clavier : contour de focus doublé d'un anneau (Nextcloud n'en dessine aucun ici) ; --az-focus :
+			// bleu de texte sur la page, blanc dans l'en-tête en champ de couleur (cadre Profond, pages publiques).
 			&:focus-within{
-				border-color: $colour-blue-600;
-				box-shadow: 0 0 0 1px $colour-blue-600;
+				border-color: var(--az-focus);
+				box-shadow: 0 0 0 1px var(--az-focus);
 			}
 			.unified-search-input__resting{
-				gap: 6px;
+				gap: 8px;
 				align-items: center;
 				// Loupe centrée au pixel sur le texte, comme en 34 : Nextcloud la descend d'1 px
 				// (translateY), réglage optique pour sa propre police.
@@ -45,7 +47,7 @@
 					}
 				}
 				.unified-search-input__label{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					font-weight: $font-normal;
 					color: $colour-forground-1;
@@ -66,8 +68,18 @@
 				padding-inline-start: 38px;
 			}
 		}
+		// Panneau des résultats : calque flottant comme les menus (filet line, ombre float) ; Nextcloud 35 le
+		// dessinait sans filet, avec une ombre diffuse de 40 px (B-06).
 		.unified-search-modal__container{
+			border: 1px solid $theme-divider;
 			border-radius: $rounded-6;
+			box-shadow: $box-shadow-3;
+			// Téléphone : le panneau couvre presque tout l'écran ; la page autour passe sous le voile des fenêtres
+			// (nuit/50, ombre étendue : aucun élément de plus). Le bouton rond de navigation de Fichiers, qui
+			// dépassait au coin du champ comme un « rond » sans rapport, s'efface avec la page.
+			@media (max-width: $bp-640) {
+				box-shadow: $box-shadow-3, 0 0 0 100vmax var(--az-voile);
+			}
 			.unified-search-modal__results:not(:has(> :not(.hidden-visually))){
 				padding: 0;
 			}
@@ -75,9 +87,9 @@
 				padding: 12px;
 				border-bottom: 1px solid $theme-divider;
 				.unified-search-modal__filters{
-					gap: 6px;
+					gap: 8px;
 					button{
-						@include outline-button;
+						@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 						.button-vue__wrapper{
 							justify-content: start;
 						}
@@ -91,7 +103,7 @@
 					}
 				}
 				.unified-search-modal__filters-applied{
-					gap: 6px;
+					gap: 8px;
 					&:empty{
 						display: none;
 					}
@@ -100,7 +112,7 @@
 						background-color: $colour-gray-100;
 						border: 0;
 						border-radius: $rounded-full;
-						padding: 6px;
+						padding: 8px;
 						margin: 0;
 						height: auto;
 						min-height: unset;
@@ -127,12 +139,16 @@
 								width: 16px;
 								height: 16px;
 								line-height: 16px !important;
-								font-size: 8px !important;
 								.avatardiv__initials-wrapper,
 								.avatardiv__initials{
 									width: 16px;
 									height: 16px;
 									line-height: 16px;
+								}
+								// Avatar décoratif de 16 px : la pastille de couleur seule, sans initiales (écrites en 8 px
+								// jusqu'à la 2.0.0, sous le plancher de 13 px de l'étude, § 9.1).
+								.avatardiv__initials{
+									visibility: hidden;
 								}
 								img{
 									border-radius: $rounded-full;
@@ -145,7 +161,7 @@
 							font-size: $text-12;
 							line-height: $leading-20;
 							color: $colour-forground;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 						}
 						.close-button{
 							width: 14px;
@@ -169,22 +185,22 @@
 			.result-group{
 				&:first-of-type,
 				+ .result-group{
-					margin-top: 10px
+					margin-top: 8px
 				}
 				.result{
 					.result-title{
-						font-size: $text-heading-5;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
-						font-weight: $font-medium;
-						margin-block: 10px;
+						font-weight: $font-semibold;
+						margin-block: 8px;
 					}
 					.result-title--more{
-						@include outline-button;
+						@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 						margin: 0
 					}
 					ul{
-						margin-top: 6px;
+						margin-top: 8px;
 						display: flex;
 						flex-direction: column;
 						gap: 8px;
@@ -218,6 +234,12 @@
 										height: 44px;
 										min-width: 44px;
 										border-radius: $rounded-6;
+										// Aperçu (fichier texte : vignette blanche) : filet line, sans quoi il se fondait dans
+										// la fenêtre claire (revue de design F11).
+										&.result-item__icon--with-thumbnail{
+											box-sizing: border-box;
+											border: 1px solid $theme-divider;
+										}
 										&:not(.result-item__icon--with-thumbnail){
 											background-size: 20px;
 											background-position: center;
@@ -244,19 +266,28 @@
 										background-color: transparent;
 									}
 								}
+								// Au téléphone, le chemin d'un résultat (« /…/Documents/Rapport d'activité 2026.pdf » d'un
+								// commentaire) sortait du panneau, rogné net, sans « … » : la colonne peut rétrécir (min-width: 0)
+								// et chaque ligne s'y borne (max-width: 100 % ; sans lui, 310 px dans une colonne de 228 px à
+								// 360 px, mesuré). Une ligne, « … » : posés par Nextcloud sur les deux lignes.
 								.list-item-content__main{
 									display: flex;
 									flex-direction: column;
 									gap: 0;
+									min-width: 0;
+									.list-item-content__name,
+									.list-item-content__subname{
+										max-width: 100%;
+									}
 									.list-item-content__details{
 										&:empty{
 											display: none;
 										}
 									}
 									.list-item-content__name{
-										font-size: $text-heading-5;
+										font-size: $az-t-corps;
 										line-height: $leading-20;
-										font-weight: $font-medium;
+										font-weight: $az-g-liste;
 										color: $colour-forground;
 									}
 
@@ -274,26 +305,29 @@
 			}
 			.unified-search-modal__detail-header{
 				button{
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				}
 			}
 			.unified-search-modal__detail-title{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 			}
 		}
 		.unified-search-input{
-			button{
-				@include outline-button;
-				height: 28px;
-				width: 28px !important;
+			// Boutons posés DANS le champ (filtres, effacer). Pas le déclencheur de la recherche au
+			// téléphone (.header-menu__trigger) : c'est un bouton d'icône de l'en-tête comme les autres
+			// (rond de 44 px au doigt) ; pris ici, il restait à 34 × 44 px, cerclé, et à 360 px il
+			// recouvrait le menu des apps.
+			button:not(.header-menu__trigger){
+				@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
+				// Carré (jamais ovale) : 28 px à la souris, 36 px au doigt (zone cliquable de 44 px moins 8 : le bouton
+				// tient dans le champ de 44 px). Jusqu'à la 2.0.0 : pilule de 34 × 28 px au téléphone (revue v2).
+				height: max(28px, var(--default-clickable-area) - 8px);
+				width: max(28px, var(--default-clickable-area) - 8px) !important;
 				min-height: unset;
 				min-width: unset !important;
-				@media (max-width: $bp-511) {
-					width: 34px !important;
-				}
 			}
 		}
 	}
@@ -304,14 +338,24 @@
 			.unified-search-modal__header{
 				padding-top: 16px;
 				.unified-search-modal__mobile-input{
+					// Bouton cerclé : aspect secondaire du composant, posé par ses variables (un @extend ne
+					// traverse pas une requête média) ; filet de 1 px tout autour.
 					.button-vue--tertiary{
-						@include outline-button;
+						--az-btn-fond: var(--az-paper);
+						--az-btn-filet: var(--az-line-bouton);
+						--az-btn-texte: var(--az-ink);
+						--az-btn-fond-survol: var(--az-paper);
+						--az-btn-filet-survol: var(--color-primary-element);
+						--az-btn-texte-survol: var(--az-azure-text);
+						border-width: 1px;
 					}
 				}
 			}
 			.unified-search-modal__mobile-input{
+				// Dans une requête média, où @extend ne passe pas : la déclaration du gabarit %az-champ-colle (la
+				// boîte du champ est celle du composant).
 				.input-field{
-					@include input;
+					margin-top: 0;
 				}
 			}
 		}

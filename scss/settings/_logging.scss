@@ -7,6 +7,7 @@
 @use '../themes' as *;
 @use './mixins' as *;
 @use '../files/files' as files;
+@use '../composants/bouton';
 
 @mixin logging {
 	&#{reglage(logging)}{
@@ -14,21 +15,31 @@
 			&__header{
 				padding-inline-start: 0 !important;
 				margin-bottom: 16px;
+				// Titre de la carte du lecteur de journaux : titre de section (revue A-10).
 				h2{
+					@include titre-section;
 					margin: 0;
-					padding: 0;
-					font-size: $text-heading-3;
-					line-height: $leading-22;
-					color: $colour-forground;
-					font-weight: $font-semibold;
 				}
 				.settings-toggle{
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 					margin: 0;
+				}
+				// Téléphone : titre et bouton se partageaient la rangée, chacun sur deux lignes (« Lecteur / de logs »,
+				// « Paramètres du / lecteur de logs ») ; le bouton passe sous le titre, chacun sur une ligne (revue de
+				// design F13).
+				@media (max-width: $bp-640) {
+					flex-wrap: wrap;
+					gap: 12px;
+					h2{
+						flex: 1 1 100%;
+					}
+					.settings-toggle{
+						flex: 0 0 auto;
+						white-space: nowrap;
+					}
 				}
 			}
 			.info-note{
-				@include notecard;
 				&.notecard--info{
 					width: 100%;
 					max-width: 100%;
@@ -38,7 +49,7 @@
 
 		.log-table-header{
 			&__wrapper{
-				gap: 6px;
+				gap: 8px;
 				.button-vue{
 					padding: 0;
 					margin: 0;
@@ -47,7 +58,7 @@
 					position: relative;
 					width: fit-content;
 					justify-content: start;
-					padding-inline-end: 36px;
+					padding-inline-end: 0;
 					transition: transition-douce();
 					color: $colour-forground-1;
 					.button-vue__wrapper{
@@ -56,28 +67,17 @@
 							padding: 0;
 							margin: 0;
 							display: flex;
-							font-size: $text-heading-5;
+							font-size: $az-t-corps;
 							line-height: $leading-20;
-							font-weight: $font-medium;
+							font-weight: $font-semibold;
 							color: inherit;
 						}
 					}
-					.button-vue__icon{
-						display: none !important;
-					}
-					&::after{
-						content: '';
-						position: absolute;
-						top: 50%;
-						inset-inline-end: 10px;
-						transform: translateY(-50%);
-						@include files.sort-down;
-					}
+					// Icône de tri de Nextcloud gardée : elle porte le sens (montant, descendant, neutre) ; la colonne
+					// triée ne se distinguait plus que par la couleur (revue de v2). Le focus est celui du composant bouton.
 					&:hover,
-					&:focus,
-					&:focus-visible{
+					&:focus{
 						background-color: transparent !important;
-						outline: none;
 					}
 					&:hover{
 						color: $colour-forground;
@@ -86,10 +86,10 @@
 			}
 			&__text{
 				padding-inline-start: 12px;
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
 				color: $colour-forground-1;
-				font-weight: $font-medium;
+				font-weight: $font-semibold;
 			}
 		}
 		th[aria-sort="ascending"],
@@ -117,7 +117,7 @@
 				}
 				tr{
 					border-bottom: 1px solid $theme-divider;
-					transition: background-color $duree-douce ease-in-out;
+					transition: transition-douce();
 					&:last-child{
 						border-bottom: 0;
 					}
@@ -139,7 +139,7 @@
 						}
 						> span,
 						time{
-							font-size: $text-heading-5;
+							font-size: $az-t-dense;
 							line-height: $leading-20;
 							color: $colour-forground;
 							font-weight: $font-normal;
@@ -151,7 +151,7 @@
 					.row-message{
 						cursor: pointer;
 						&__text_message{
-							font-size: $text-heading-5;
+							font-size: $az-t-dense;
 							line-height: $leading-20;
 							color: $colour-forground;
 							font-weight: $font-normal;
@@ -161,7 +161,7 @@
 			}
 			&__load-more{
 				button{
-					@include outline-button;
+					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 				}
 			}
 		}
@@ -193,7 +193,7 @@
 				border-block-end: 4px solid $theme-divider;
 				dt,
 				dd{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
 					font-weight: $font-normal;
@@ -232,14 +232,6 @@
 				justify-content: end;
 				gap: 8px;
 				margin-block-start: 12px;
-				button{
-					&.button-vue--vue-secondary{
-						@include outline-button;
-					}
-					&.button-vue--vue-primary{
-						@include primary-button;
-					}
-				}
 			}
 			hr{
 				border-color: $theme-divider;

@@ -6,6 +6,8 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use './mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
 
 @mixin security {
 	// Fenêtre « Nouveau mot de passe d'application » (hors de <main>, reconnue à sa classe
@@ -15,7 +17,7 @@
 	@at-root .token-dialog .token-dialog__qrcode .button-vue{
 		max-width: 100%;
 		height: auto;
-		padding-block: 6px;
+		padding-block: 4px;
 		.button-vue__text{
 			white-space: normal;
 			overflow: visible;
@@ -24,6 +26,12 @@
 		}
 	}
 	&#{reglage(security)}{
+		// Réglages de chaque fournisseur de double authentification (interrupteur « Utiliser l'authentification à deux
+		// facteurs par e-mail »…) : Nextcloud les décale de 20 px sous le nom du fournisseur ; ils restent au bord du
+		// texte de la section, comme toutes les rangées de cases des réglages (34 et 35).
+		#two-factor-auth li > div{
+			margin-inline-start: 0;
+		}
 		// Téléphone : le tableau des appareils (482 px) défilait dans la carte sans barre ni
 		// indice : « Dernière activité » et le menu « … » (Renommer, Révoquer, Effacer) étaient
 		// introuvables. Chaque appareil devient une rangée empilée : nom, activité dessous, menu
@@ -57,7 +65,7 @@
 					align-items: center;
 					column-gap: 8px;
 					row-gap: 2px;
-					padding-block: 10px;
+					padding-block: 8px;
 					> td{
 						display: block;
 						min-width: 0;
@@ -99,12 +107,8 @@
 				#{css-module('ncFormBox')}{
 					gap: 12px;
 					.input-field{
-						@include input;
-					}
-				}
-				button{
-					&.button-vue--vue-primary{
-						@include primary-button;
+						@extend %az-champ-saisie;
+						@extend %az-champ-colle;
 					}
 				}
 			}
@@ -112,11 +116,16 @@
 		div{
 			&.section{
 				padding: 16px 0;
-				// Titres des sections imbriquées (liste d'autorisations brute-force…) : format des
-				// titres de carte (15 px), jamais plus grands que ceux des autres cartes.
-				h2,
+				// Titres des sections imbriquées : 15 px. Le titre de la carte (NcSettingsSection : liste
+				// d'autorisations brute-force) a le rôle « titre de section » des autres cartes (revue de
+				// design F3).
+				h2.settings-section__name{
+					@include titre-section;
+					margin-bottom: 16px;
+				}
+				h2:not(.settings-section__name),
 				h3{
-					font-size: 0.9375rem;
+					font-size: $az-t-corps;
 					line-height: $leading-22;
 					color: $colour-forground;
 					font-weight: $font-semibold;
@@ -132,18 +141,18 @@
 					padding: 0;
 					background-position: center;
 					vertical-align: middle;
-					@media (pointer: coarse) and (max-width: $bp-640) {
+					@media (pointer: coarse) {
 						width: 44px;
 						height: 44px;
-						margin-block: -5px -9px;
-						margin-inline-start: -6px !important; // règle commune : 4 px
+						margin-block: -4px -8px;
+						margin-inline-start: -8px !important; // règle commune : 4 px
 					}
 				}
 				p{
-					font-size: $text-heading-5;
+					font-size: $az-t-corps;
 					line-height: $leading-20;
 					color: $colour-forground-1;
-					font-weight: $font-medium;
+					font-weight: $font-normal;
 					margin-bottom: 16px;
 					margin-top: 0;
 				}
@@ -165,33 +174,26 @@
 						}
 						.button-vue--secondary{
 							margin: 0;
-							margin-bottom: 10px;
-							@include outline-button;
-						}
-						.webauthn-warning{
-							margin-top: 16px;
-							.icon-info{
-								padding: 1px 14px;
-							}
+							margin-bottom: 8px;
 						}
 					}
-					.setup-confirmation{
+					&#{sur-page(security, user)} .setup-confirmation{
 						margin-top: 16px;
 						input{
 							&[type="text"]{
 								margin: 0;
 								margin-inline-end: 12px;
 								min-height: unset;
-								padding: 10px;
+								padding: 8px;
 								border-radius: $rounded-6;
 								box-shadow: none;
 								border: 1px solid var(--color-border-maxcontrast);
 								background-color: transparent;
 								outline: 0;
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground-1;
-								font-weight: $font-medium;
+								font-weight: $font-normal;
 								&:focus,
 								&:focus-visible,
 								&:focus-within{
@@ -204,12 +206,12 @@
 							&[type="button"]{
 								border: 1px solid $colour-brand;
 								background-color: $colour-brand;
-								padding: 6px 12px;
+								padding: 4px 12px;
 								margin: 0;
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								border-radius: $rounded-6;
-								font-weight: $font-medium;
+								font-weight: $font-semibold;
 								color: $colour-forground-white;
 								transition: transition-douce();
 								&:hover{
@@ -219,14 +221,15 @@
 							}
 						}
 					}
-					#{css-module('backupcodesSettings')}{
+					// Codes de récupération : page personnelle seulement (variante « admin-security » allégée).
+					&#{sur-page(security, user)} #{css-module('backupcodesSettings')}{
 						ul{
 							margin-top: 16px;
 							gap: 12px;
 							li{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
-								font-weight: $font-medium;
+								font-weight: $font-normal;
 								color: $colour-forground-1;
 							}
 						}
@@ -234,7 +237,7 @@
 					// Régénérer / Imprimer / Enregistrer : même hauteur (la rangée étirait deux
 					// boutons sur trois à 44 px), centrés, et « Régénérer » garde son aspect de
 					// danger (contour et texte rouges) au lieu du contour neutre.
-					#{css-module('backupcodesSettings__actions')}{
+					&#{sur-page(security, user)} #{css-module('backupcodesSettings__actions')}{
 						flex-wrap: wrap;
 						align-items: center;
 						gap: 8px;
@@ -243,35 +246,32 @@
 							margin: 0;
 						}
 						button{
-							@include outline-button;
+							@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 						}
 						button.button-vue--error{
-							@include error-outline-button;
-						}
-						.button-vue--primary{
-							@include primary-button;
+							@extend %az-aspect-danger-contour;
 						}
 					}
 					input{
 						&[type="checkbox"]{
 							+label{
-								font-size: $text-heading-5;
+								font-size: $az-t-corps;
 								line-height: $leading-20;
 								color: $colour-forground;
-								font-weight: $font-medium;
+								font-weight: $font-semibold;
 								&::before{
 									background-repeat: no-repeat;
 									width: 14px;
 									height: 14px;
 									border: 1px solid var(--color-border-maxcontrast);
-									border-radius: $rounded-4;
+									border-radius: $az-r-case-coeur;
 									margin-bottom: 2px;
 								}
 							}
 						}
 					}
 				}
-				:has(> #app-tokens-table){
+				&#{sur-page(security, user)} :has(> #app-tokens-table){
 					width: 100%;
 					overflow-x: auto;
 					@include noscrollbar;
@@ -285,10 +285,10 @@
 								height: 44px;
 								border-bottom: 1px solid $theme-divider;
 								th{
-									font-size: $text-heading-5;
+									font-size: $az-t-dense;
 									line-height: $leading-20;
 									color: $colour-forground;
-									font-weight: $font-medium;
+									font-weight: $font-semibold;
 									padding-block: 0;
 									border-bottom: 0;
 								}
@@ -300,7 +300,7 @@
 							}
 							tr{
 								border-bottom: 1px solid $theme-divider;
-								font-size: $text-heading-5;
+								font-size: $az-t-dense;
 								line-height: $leading-20;
 								color: $colour-forground-1;
 								&:last-child{
@@ -328,7 +328,8 @@
 					}
 					+form{
 						.input-field{
-							@include input;
+							@extend %az-champ-saisie;
+							@extend %az-champ-colle;
 							input{
 								&::placeholder{
 									opacity: 0 !important;
@@ -337,8 +338,8 @@
 						}
 					}
 				}
-				.security-webauthn__device-list{
-					gap: 10px;
+				&#{sur-page(security, user)} .security-webauthn__device-list{
+					gap: 8px;
 					max-width: 500px;
 					li{
 						.action-item{
@@ -346,23 +347,20 @@
 						}
 					}
 					.webauthn-device{
-						gap: 10px;
-						font-size: $text-heading-5;
+						gap: 8px;
+						font-size: $az-t-corps;
 						line-height: $leading-20;
 						color: $colour-forground;
-						font-weight: $font-medium;
+						font-weight: $az-g-liste;
 						align-items: center;
 						span{
 							padding: 0;
 							margin: 0;
 						}
 						button{
-							@include outline-button;
+							@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;
 						}
 					}
-				}
-				.button-vue--vue-primary{
-					@include primary-button;
 				}
 			}
 		}

@@ -6,7 +6,12 @@
 @use '../variables' as *;
 @use '../themes' as *;
 @use '../settings/mixins' as *;
+@use '../composants/bouton';
+@use '../composants/champ';
+@use '../composants/selection';
 
+// Page de l'app Activité, Nextcloud 35 et suivants (filtres, carte thermique) : feuille css/azure-app-activity-nc35.css,
+// chargée après css/azure-app-activity.css sur les seules pages de l'app (sortie de la feuille commune, revue v2 T5).
 @mixin activity {
 	.activity-app{
 		.activity-app__filter,
@@ -19,7 +24,9 @@
 		}
 		.activity-app__filter{
 			padding-inline: 16px;
-			padding-inline-start: 46px;
+			// Après le bouton de navigation (posé en --app-navigation-padding, large de la zone cliquable) + 8 px :
+			// 46 px en dur faisaient chevaucher le champ et le bouton de 44 px au doigt (revue de design B2).
+			padding-inline-start: calc(var(--app-navigation-padding, 8px) + var(--default-clickable-area) + 8px);
 			border-bottom: 1px solid $theme-divider;
 		}
 		.activity-group__heading{
@@ -29,12 +36,13 @@
 		}
 	}
 	.activity-filter{
-		padding-block: 10px;
+		padding-block: 8px;
 		.activity-filter__controls{
 			gap: 8px;
 		}
+		// Champ de recherche : boîte du composant champ (déjà posée sur toute .input-field), libellé collé.
 		.activity-filter__search{
-			@include input;
+			@extend %az-champ-colle;
 			.input-field__main-wrapper{
 				input{
 					padding-inline-start: 34px;
@@ -53,18 +61,23 @@
 		}
 		.activity-filter__actor{
 			&.v-select.select{
-				@include select-field($dropdown: false);
-				@include select-box;
+				@extend %az-liste-libelle;
+				@extend %az-liste-boite;
+				@extend %az-liste-valeur;
+				@extend %az-liste-sans-marge;
 			}
 		}
 		.activity-filter__range .button-vue,
 		.activity-filter__controls > .button-vue{
-			@include outline-button;
+			// Aspect secondaire sans le filtre des icônes en image (icônes vectorielles).
+			@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
 		}
+		// Dates de la période personnalisée : boîte de date du composant champ, au poids du contexte (la règle de
+		// NcDateTimePickerNative, filet de 2 px et halo de focus, pèse plus que celle du composant).
 		.activity-filter__custom-range{
 			gap: 8px;
 			.native-datetime-picker__input{
-				@include datepicker;
+				@extend %az-champ-date;
 			}
 		}
 	}
@@ -94,17 +107,14 @@
 				color: $colour-forground-1;
 			}
 			&.activity-heatmap__summary{
-				font-size: $text-heading-5;
+				font-size: $az-t-corps;
 				line-height: $leading-20;
-				font-weight: $font-medium;
+				font-weight: $font-normal;
 				color: $colour-forground-1;
 			}
 		}
-		.button-vue--primary{
-			@include primary-button;
-		}
 		.button-vue--tertiary{
-			@include outline-button;
+			@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire-vecteur;
 		}
 	}
 }
