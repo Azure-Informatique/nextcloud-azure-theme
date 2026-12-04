@@ -31,6 +31,12 @@
 		--az-champ-contour-survol: var(--az-err);
 		--az-champ-focus: var(--az-err);
 	}
+	// « Envoyer » : Formulaires écarte chaque bouton du pied de 5 px seulement, alors que les questions laissent la
+	// zone cliquable de chaque côté (padding-inline) : au téléphone, le bouton débordait la colonne des champs et
+	// finissait à 5 px du bord de l'écran. Le dernier bouton s'arrête sur le bord droit des champs.
+	.form-buttons > .submit-button:last-child {
+		margin-inline-end: var(--default-clickable-area);
+	}
 }
 
 // Pages de l'app (compte connecté) : barre du haut (Afficher / Modifier / Réponses, Partager, barre latérale).
@@ -53,6 +59,20 @@
 		overflow-wrap: break-word;
 		white-space: normal;
 	}
+	// … dans la largeur de l'écran : Formulaires donne à l'en-tête des résultats toute la largeur (100 %) PLUS un
+	// retrait de 40 px, dans une colonne centrée ; dès que la page est plus étroite que la colonne (750 + 40 px), au
+	// téléphone ou à côté de la barre latérale, il dépassait de 20 px à droite et le titre était coupé au bord.
+	// L'en-tête garde la colonne et le retrait de Formulaires quand ils tiennent ; sinon le retrait fond, puis la
+	// colonne se borne à la page moins 40 px : le titre ne bouge pas à gauche, 20 px d'air à droite au téléphone.
+	.app-content header:has(> .response-actions) {
+		max-width: min(750px, 100% - 40px);
+		margin-inline-start: clamp(0px, 100% - 750px, 40px);
+	}
+	// Choix « Résumé / Réponses » et bouton de la feuille de calcul : Formulaires les laisse passer à la ligne sans
+	// écart vertical (le bouton touchait les pavés au téléphone) ; 8 px entre les lignes, rien ne change sur une ligne.
+	.response-actions {
+		row-gap: 8px;
+	}
 	// Éditeur : « Ajouter une question », collant en bas (C2-11). Formulaires le pose sans fond, à sa largeur : les
 	// options et champs des questions défilaient dessous, à travers le bouton. Même aplat que la barre du haut, sur
 	// toute la rangée : le contenu passe sous une bande opaque, le bouton garde sa place.
@@ -62,6 +82,27 @@
 	// Barre latérale (Partage, Paramètres) : titre à 8 px du bord, contenu des onglets à 10 px, boutons de fin de
 	// rangée collés au bord : marges de 12 px (contenu d'un flottant), titre aligné sur le contenu.
 	@include detail.marges-contenu;
+	// Onglet Partage de la barre latérale : rangées (lien de partage, lien interne, accès à tous les comptes).
+	.sidebar-tabs__content .share-div {
+		// Un libellé de deux ou trois lignes (« Lien interne » et sa description) occupait toute la hauteur de sa rangée
+		// et touchait la rangée voisine (2 px) : 8 px d'air dessus et dessous du texte ; une rangée d'une ligne garde la
+		// hauteur de sa zone cliquable (au doigt) ou prend 2 px (à la souris, 34 → 36 px).
+		.share-div__desc {
+			padding-block: 8px;
+		}
+		// Même interligne pour tous les libellés : Formulaires met 1,2 em aux deux lignes du lien interne et laisse
+		// celui du texte courant (1,5) au libellé de l'accès à tous les comptes, plus aéré sur deux lignes.
+		.share-div__desc,
+		.share-div__desc--twoline span {
+			line-height: $leading-20;
+		}
+	}
+	// Pastille ronde de l'icône (32 px) : l'icône (NcIconSvgWrapper) prend la zone cliquable (44 px au doigt, 34 à la
+	// souris) et Formulaires ne la centre que dans l'ancien composant d'icône ; posée au début de la pastille, elle
+	// était décalée vers la droite (6 px au doigt) et l'icône « personnes » dépassait du rond. Centrée dans la pastille.
+	.share-div__avatar {
+		justify-content: center;
+	}
 	// « Insérer une question ici » (+ entre deux questions, au téléphone) : Formulaires l'estompe à 30 % (icône à
 	// 1,3:1, sous les 3:1 d'une icône de contrôle) : opaque, comme les autres boutons d'icône.
 	.question-insert.is-mobile {

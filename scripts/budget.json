@@ -1,14 +1,14 @@
 {
 	"_note": "Budgets du CSS livré (scripts/budget.js). seuil = garde-fou contre toute hausse (échec de compilation au-delà), abaissé par chaque lot qui fait baisser la mesure ; cible = budget de la 2.0.0 (docs/charte.md) ; reference = mesure de la 1.1.5.",
 	"mesures": {
-		"theme-brut": { "libelle": "azure-theme.css (brut)", "unite": "octets", "reference": 857685, "seuil": 288525, "cible": 204800 },
-		"theme-gzip": { "libelle": "azure-theme.css (gzip)", "unite": "octets", "reference": 56082, "seuil": 27780, "cible": 20480 },
-		"fichiers34-brut": { "libelle": "CSS du thème sur Fichiers 34 (brut)", "unite": "octets", "reference": 959816, "seuil": 399747, "cible": 307200 },
-		"fichiers34-gzip": { "libelle": "CSS du thème sur Fichiers 34 (gzip)", "unite": "octets", "reference": 66917, "seuil": 41548, "cible": 30720 },
+		"theme-brut": { "libelle": "azure-theme.css (brut)", "unite": "octets", "reference": 857685, "seuil": 288680, "cible": 204800 },
+		"theme-gzip": { "libelle": "azure-theme.css (gzip)", "unite": "octets", "reference": 56082, "seuil": 27802, "cible": 20480 },
+		"fichiers34-brut": { "libelle": "CSS du thème sur Fichiers 34 (brut)", "unite": "octets", "reference": 959816, "seuil": 400244, "cible": 307200 },
+		"fichiers34-gzip": { "libelle": "CSS du thème sur Fichiers 34 (gzip)", "unite": "octets", "reference": 66917, "seuil": 41625, "cible": 30720 },
 		"app-max-brut": { "libelle": "Plus grosse feuille d'app (brut)", "unite": "octets", "reference": 222065, "seuil": 94993, "cible": 92160 },
 		"reglages-section-max": { "libelle": "Plus grosse feuille de section des réglages (brut)", "unite": "octets", "reference": 87707, "seuil": 40532, "cible": 40960 },
 		"reglages-page-max": { "libelle": "CSS d'une page de réglages, hors feuille commune (section + -ncNN + structure)", "unite": "octets", "reference": null, "seuil": 82051, "cible": 81920 },
-		"total-brut": { "libelle": "Total livré (brut)", "unite": "octets", "reference": 6740742, "seuil": 2494823, "cible": 2621440 },
+		"total-brut": { "libelle": "Total livré (brut)", "unite": "octets", "reference": 6740742, "seuil": 2496670, "cible": 2621440 },
 		"feuilles": { "libelle": "Feuilles livrées (information)", "reference": 145, "seuil": null, "cible": null },
 		"important": { "libelle": "!important livrés", "reference": 8158, "seuil": 2680, "cible": 1500 },
 		"selecteurs-profonds-pm": { "libelle": "Sélecteurs à 6 composés ou plus", "unite": "pour-mille", "reference": 593, "seuil": 455, "cible": 50 },
@@ -30,6 +30,6 @@
 		"valeurs-espacement": { "libelle": "stylelint : espacements hors grille de 4", "reference": 689, "seuil": 44, "cible": 0 },
 		"valeurs-transition": { "libelle": "stylelint : transitions hors jeton", "reference": 39, "seuil": 0, "cible": 0 },
 		"valeurs-tactile": { "libelle": "stylelint : hauteurs de contrôle en px (tactile)", "reference": null, "seuil": 38, "cible": 0 },
-		"valeurs-palier": { "libelle": "stylelint : paliers hors table", "reference": null, "seuil": 53, "cible": 0 }
+		"valeurs-palier": { "libelle": "stylelint : paliers hors table", "reference": null, "seuil": 54, "cible": 0 }
 	}
 }

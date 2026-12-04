@@ -120,12 +120,25 @@
 					}
 				}
 			}
-			// Sélecteur rapide des droits : files_sharing écrase la hauteur du bouton (height et min-height « auto »
-			// !important : 28 px) ; au doigt, la cible du thème (44 px). !important : contre celui de files_sharing.
+			// Sélecteur rapide des droits (« Peut modifier ») : files_sharing le dessine à 28 px sous le nom. Au doigt, la
+			// cible du thème (44 px) passe par un pseudo-élément transparent, et non par la hauteur du bouton : à 44 px,
+			// le libellé flottait 12 px sous le nom et le nom remontait 15 px au-dessus de l'avatar (rangée de 56 px).
+			// Le bouton laisse déborder la cible (NcButton rogne son contenu).
 			@media (pointer: coarse) {
 				.share-select .action-item__menutoggle {
-					min-height: var(--default-clickable-area) !important;
+					position: relative;
+					overflow: visible;
+					&::before {
+						content: '';
+						position: absolute;
+						inset: calc((100% - var(--default-clickable-area)) / 2) 0;
+					}
 				}
+			}
+			// Libellé aligné sur le nom au-dessus : le bouton (cadre de 1 px + 4 px de marge intérieure de NcButton)
+			// le décalait de 5 px vers la droite ; le cadre du bouton recule d'autant, son survol déborde à gauche.
+			.share-select .action-item__menutoggle {
+				margin-inline-start: calc(-1 * var(--default-grid-baseline) - 1px);
 			}
 			// Sélecteur rapide des droits (« Lecture seule ») : pastille azure/12 + azure-text.
 			.share-select,

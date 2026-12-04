@@ -7,6 +7,26 @@
 
 Les changements notables de ce projet sont consignés dans ce fichier.
 
+## 2.0.3
+
+Version corrective de la 2.0.2 : défauts d'affichage signalés en production, surtout au téléphone (Formulaires, partage de Fichiers, Contacts, barres latérales), sans autre changement.
+
+### Corrections
+- **Formulaires, titre des résultats** : il passe à la ligne dans l'écran. Formulaires donne à l'en-tête des résultats toute la largeur plus un retrait de 40 px ; au téléphone (ou à côté d'une barre latérale), l'en-tête dépassait de 20 px à droite et un titre long était coupé au bord. Le titre garde sa place à gauche et 20 px d'air à droite ; rien ne change quand la colonne tient (tablette, ordinateur).
+- **Formulaires, « Résumé / Réponses »** : tant qu'un formulaire n'a aucune réponse, Formulaires désactive ce choix ; le thème peignait le pavé choisi en gris plein (3,5:1). Le pavé choisi d'un choix segmenté désactivé prend la teinte Azure pâle, texte Azure (7:1 en clair, 8,2:1 en sombre) : on lit le choix en cours sans le confondre avec un choix actif.
+- **Formulaires, « Créer une feuille de calcul »** : passé à la ligne au téléphone, le bouton collait aux pavés « Résumé / Réponses » (0 px) ; 8 px les séparent, rien ne change quand tout tient sur une ligne.
+- **Formulaires, « Envoyer »** : le bouton finissait à 5 px du bord de l'écran au téléphone, 39 px au-delà des champs ; il s'arrête sur le bord droit des champs, au téléphone comme sur ordinateur, formulaires publics compris.
+- **Formulaires, barre latérale › Partage** : « Lien interne » et sa description touchaient la rangée suivante (2 px) ; 17 à 22 px séparent désormais les textes de deux rangées, tous les libellés ont le même interligne (20 px), et les icônes sont centrées dans leurs pastilles (6 px trop à droite au doigt, l'icône « personnes » sortait du rond). Les boutons de copie restent où Formulaires les place (deux sur le lien de partage, un sur le lien interne).
+- **Fichiers, barre latérale › Partage** : au doigt, la ligne d'un partage retrouve ses proportions. La cible de 44 px de « Peut modifier » passait par la hauteur du bouton : le nom remontait 15 px au-dessus de l'avatar, 12 px de vide le séparaient de « Peut modifier ». La cible garde ses 44 px, autour d'un bouton dessiné à 28 px : nom 7 px au-dessus de l'avatar, 4 px d'écart, comme à la souris. « Peut modifier » est aligné sur le nom (5 px de décalage auparavant, partout).
+- **Contacts, nouveau contact au téléphone** : l'avatar passe au-dessus, Nom, Fonction et Société prennent toute la largeur. Contacts fige la case de l'avatar à 150 px sous 1 024 px ; les champs tenaient dans la moitié droite de l'écran, à plus de 100 px de l'avatar. La fiche en lecture et les écrans larges ne changent pas.
+- **Barres latérales en plein écran au téléphone** : plus de liseré clair le long du bord gauche. Le filet qui sépare la barre du contenu restait quand la barre occupe tout l'écran (jusqu'à 512 px, comme Nextcloud).
+
+### Non modifié
+- **Contacts, « Nom » dans le champ Nom d'un nouveau contact** : c'est la vraie valeur du contact. Contacts crée chaque nouveau contact avec ce nom provisoire ; l'étiquette remonte dans le cadre parce que le champ est rempli. Identique sans le thème.
+
+### Mise à jour
+- Aucune action particulière : mettre à jour depuis l'App Store, ou remplacer le dossier de l'application puis lancer `occ upgrade`.
+
 ## 2.0.2
 
 Version corrective de la 2.0.1 : trois défauts d'affichage signalés en production, sans autre changement.

@@ -154,6 +154,11 @@ $onglet-actif: ':is([aria-selected="true"], .checkbox-radio-switch--checked)';
 		--app-sidebar-padding: 12px;
 		border-inline-start: 1px solid $theme-divider;
 		background-color: $main-page-bg;
+		// Plein écran (téléphone : NcAppSidebar prend toute la largeur jusqu'à 512 px) : plus de contenu à côté dont
+		// le filet le séparerait ; il longeait le bord de l'écran comme un liseré clair.
+		@media (max-width: $bp-512) {
+			border-inline-start: 0;
+		}
 
 		// En-tête : titre et sous-titre en casse d'origine (noms de fichiers intacts).
 		.app-sidebar-header__subname {

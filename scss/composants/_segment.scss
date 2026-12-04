@@ -18,7 +18,9 @@
  *   - choisi : fond --color-primary-element, texte --color-primary-element-text (blanc sur le bleu de
  *     marque ; dans un champ de couleur, l'inverse, par les variables) ; survol : --color-background-hover ;
  *   - focus clavier : anneau --az-focus de 2 px, tracé dans le pavé (le cadre rogne ce qui dépasse) ;
- *   - désactivé : l'état commun (composants/_desactive.scss) ; choisi et désactivé : gris plein.
+ *   - désactivé : l'état commun (composants/_desactive.scss) ; choisi et désactivé : la teinte de marque
+ *     (--color-primary-element-light, texte --color-primary-element-light-text) : le pavé choisi reste celui de la
+ *     charte, en plus pâle, lisible (le gris plein donnait 3,5:1 et ne se lisait plus comme le choix en cours).
  * Les règles d'app qui recopiaient une partie de ce dessin (Notes, Talk, Collectives, Mail, Monitoring) sont
  * retirées : une app n'a plus à régler ses choix segmentés.
  */
@@ -35,6 +37,10 @@ $b-groupe: css-module('ncFormBox_row');
 
 // Bordure du cadre (le pavé fait la zone cliquable cadre compris).
 $cadre: 1px;
+// Pavé choisi d'un groupe désactivé : teinte de marque et son texte (variables de Nextcloud, redéfinies par le thème
+// et par les champs de couleur).
+$segment-choisi-eteint: var(--color-primary-element-light);
+$segment-choisi-eteint-texte: var(--color-primary-element-light-text);
 
 @mixin segments {
 	// ── A : NcCheckboxRadioSwitch, variante bouton ────────────────────────────────────────────────
@@ -67,15 +73,15 @@ $cadre: 1px;
 		.checkbox-content__icon > * {
 			--icon-size: 16px;
 		}
-		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : gris plein, texte à la couleur du fond.
+		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : teinte de marque (voir l'en-tête).
 		&.checkbox-radio-switch--disabled > .checkbox-content {
 			@include eteint($force: true);
 			background-color: $az-desactive-fond;
 			color: $az-desactive-texte;
 		}
 		&.checkbox-radio-switch--disabled.checkbox-radio-switch--checked > .checkbox-content {
-			background-color: $az-desactive-plein;
-			color: $az-desactive-sur-plein;
+			background-color: $segment-choisi-eteint;
+			color: $segment-choisi-eteint-texte;
 		}
 	}
 
@@ -112,16 +118,17 @@ $cadre: 1px;
 		> input {
 			opacity: 0;
 		}
-		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : gris plein, texte à la couleur du fond.
+		// Désactivé : l'état commun (composants/_desactive.scss) ; choisi : teinte de marque (voir l'en-tête). Signalé en
+		// production : « Résumé / Réponses » des résultats de Formulaires, désactivé tant qu'il n'y a aucune réponse.
 		&#{css-module('radioGroupButton_disabled')} {
 			--radio-group-button--color: #{$az-desactive-texte};
 			--radio-group-button--background-color: #{$az-desactive-fond};
 			--radio-group-button--background-color-hover: #{$az-desactive-fond};
 			@include eteint;
 			&#{css-module('radioGroupButton_active')} {
-				--radio-group-button--color: #{$az-desactive-sur-plein};
-				--radio-group-button--background-color: #{$az-desactive-plein};
-				--radio-group-button--background-color-hover: #{$az-desactive-plein};
+				--radio-group-button--color: #{$segment-choisi-eteint-texte};
+				--radio-group-button--background-color: #{$segment-choisi-eteint};
+				--radio-group-button--background-color-hover: #{$segment-choisi-eteint};
 			}
 		}
 		// Focus clavier (la saisie radio, invisible, est dans le pavé) : l'anneau du thème, dans le pavé.

@@ -112,8 +112,8 @@ Les mises à jour apparaissent ensuite dans la page *Applications* de Nextcloud,
 
 ```bash
 cd /chemin/vers/nextcloud/apps     # ou custom_apps
-curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v2.0.2/azure_theme-2.0.2.tar.gz
-tar xzf azure_theme-2.0.2.tar.gz && rm azure_theme-2.0.2.tar.gz
+curl -LO https://github.com/Azure-Informatique/nextcloud-azure-theme/releases/download/v2.0.3/azure_theme-2.0.3.tar.gz
+tar xzf azure_theme-2.0.3.tar.gz && rm azure_theme-2.0.3.tar.gz
 chown -R www-data:www-data azure_theme
 sudo -u www-data php ../occ app:enable azure_theme
 ```

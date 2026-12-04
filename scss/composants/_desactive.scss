@@ -18,7 +18,8 @@
  *     1,8:1 dans le champ profond ; actif : 3,6 / 4,8 / 3,5:1) ; d'un bouton en boîte : le filet de la page
  *     (--color-border), jamais plus marqué que celui d'un bouton secondaire actif ;
  *   - marque d'un élément coché ou choisi : remplissage gris (la couleur du texte éteint), coche, point ou bouton de
- *     l'interrupteur à la couleur du fond — ni bleu de marque, ni encre ;
+ *     l'interrupteur à la couleur du fond — ni bleu de marque, ni encre (sauf le pavé choisi d'un choix segmenté :
+ *     teinte de marque pâle, composants/_segment.scss) ;
  *   - curseur « interdit » ; ni survol, ni appui, ni focus (un élément désactivé ne le reçoit pas).
  * Tout est dérivé des variables de Nextcloud et des jetons du thème : dans un champ de couleur (cadre Profond : en-tête, navigation), où
  * elles sont redéfinies, l'état éteint suit le champ.

@@ -366,6 +366,21 @@
 					@media (pointer: coarse) {
 						gap: 32px;
 					}
+					// Édition au téléphone (nouveau contact, « Modifier ») : l'avatar au-dessus, Nom / Fonction / Société
+					// sur toute la largeur. Côte à côte, Contacts fige la case de l'avatar à 150 px (!important) sous
+					// 1 024 px ; avatar calé au début de cette case et 32 px d'écart, les champs n'avaient plus que la
+					// moitié droite de l'écran, un vide de plus de 100 px les séparant de l'avatar. La fiche en lecture
+					// (nom seul à côté de l'avatar) ne change pas.
+					@media (max-width: $bp-640) {
+						&:has(> .contact-header__infos .input-field) {
+							flex-direction: column;
+							align-items: stretch;
+							gap: 16px;
+						}
+						> .contact-header__avatar:has(~ .contact-header__infos .input-field) {
+							width: auto !important; // contre les 150 px !important de Contacts
+						}
+					}
 				}
 				.contact-header__avatar {
 					justify-content: flex-start;
