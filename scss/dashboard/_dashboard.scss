@@ -635,10 +635,13 @@ $tdb-icone-chevauche: 12px;
 					outline-offset: -2px;
 				}
 			}
-			// Boutons d'action d'un widget (« Nouvelle note »…) : bouton secondaire de la charte.
+			// Boutons d'action d'un widget (« Nouvelle note »…) : bouton secondaire de la charte, posé comme celui de
+			// .center-button (12 px sous la liste, 16 px au-dessous). Notes y ajoutait une marge haute de 8 px : avec six
+			// notes, le contenu dépassait de 2 px la hauteur fixe de la tuile et la barre de défilement apparaissait.
 			.buttons-footer {
 				display: flex;
 				justify-content: center;
+				margin: 0;
 				padding: 0 16px 16px;
 				.button-vue {
 					@extend %az-bouton-couleurs, %az-bouton-forme, %az-aspect-secondaire;

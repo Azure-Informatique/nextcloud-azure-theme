@@ -7,6 +7,18 @@
 
 Les changements notables de ce projet sont consignés dans ce fichier.
 
+## 2.0.2
+
+Version corrective de la 2.0.1 : trois défauts d'affichage signalés en production, sans autre changement.
+
+### Corrections
+- **Partage, vue détaillée d'un partage** : « Mettre à jour le partage » est aligné sur « Annuler », au-dessus de lui, à gauche comme à droite, sur ordinateur comme au téléphone. Files_sharing écarte chaque bouton du précédent par une marge de 16 px, prévue pour une seule rangée ; le bouton passé seul à la ligne la gardait et commençait 16 px plus loin. Les boutons ne sont plus espacés que par l'écart de 8 px du thème.
+- **Tableau de bord, widget Notes** : plus de barre de défilement quand les notes tiennent dans la carte. Notes ajoutait 8 px au-dessus de son bouton « Nouvelle note » : avec six notes, le contenu dépassait la carte de 2 px. Le bouton est posé comme celui des autres widgets, 12 px sous la liste. Une carte vraiment trop remplie défile toujours.
+- **En-tête, application courante** : la pastille de survol, de focus et du menu ouvert laisse le même air avant l'icône et après le nom : 6 et 7 px mesurés, au lieu de 15 et 7 (20 et 7 sur une tablette tactile). Nextcloud centre l'icône dans un carré plus large qu'elle, dont le vide s'ajoutait au retrait de gauche. Les boutons ronds de l'en-tête (menu des applications, recherche, notifications, contacts, compte), déjà centrés, ne changent pas.
+
+### Mise à jour
+- Aucune action particulière : mettre à jour depuis l'App Store, ou remplacer le dossier de l'application puis lancer `occ upgrade`.
+
 ## 2.0.1 — HotFix
 
 Version corrective de la 2.0.0, sans aucun changement visuel : les feuilles de style et les scripts livrés sont identiques à ceux de la 2.0.0.

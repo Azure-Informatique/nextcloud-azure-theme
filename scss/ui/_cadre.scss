@@ -73,8 +73,17 @@ $nuit: string.unquote($brand-nuit);
 			padding: max(0px, calc((var(--header-height, 56px) - 40px) / 2)) !important;
 			background-clip: content-box !important;
 			border-radius: $rounded-full !important;
+			// Même air à gauche et à droite de la pilule. NcButton centre l'icône (20 px) dans un carré de la taille du
+			// bouton (30 px, 40 au doigt) : ce vide s'ajoutait au retrait de début, 15 px d'air visibles avant l'icône
+			// contre 7 après le nom. Le carré épouse l'icône, un écart de 4 px la sépare du nom, et le retrait de début
+			// (4 px) tient compte de la marge que les icônes d'apps gardent dans leur dessin (environ 2 px).
 			.button-vue__wrapper {
-				padding-inline: 8px;
+				gap: $az-s-1;
+				padding-inline: $az-s-1 $az-s-2;
+			}
+			.button-vue__icon {
+				width: auto;
+				min-width: 0;
 			}
 			&:hover,
 			&:focus-visible {

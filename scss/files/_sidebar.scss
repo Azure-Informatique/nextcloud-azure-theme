@@ -184,8 +184,12 @@
 				.button-group {
 					flex-wrap: wrap;
 					gap: 8px;
+					// L'écart vient du seul gap : files_sharing écarte chaque bouton du précédent par une marge de début
+					// de 16 px, prévue pour une rangée unique ; le bouton passé seul à la ligne (« Mettre à jour le
+					// partage ») la gardait et partait 16 px plus loin que « Annuler » au-dessus de lui.
 					> * {
 						flex: 1 1 auto;
+						margin-inline-start: 0;
 					}
 				}
 				.button-vue {

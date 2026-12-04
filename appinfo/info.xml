@@ -72,7 +72,7 @@ Le thème ne charge rien depuis des services externes. Il enregistre la variante
 - Nextcloud 34, 35 ou 36 (vérifié sur 34 et 35).
 - Aucune tâche d'arrière-plan ni application supplémentaire.
     ]]></description>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Azure Informatique</author>
     <namespace>AzureTheme</namespace>

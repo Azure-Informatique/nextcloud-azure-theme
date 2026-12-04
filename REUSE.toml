@@ -35,7 +35,7 @@ SPDX-FileCopyrightText = "2011, 2022, 2023 Canonical Ltd."
 SPDX-License-Identifier = "LicenseRef-UFL-1.0"
 
 [[annotations]]
-path = ["scripts/budget.json", "tests/browser/contrat.json"]
+path = ["scripts/budget.json", "scripts/cadre-cascade.json", "tests/browser/contrat.json", "tests/browser/intentions.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Azure Informatique"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
